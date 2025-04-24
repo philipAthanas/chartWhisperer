@@ -1,5 +1,3 @@
-// IntradayChart.jsx – universell für SPY, AAPL, TSLA etc.
-
 import React, { useEffect, useState } from "react";
 import { Line } from "react-chartjs-2";
 import {
@@ -22,16 +20,13 @@ ChartJS.register(
   TimeScale
 );
 
-const symbols = [
-  { label: "S&P 500 (SPY)", value: "SPY" },
-  // Weitere später ergänzbar: { label: "Apple (AAPL)", value: "AAPL" }
-];
+const symbols = [{ label: "S&P 500 (SPY)", value: "SPY" }];
 
 const intervals = ["1min", "5min", "15min", "30min", "60min"];
 
 const fetchIntradayData = async (symbol, interval, date) => {
   const startDate = date;
-  const endDate = new Date(new Date(date).getTime() + 24 * 60 * 60 * 1000) // +1 Tag
+  const endDate = new Date(new Date(date).getTime() + 24 * 60 * 60 * 1000)
     .toISOString()
     .split("T")[0];
 
@@ -53,11 +48,16 @@ const fetchIntradayData = async (symbol, interval, date) => {
     .map((entry) => ({
       time: new Date(entry.datetime),
       close: parseFloat(entry.close),
+      open: parseFloat(entry.open),
+      high: parseFloat(entry.high),
+      low: parseFloat(entry.low),
+      volume: parseFloat(entry.volume),
     }))
     .reverse();
 };
 
-export default function IntradayChart() {
+export default function IntradayChart({ onSelect, onLoad }) {
+  const [candles, setCandles] = useState([]);
   const [symbol, setSymbol] = useState("SPY");
   const [interval, setInterval] = useState("15min");
   const [date, setDate] = useState(
@@ -71,6 +71,8 @@ export default function IntradayChart() {
       setIsLoading(true);
       try {
         const data = await fetchIntradayData(symbol, interval, date);
+        setCandles(data);
+        onLoad?.(data);
         setChartData({
           labels: data.map((d) => d.time),
           datasets: [
@@ -141,6 +143,13 @@ export default function IntradayChart() {
             <Line
               data={chartData}
               options={{
+                onClick: (e, elements) => {
+                  if (elements.length > 0) {
+                    const index = elements[0].index;
+                    const selected = candles[index];
+                    onSelect?.(selected);
+                  }
+                },
                 scales: {
                   x: {
                     type: "time",

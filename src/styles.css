@@ -108,3 +108,17 @@ body {
   width: 700px;
   height: 500px;
 }
+
+/* SignalTester */
+
+.signal-tester {
+  margin-top: 2rem;
+  padding: 1rem;
+  background-color: #111;
+  border: 1px solid #333;
+  border-radius: 8px;
+  max-width: 400px;
+}
+.signal-tester input {
+  margin: 0.3rem 0 1rem 0;
+}
