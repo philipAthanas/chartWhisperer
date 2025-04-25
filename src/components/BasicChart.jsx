@@ -1,4 +1,7 @@
+// BasicChart.jsx – Intraday Analyse mit modularen Signalen
+
 import React, { useEffect, useState } from "react";
+import { createSignalDataset } from "../features/VisualSignals"; // 👈 modular importiert
 import { Line } from "react-chartjs-2";
 import {
   Chart as ChartJS,
@@ -20,10 +23,11 @@ ChartJS.register(
   TimeScale
 );
 
+// Symbole & Intervalle
 const symbols = [{ label: "S&P 500 (SPY)", value: "SPY" }];
-
 const intervals = ["1min", "5min", "15min", "30min", "60min"];
 
+// Fetch-Funktion
 const fetchIntradayData = async (symbol, interval, date) => {
   const startDate = date;
   const endDate = new Date(new Date(date).getTime() + 24 * 60 * 60 * 1000)
@@ -33,6 +37,7 @@ const fetchIntradayData = async (symbol, interval, date) => {
   const url = `https://api.twelvedata.com/time_series?symbol=${symbol}&interval=${interval}&start_date=${startDate}&end_date=${endDate}&apikey=${
     import.meta.env.VITE_TWELVE_API_KEY
   }`;
+
   const res = await fetch(url);
   const data = await res.json();
 
@@ -56,7 +61,7 @@ const fetchIntradayData = async (symbol, interval, date) => {
     .reverse();
 };
 
-export default function IntradayChart({ onSelect, onLoad }) {
+export default function BasicChart({ onSelect, onLoad }) {
   const [candles, setCandles] = useState([]);
   const [symbol, setSymbol] = useState("SPY");
   const [interval, setInterval] = useState("15min");
@@ -66,24 +71,34 @@ export default function IntradayChart({ onSelect, onLoad }) {
   const [chartData, setChartData] = useState({ labels: [], datasets: [] });
   const [isLoading, setIsLoading] = useState(false);
 
+  // Daten laden
   useEffect(() => {
     const loadData = async () => {
       setIsLoading(true);
       try {
         const data = await fetchIntradayData(symbol, interval, date);
-        setCandles(data);
-        onLoad?.(data);
+
+        // Testweise einfache Signale vergeben (später: richtige Pattern Detection!)
+        const dataWithSignals = data.map((candle) => ({
+          ...candle,
+          signal: candle.close > 500 ? "Buy" : candle.close < 400 ? "Sell" : "", // ✨ Test-Logik
+        }));
+
+        setCandles(dataWithSignals);
+        onLoad?.(dataWithSignals);
+
         setChartData({
-          labels: data.map((d) => d.time),
+          labels: dataWithSignals.map((d) => d.time),
           datasets: [
             {
               label: `${symbol} (${interval})`,
-              data: data.map((d) => d.close),
+              data: dataWithSignals.map((d) => ({ x: d.time, y: d.close })),
               borderColor: "#facc15",
               backgroundColor: "rgba(250, 204, 21, 0.2)",
               borderWidth: 2,
               pointRadius: 0,
             },
+            createSignalDataset(dataWithSignals), // ✨ Signale separat anhängen
           ],
         });
       } catch (err) {
@@ -99,9 +114,10 @@ export default function IntradayChart({ onSelect, onLoad }) {
     <div className="container">
       <h2 className="title">Intraday-Chart Analyse</h2>
 
+      {/* Steuerung */}
       <div className="chart-controls">
         <div>
-          <label>Symbol: </label>
+          <label>Symbol:</label>
           <select value={symbol} onChange={(e) => setSymbol(e.target.value)}>
             {symbols.map((s) => (
               <option key={s.value} value={s.value}>
@@ -112,7 +128,7 @@ export default function IntradayChart({ onSelect, onLoad }) {
         </div>
 
         <div>
-          <label>Intervall: </label>
+          <label>Intervall:</label>
           <select
             value={interval}
             onChange={(e) => setInterval(e.target.value)}>
@@ -125,7 +141,7 @@ export default function IntradayChart({ onSelect, onLoad }) {
         </div>
 
         <div>
-          <label>Datum: </label>
+          <label>Datum:</label>
           <input
             type="date"
             value={date}
@@ -135,47 +151,66 @@ export default function IntradayChart({ onSelect, onLoad }) {
         </div>
       </div>
 
+      {/* Chart */}
       {isLoading ? (
-        <p>Lade Daten ...</p>
-      ) : (
-        chartData?.datasets?.length > 0 && (
-          <div className="chart-container">
-            <Line
-              data={chartData}
-              options={{
-                onClick: (e, elements) => {
-                  if (elements.length > 0) {
-                    const index = elements[0].index;
-                    const selected = candles[index];
-                    onSelect?.(selected);
-                  }
+        <p className="subtitle">⏳ Lade Daten ...</p>
+      ) : chartData?.datasets?.length > 0 ? (
+        <div className="chart-container">
+          <Line
+            data={chartData}
+            options={{
+              onClick: (e, elements) => {
+                if (elements.length > 0) {
+                  const index = elements[0].index;
+                  const selected = candles[index];
+                  onSelect?.(selected);
+                }
+              },
+              scales: {
+                x: {
+                  type: "time",
+                  time: {
+                    unit: "hour",
+                    tooltipFormat: "dd.MM.yyyy HH:mm",
+                  },
+                  ticks: { color: "#facc15" },
                 },
-                scales: {
-                  x: {
-                    type: "time",
-                    time: {
-                      unit: "hour",
-                      tooltipFormat: "dd.MM.yyyy HH:mm",
+                y: {
+                  ticks: { color: "#facc15" },
+                },
+              },
+              plugins: {
+                tooltip: {
+                  mode: "index",
+                  intersect: false,
+                  callbacks: {
+                    label: function (context) {
+                      const value = context.parsed.y;
+                      return `Kurs: ${value.toFixed(2)} $`;
                     },
-                    ticks: { color: "#facc15" },
+                    title: function (context) {
+                      const date = context[0].parsed.x;
+                      return new Date(date).toLocaleString("de-DE", {
+                        day: "2-digit",
+                        month: "2-digit",
+                        year: "numeric",
+                        hour: "2-digit",
+                        minute: "2-digit",
+                      });
+                    },
                   },
-                  y: {
-                    ticks: { color: "#facc15" },
-                  },
+                  bodyColor: "#facc15",
+                  titleColor: "#facc15",
                 },
-                plugins: {
-                  tooltip: {
-                    bodyColor: "#facc15",
-                    titleColor: "#facc15",
-                  },
-                  legend: {
-                    labels: { color: "#facc15" },
-                  },
+                legend: {
+                  labels: { color: "#facc15" },
                 },
-              }}
-            />
-          </div>
-        )
+              },
+            }}
+          />
+        </div>
+      ) : (
+        <p className="subtitle">Keine Daten verfügbar.</p>
       )}
     </div>
   );

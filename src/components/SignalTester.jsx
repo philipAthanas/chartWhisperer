@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from "react";
 import { extractCandleFeatures } from "../utils/extractors/candleFeatureExtractor";
-import { predictCandleSignal } from "../utils/api/predictService";
+// import { predictCandleSignal } from "../utils/api/predictService";
+import { detectHammer } from "../utils/signals/detectHammer";
 
 export default function SignalTester({ candle }) {
   const [form, setForm] = useState({
@@ -12,6 +13,7 @@ export default function SignalTester({ candle }) {
   });
   const [result, setResult] = useState(null);
   const [status, setStatus] = useState("idle"); // idle | loading | success | error
+  const [errorMessage, setErrorMessage] = useState("");
 
   // Automatische Vorhersage bei Klick auf Chart
   useEffect(() => {
@@ -34,14 +36,29 @@ export default function SignalTester({ candle }) {
     }
   }, [candle]);
 
-  const predictSignal = async (features) => {
-    setStatus("loading");
+  // later: for usind api calls and backend
+  // const predictSignal = async (features) => {
+  //   setStatus("loading");
+  //   try {
+  //     const signal = await predictCandleSignal(features);
+  //     setResult(signal);
+  //     setStatus("success");
+  //   } catch (error) {
+  //     console.error("Fehler beim Predict:", error);
+  //     setResult("Fehler");
+  //     setStatus("error");
+  //   }
+  // };
+
+  // local test - frontend simulation
+  const predictSignal = async (data) => {
     try {
-      const signal = await predictCandleSignal(features);
+      const signal = detectHammer(data);
       setResult(signal);
-      setStatus("success");
+      setStatus("success"); // ✅
     } catch (error) {
-      console.error("Fehler beim Predict:", error);
+      console.error("Fehler bei lokaler Signal-Erkennung:", error);
+      setErrorMessage(error.message || "Unbekannter Fehler");
       setResult("Fehler");
       setStatus("error");
     }
@@ -70,7 +87,16 @@ export default function SignalTester({ candle }) {
   };
 
   return (
-    <div className="signal-tester">
+    <div
+      className={`signal-tester ${
+        status === "success"
+          ? result === "Buy"
+            ? "success-buy"
+            : "success-no-signal"
+          : status === "error"
+          ? "error"
+          : "idle"
+      }`}>
       <h3 className="title">Signal Tester</h3>
 
       <form onSubmit={handleSubmit}>
@@ -99,13 +125,16 @@ export default function SignalTester({ candle }) {
         <p className="subtitle">⏳ Lade Vorhersage...</p>
       )}
       {status === "success" && (
-        <p className="subtitle">
-          ✅ Ergebnis: <strong>{result}</strong>
+        <p
+          className={`subtitle ${
+            result === "Buy" ? "text-green" : "text-gray"
+          }`}>
+          ✅ Ergebnis: <strong className="subtitle-result">{result}</strong>
         </p>
       )}
       {status === "error" && (
-        <p className="subtitle" style={{ color: "red" }}>
-          ❌ Fehler bei der Vorhersage
+        <p className="subtitle text-red">
+          ❌ Fehler: <strong>{errorMessage}</strong>
         </p>
       )}
     </div>
