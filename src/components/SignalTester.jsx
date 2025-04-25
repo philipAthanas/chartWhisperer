@@ -1,8 +1,8 @@
 import React, { useState, useEffect } from "react";
+import { extractCandleFeatures } from "../utils/extractors/candleFeatureExtractor";
+import { predictCandleSignal } from "../utils/api/predictService";
 
 export default function SignalTester({ candle }) {
-  console.log("SignalTester erhält Candle:", candle);
-
   const [form, setForm] = useState({
     close: "",
     open: "",
@@ -10,38 +10,40 @@ export default function SignalTester({ candle }) {
     low: "",
     volume: "",
   });
-
   const [result, setResult] = useState(null);
+  const [status, setStatus] = useState("idle"); // idle | loading | success | error
 
-  // 👇 Auto-Predict bei Klick auf Chart
+  // Automatische Vorhersage bei Klick auf Chart
   useEffect(() => {
     if (candle) {
-      console.log("Auto-Predict für Candle:", candle);
-      predictSignal(candle);
+      console.log("Neue Candle empfangen:", candle);
+      const features = extractCandleFeatures(candle);
+
+      if (features) {
+        setForm({
+          close: features.close,
+          open: features.open,
+          high: features.high,
+          low: features.low,
+          volume: features.volume,
+        });
+
+        // API Request absenden
+        predictSignal(features);
+      }
     }
   }, [candle]);
 
-  const predictSignal = async (data) => {
-    setForm({
-      close: data.close,
-      open: data.open,
-      high: data.high,
-      low: data.low,
-      volume: data.volume,
-    });
-
-    console.log("Erhaltene Candle:", data);
-
+  const predictSignal = async (features) => {
+    setStatus("loading");
     try {
-      const response = await fetch("http://localhost:8000/predict", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(data),
-      });
-      const result = await response.json();
-      setResult(result.signal);
+      const signal = await predictCandleSignal(features);
+      setResult(signal);
+      setStatus("success");
     } catch (error) {
-      console.error("Fehler bei predict:", error);
+      console.error("Fehler beim Predict:", error);
+      setResult("Fehler");
+      setStatus("error");
     }
   };
 
@@ -51,32 +53,26 @@ export default function SignalTester({ candle }) {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    const features = extractCandleFeatures(form);
+    predictSignal(features);
+  };
 
-    try {
-      const response = await fetch("http://localhost:8000/predict", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          ...form,
-          close: parseFloat(form.close),
-          open: parseFloat(form.open),
-          high: parseFloat(form.high),
-          low: parseFloat(form.low),
-          volume: parseFloat(form.volume),
-        }),
-      });
-
-      const data = await response.json();
-      setResult(data.signal);
-    } catch (error) {
-      console.error("Fehler beim Vorhersagen:", error);
-      setResult("Fehler");
-    }
+  const handleReset = () => {
+    setForm({
+      close: "",
+      open: "",
+      high: "",
+      low: "",
+      volume: "",
+    });
+    setResult(null);
+    setStatus("idle");
   };
 
   return (
     <div className="signal-tester">
       <h3 className="title">Signal Tester</h3>
+
       <form onSubmit={handleSubmit}>
         {["open", "close", "high", "low", "volume"].map((field) => (
           <div key={field}>
@@ -91,12 +87,25 @@ export default function SignalTester({ candle }) {
             />
           </div>
         ))}
-        <button type="submit">Signal abrufen</button>
+        <div className="button-group">
+          <button type="submit">Signal abrufen</button>
+          <button type="button" onClick={handleReset}>
+            Formular zurücksetzen
+          </button>
+        </div>
       </form>
 
-      {result && (
+      {status === "loading" && (
+        <p className="subtitle">⏳ Lade Vorhersage...</p>
+      )}
+      {status === "success" && (
         <p className="subtitle">
-          Ergebnis: <strong>{result}</strong>
+          ✅ Ergebnis: <strong>{result}</strong>
+        </p>
+      )}
+      {status === "error" && (
+        <p className="subtitle" style={{ color: "red" }}>
+          ❌ Fehler bei der Vorhersage
         </p>
       )}
     </div>

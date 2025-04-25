@@ -112,13 +112,55 @@ body {
 /* SignalTester */
 
 .signal-tester {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
   margin-top: 2rem;
-  padding: 1rem;
-  background-color: #111;
-  border: 1px solid #333;
-  border-radius: 8px;
-  max-width: 400px;
 }
-.signal-tester input {
-  margin: 0.3rem 0 1rem 0;
+
+.signal-tester form {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  margin-bottom: 1rem;
+  width: 300px;
+}
+
+.signal-tester button {
+  padding: 0.6em 1.2em;
+  font-size: 1rem;
+  font-weight: bold;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: background-color 0.2s, border-color 0.2s;
+  border: 1px solid transparent;
+}
+
+.signal-tester button[type="submit"] {
+  background-color: #4ade80; /* grün */
+  color: black;
+}
+
+.signal-tester button[type="button"] {
+  background-color: #facc15; /* gelb */
+  color: black;
+}
+
+.signal-tester button:hover {
+  border-color: #fff;
+}
+
+.button-group {
+  display: flex;
+  gap: 1rem;
+  justify-content: center;
+}
+
+.button-group button {
+  flex: 1;
+}
+
+.button-group button:hover {
+  transform: translateY(-2px);
+  transition: transform 0.2s ease;
 }
