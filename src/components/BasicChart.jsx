@@ -17,6 +17,8 @@ import {
 } from "chart.js";
 import "chartjs-adapter-date-fns";
 import { detectHammer } from "../utils/signals/detectHammer";
+import { calculateRSI } from "../utils/indicators/rsiCalculator";
+import { detectHammerPlusRSI } from "../utils/signals/detectHammerPlusRSI";
 
 ChartJS.register(
   LineElement,
@@ -76,6 +78,7 @@ export default function BasicChart({ onSelect, onLoad }) {
   );
   const [chartData, setChartData] = useState({ labels: [], datasets: [] });
   const [isLoading, setIsLoading] = useState(false);
+  const [useRSIFilter, setUseRSIFilter] = useState(true);
 
   const fallbackTries = useRef(0);
 
@@ -86,7 +89,7 @@ export default function BasicChart({ onSelect, onLoad }) {
 
       if (!response.success) {
         if (fallbackTries.current >= 3) {
-          console.error("⚠️ Mehrfach Fehler:", response.message);
+          console.error("Fehler beim Laden:", response.message);
           setIsLoading(false);
           return;
         }
@@ -96,34 +99,53 @@ export default function BasicChart({ onSelect, onLoad }) {
         )
           .toISOString()
           .split("T")[0];
-        console.warn(`⚠️ Keine Daten für ${date} ➔ wechsle auf ${previousDay}`);
+        console.warn(`Keine Daten für ${date}, wechsle auf ${previousDay}`);
         setDate(previousDay);
         return;
       }
 
-      fallbackTries.current = 0;
+      fallbackTries.current = 0; // Reset bei Erfolg
 
-      const dataWithSignals = response.data.map((candle) => ({
-        ...candle,
-        signal: detectHammer(candle), // 👈 Richtige Analyse!
-      }));
+      // RSI berechnen
+      const closes = response.data.map((c) => c.close);
 
-      setCandles(dataWithSignals);
-      onLoad?.(dataWithSignals);
+      // WICHTIG: Sicherstellen, dass es genug Daten gibt
+      if (closes.length >= 14) {
+        const rsiValues = calculateRSI(closes);
 
-      setChartData({
-        labels: dataWithSignals.map((d) => d.time),
-        datasets: [
-          createCourseDotsDataset(dataWithSignals, symbol, interval), // ⭐ normale Kurslinie + Punkte
-          createSignalDataset(dataWithSignals), // ⭐ Signale Buy/Sell
-        ],
-      });
+        const dataWithSignals = response.data.map((candle, idx) => {
+          const enrichedCandle = {
+            ...candle,
+            rsi: rsiValues[idx] ?? null,
+          };
+          return {
+            ...enrichedCandle,
+            signal: useRSIFilter
+              ? detectHammerPlusRSI(enrichedCandle) // ➡️ Hammer + RSI
+              : detectHammer(enrichedCandle), // ➡️ Nur Hammer
+          };
+        });
 
+        console.log("✅ Angereicherte Candles:", dataWithSignals);
+
+        setCandles(dataWithSignals);
+        onLoad?.(dataWithSignals);
+
+        setChartData({
+          labels: dataWithSignals.map((d) => d.time),
+          datasets: [
+            createCourseDotsDataset(dataWithSignals, symbol, interval),
+            createSignalDataset(dataWithSignals),
+          ],
+        });
+      } else {
+        console.error("Nicht genug Daten für RSI-Berechnung.");
+      }
       setIsLoading(false);
     };
 
     loadData();
-  }, [symbol, interval, date]);
+  }, [symbol, interval, date, onLoad, useRSIFilter]);
 
   return (
     <div className="container">
@@ -131,6 +153,15 @@ export default function BasicChart({ onSelect, onLoad }) {
 
       {/* Steuerung */}
       <div className="chart-controls">
+        {/* Toggle-Button */}
+        <div>
+          <label>Signal-Filter: </label>
+          <button onClick={() => setUseRSIFilter(!useRSIFilter)}>
+            {useRSIFilter ? "Hammer + RSI aktiv" : "Nur Hammer aktiv"}
+          </button>
+        </div>
+
+        {/* Symbol-Auswahl */}
         <div>
           <label>Symbol:</label>
           <select value={symbol} onChange={(e) => setSymbol(e.target.value)}>
@@ -142,6 +173,7 @@ export default function BasicChart({ onSelect, onLoad }) {
           </select>
         </div>
 
+        {/* Intervall-Auswahl */}
         <div>
           <label>Intervall:</label>
           <select
@@ -155,6 +187,7 @@ export default function BasicChart({ onSelect, onLoad }) {
           </select>
         </div>
 
+        {/* Datumsauswahl */}
         <div>
           <label>Datum:</label>
           <input
@@ -202,7 +235,7 @@ export default function BasicChart({ onSelect, onLoad }) {
                     label: function (context) {
                       const datasetLabel = context.dataset.label;
                       const value = context.parsed.y;
-                      const rawPoint = context.raw; // Wichtig: raw benutzen!
+                      const rawPoint = context.raw;
 
                       if (
                         datasetLabel === "Signale" &&
@@ -210,14 +243,13 @@ export default function BasicChart({ onSelect, onLoad }) {
                         rawPoint.signal
                       ) {
                         if (rawPoint.signal === "Buy") {
-                          return `🟢 Kaufsignal: ${value.toFixed(2)} $`;
+                          return `Kaufsignal: ${value.toFixed(2)} $`;
                         }
                         if (rawPoint.signal === "Sell") {
-                          return `🔴 Verkaufssignal: ${value.toFixed(2)} $`;
+                          return `Verkaufssignal: ${value.toFixed(2)} $`;
                         }
                       }
 
-                      // Standard-Tooltip für normale Kurslinie
                       return `Kurs: ${value.toFixed(2)} $`;
                     },
                     title: function (context) {
