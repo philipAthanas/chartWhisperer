@@ -1,6 +1,5 @@
 // BasicChart.jsx – Intraday Analyse mit modularen Signalen
-
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useState, useRef } from "react";
 import { createSignalDataset } from "../features/VisualSignals"; // 👈 modular importiert
 import { Line } from "react-chartjs-2";
 import {
@@ -29,36 +28,41 @@ const intervals = ["1min", "5min", "15min", "30min", "60min"];
 
 // Fetch-Funktion
 const fetchIntradayData = async (symbol, interval, date) => {
-  const startDate = date;
-  const endDate = new Date(new Date(date).getTime() + 24 * 60 * 60 * 1000)
-    .toISOString()
-    .split("T")[0];
+  try {
+    const startDate = date;
+    const endDate = new Date(new Date(date).getTime() + 24 * 60 * 60 * 1000)
+      .toISOString()
+      .split("T")[0];
 
-  const url = `https://api.twelvedata.com/time_series?symbol=${symbol}&interval=${interval}&start_date=${startDate}&end_date=${endDate}&apikey=${
-    import.meta.env.VITE_TWELVE_API_KEY
-  }`;
+    const url = `https://api.twelvedata.com/time_series?symbol=${symbol}&interval=${interval}&start_date=${startDate}&end_date=${endDate}&apikey=${
+      import.meta.env.VITE_TWELVE_API_KEY
+    }`;
 
-  const res = await fetch(url);
-  const data = await res.json();
+    const res = await fetch(url);
+    const data = await res.json();
 
-  if (!data || !data.values) {
-    throw new Error(
-      `Fehler beim Abrufen der Daten für ${symbol}: ${
-        data.message || "Unbekannter Fehler"
-      }`
-    );
+    if (!data || !data.values || data.values.length === 0) {
+      return {
+        success: false,
+        message: data.message || "Keine Daten vorhanden",
+      };
+    }
+
+    const candles = data.values
+      .map((entry) => ({
+        time: new Date(entry.datetime),
+        close: parseFloat(entry.close),
+        open: parseFloat(entry.open),
+        high: parseFloat(entry.high),
+        low: parseFloat(entry.low),
+        volume: parseFloat(entry.volume),
+      }))
+      .reverse();
+
+    return { success: true, data: candles };
+  } catch (error) {
+    return { success: false, message: error.message || "Unbekannter Fehler" };
   }
-
-  return data.values
-    .map((entry) => ({
-      time: new Date(entry.datetime),
-      close: parseFloat(entry.close),
-      open: parseFloat(entry.open),
-      high: parseFloat(entry.high),
-      low: parseFloat(entry.low),
-      volume: parseFloat(entry.volume),
-    }))
-    .reverse();
 };
 
 export default function BasicChart({ onSelect, onLoad }) {
@@ -71,42 +75,62 @@ export default function BasicChart({ onSelect, onLoad }) {
   const [chartData, setChartData] = useState({ labels: [], datasets: [] });
   const [isLoading, setIsLoading] = useState(false);
 
-  // Daten laden
+  const fallbackTries = useRef(0);
   useEffect(() => {
     const loadData = async () => {
       setIsLoading(true);
-      try {
-        const data = await fetchIntradayData(symbol, interval, date);
 
-        // Testweise einfache Signale vergeben (später: richtige Pattern Detection!)
-        const dataWithSignals = data.map((candle) => ({
-          ...candle,
-          signal: candle.close > 500 ? "Buy" : candle.close < 400 ? "Sell" : "", // ✨ Test-Logik
-        }));
+      const response = await fetchIntradayData(symbol, interval, date);
 
-        setCandles(dataWithSignals);
-        onLoad?.(dataWithSignals);
+      if (!response.success) {
+        if (fallbackTries.current >= 3) {
+          console.error(
+            "⚠️ Daten konnten nach mehreren Versuchen nicht geladen werden:",
+            response.message
+          );
+          setIsLoading(false);
+          return;
+        }
 
-        setChartData({
-          labels: dataWithSignals.map((d) => d.time),
-          datasets: [
-            {
-              label: `${symbol} (${interval})`,
-              data: dataWithSignals.map((d) => ({ x: d.time, y: d.close })),
-              borderColor: "#facc15",
-              backgroundColor: "rgba(250, 204, 21, 0.2)",
-              borderWidth: 2,
-              pointRadius: 0,
-            },
-            createSignalDataset(dataWithSignals), // ✨ Signale separat anhängen
-          ],
-        });
-      } catch (err) {
-        console.error(`${symbol}-Datenfehler:`, err);
-      } finally {
-        setIsLoading(false);
+        fallbackTries.current += 1;
+        const previousDay = new Date(
+          new Date(date).getTime() - 24 * 60 * 60 * 1000
+        )
+          .toISOString()
+          .split("T")[0];
+        console.warn("⚠️ Keine Daten für", date, "- wechsle auf", previousDay);
+        setDate(previousDay);
+        return;
       }
+
+      fallbackTries.current = 0; // Reset falls erfolgreich
+
+      const dataWithSignals = response.data.map((candle) => ({
+        ...candle,
+        signal: candle.close > 500 ? "Buy" : "",
+      }));
+
+      setCandles(dataWithSignals);
+      onLoad?.(dataWithSignals);
+
+      setChartData({
+        labels: dataWithSignals.map((d) => d.time),
+        datasets: [
+          {
+            label: `${symbol} (${interval})`,
+            data: dataWithSignals.map((d) => ({ x: d.time, y: d.close })),
+            borderColor: "#facc15",
+            backgroundColor: "rgba(250, 204, 21, 0.2)",
+            borderWidth: 2,
+            pointRadius: 0,
+          },
+          createSignalDataset(dataWithSignals), // Nur candles übergeben!
+        ],
+      });
+
+      setIsLoading(false);
     };
+
     loadData();
   }, [symbol, interval, date]);
 
