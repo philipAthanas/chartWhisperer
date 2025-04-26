@@ -200,14 +200,25 @@ export default function BasicChart({ onSelect, onLoad }) {
                   intersect: false,
                   callbacks: {
                     label: function (context) {
-                      const point = context.raw;
-                      const price = context.parsed.y.toFixed(2);
+                      const datasetLabel = context.dataset.label;
+                      const value = context.parsed.y;
+                      const rawPoint = context.raw; // Wichtig: raw benutzen!
 
-                      // 👇 Tooltip abhängig von Signal oder Standard-Kurs
-                      if (point && point.signal) {
-                        return `${point.signal} bei ${price} $`;
+                      if (
+                        datasetLabel === "Signale" &&
+                        rawPoint &&
+                        rawPoint.signal
+                      ) {
+                        if (rawPoint.signal === "Buy") {
+                          return `🟢 Kaufsignal: ${value.toFixed(2)} $`;
+                        }
+                        if (rawPoint.signal === "Sell") {
+                          return `🔴 Verkaufssignal: ${value.toFixed(2)} $`;
+                        }
                       }
-                      return `Kurs: ${price} $`;
+
+                      // Standard-Tooltip für normale Kurslinie
+                      return `Kurs: ${value.toFixed(2)} $`;
                     },
                     title: function (context) {
                       const date = context[0].parsed.x;
