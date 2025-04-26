@@ -16,6 +16,7 @@ import {
   TimeScale,
 } from "chart.js";
 import "chartjs-adapter-date-fns";
+import { detectHammer } from "../utils/signals/detectHammer";
 
 ChartJS.register(
   LineElement,
@@ -104,12 +105,7 @@ export default function BasicChart({ onSelect, onLoad }) {
 
       const dataWithSignals = response.data.map((candle) => ({
         ...candle,
-        signal:
-          candle.close > candle.open * 1.002
-            ? "Buy"
-            : candle.close < candle.open * 0.998
-            ? "Sell"
-            : "Hold", // 🔥 Testsignal: später bessere Logik
+        signal: detectHammer(candle), // 👈 Richtige Analyse!
       }));
 
       setCandles(dataWithSignals);
@@ -203,16 +199,26 @@ export default function BasicChart({ onSelect, onLoad }) {
                   mode: "index",
                   intersect: false,
                   callbacks: {
-                    label: (context) =>
-                      `Kurs: ${context.parsed.y.toFixed(2)} $`,
-                    title: (context) =>
-                      new Date(context[0].parsed.x).toLocaleString("de-DE", {
+                    label: function (context) {
+                      const point = context.raw;
+                      const price = context.parsed.y.toFixed(2);
+
+                      // 👇 Tooltip abhängig von Signal oder Standard-Kurs
+                      if (point && point.signal) {
+                        return `${point.signal} bei ${price} $`;
+                      }
+                      return `Kurs: ${price} $`;
+                    },
+                    title: function (context) {
+                      const date = context[0].parsed.x;
+                      return new Date(date).toLocaleString("de-DE", {
                         day: "2-digit",
                         month: "2-digit",
                         year: "numeric",
                         hour: "2-digit",
                         minute: "2-digit",
-                      }),
+                      });
+                    },
                   },
                   bodyColor: "#facc15",
                   titleColor: "#facc15",

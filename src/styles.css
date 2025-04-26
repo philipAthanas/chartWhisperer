@@ -111,21 +111,6 @@ body {
 
 /* SignalTester */
 
-.signal-tester .idle {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  margin-top: 2rem;
-  width: 31.25rem;
-  background-color: cadetblue;
-}
-
-/* .signal-tester {
-  border-radius: 0.5rem;
-  padding: 1rem;
-  transition: background-color 0.5s ease;
-} */
-
 .signal-tester.idle {
   width: 25rem;
   display: flex;
@@ -135,7 +120,7 @@ body {
 }
 
 .signal-tester.success-buy {
-  background-color: #dcfce7; /* hellgrün */
+  background-color: black; /* hellgrün */
   width: 25rem;
   display: flex;
   flex-wrap: wrap;
@@ -159,6 +144,7 @@ body {
   flex-wrap: wrap;
   align-items: center;
   justify-content: center;
+  color: red;
 }
 
 .signal-tester form {

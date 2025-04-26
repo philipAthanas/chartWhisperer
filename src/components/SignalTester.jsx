@@ -127,7 +127,11 @@ export default function SignalTester({ candle }) {
       {status === "success" && (
         <p
           className={`subtitle ${
-            result === "Buy" ? "text-green" : "text-gray"
+            result === "Buy"
+              ? "text-green"
+              : result === "Sell"
+              ? "text-red"
+              : "text-gray"
           }`}>
           ✅ Ergebnis: <strong className="subtitle-result">{result}</strong>
         </p>
