@@ -1,4 +1,3 @@
-// /features/VisualSignals.js
 import { Chart as ChartJS, PointElement } from "chart.js";
 
 ChartJS.register(PointElement);
@@ -16,7 +15,17 @@ export const createSignalDataset = (candles) => ({
   data: candles
     .map((candle) =>
       candle.signal === "Buy" || candle.signal === "Sell"
-        ? { x: candle.time, y: candle.close, signal: candle.signal }
+        ? {
+            x: candle.time,
+            y: candle.close,
+            signal: candle.signal,
+            source: candle.source, // Hammer oder ShootingStar
+            open: candle.open,
+            close: candle.close,
+            high: candle.high,
+            low: candle.low,
+            rsi: candle.rsi,
+          }
         : null
     )
     .filter(Boolean),
@@ -27,27 +36,14 @@ export const createSignalDataset = (candles) => ({
     const point = ctx.raw;
     if (!point) return false;
 
-    if (point.signal === "Buy") return "triangle"; // normales Dreieck
+    if (point.signal === "Buy") return "triangle"; // Normales Dreieck für Kaufsignal
+
     if (point.signal === "Sell") {
-      // 👇 Custom-Sell: wir zeichnen es manuell (drehen)
-      return (ctx2) => {
-        const {
-          ctx: canvasCtx,
-          x,
-          y,
-        } = ctx2.chart.getDatasetMeta(ctx2.datasetIndex).data[ctx2.dataIndex];
-        canvasCtx.save();
-        canvasCtx.translate(x, y);
-        canvasCtx.rotate(Math.PI); // 180° Drehung
-        canvasCtx.beginPath();
-        canvasCtx.moveTo(0, -5);
-        canvasCtx.lineTo(5, 5);
-        canvasCtx.lineTo(-5, 5);
-        canvasCtx.closePath();
-        canvasCtx.fill();
-        canvasCtx.restore();
-        return false;
-      };
+      if (point.source === "hammer") {
+        return "triangleRotated"; // Umgedrehtes rotes Dreieck für negativen Hammer
+      } else if (point.source === "shootingStar") {
+        return "star"; // ⭐️ Roter Stern für Shooting Star
+      }
     }
 
     return false;
@@ -73,12 +69,12 @@ export const createCourseDotsDataset = (candles, symbol, interval) => ({
     x: d.time,
     y: d.close,
   })),
-  borderColor: "#facc15", // gelbe Linie
-  backgroundColor: "#facc15", // gelbe Punkte
+  borderColor: "#facc15", // Gelbe Linie
+  backgroundColor: "#facc15", // Gelbe Punkte
   borderWidth: 2,
-  pointRadius: 2, // kleine Punkte auf Linie
+  pointRadius: 2,
   pointHoverRadius: 5,
-  tension: 0.4, // leichte Kurvigkeit
+  tension: 0.4,
   pointStyle: "circle",
   fill: false,
 });

@@ -9,9 +9,7 @@ export default function Header() {
         />
         <h1 className="title">chartWhisperer</h1>
       </div>
-      <p className="subtitle">
-        Deine Plattform zur Mustererkennung & Kursanalyse
-      </p>
+      <p className="subtitle">Führ mich zum Schotter!</p>
     </div>
   );
 }

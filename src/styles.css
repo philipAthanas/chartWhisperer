@@ -109,22 +109,6 @@ body {
   color: #facc15;
 }
 
-.chart-controls button {
-  padding: 0.4rem 0.6rem;
-  border-radius: 4px;
-  border: none;
-  background-color: #333;
-  color: #facc15;
-  font-size: 0.9rem;
-  cursor: pointer;
-  transition: background-color 0.2s ease, transform 0.2s ease;
-}
-
-.chart-controls button:hover {
-  background-color: #555;
-  transform: translateY(-2px);
-}
-
 /* SignalTester */
 
 .signal-tester.idle {
@@ -218,6 +202,29 @@ body {
 
 .subtitle-result {
   margin-left: 0.3125rem;
+}
+
+.signal-details-form {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  width: 20rem;
+  color: #facc15;
+}
+
+.signal-details-form div {
+  display: flex;
+  justify-content: space-between;
+}
+
+.signal-details-form label {
+  color: #facc15;
+  font-weight: bold;
+}
+
+.signal-details-form span,
+.signal-details-form input {
+  color: white;
 }
 
 .text-green {
