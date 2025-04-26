@@ -78,7 +78,7 @@ export default function BasicChart({ onSelect, onLoad }) {
   );
   const [chartData, setChartData] = useState({ labels: [], datasets: [] });
   const [isLoading, setIsLoading] = useState(false);
-  const [useRSIFilter, setUseRSIFilter] = useState(true);
+  const [selectedStrategy, setSelectedStrategy] = useState("Hammer+RSI");
 
   const fallbackTries = useRef(0);
 
@@ -120,9 +120,10 @@ export default function BasicChart({ onSelect, onLoad }) {
           };
           return {
             ...enrichedCandle,
-            signal: useRSIFilter
-              ? detectHammerPlusRSI(enrichedCandle) // ➡️ Hammer + RSI
-              : detectHammer(enrichedCandle), // ➡️ Nur Hammer
+            signal:
+              selectedStrategy === "Hammer+RSI"
+                ? detectHammerPlusRSI(enrichedCandle)
+                : detectHammer(enrichedCandle),
           };
         });
 
@@ -145,7 +146,7 @@ export default function BasicChart({ onSelect, onLoad }) {
     };
 
     loadData();
-  }, [symbol, interval, date, onLoad, useRSIFilter]);
+  }, [symbol, interval, date, selectedStrategy, onLoad]);
 
   return (
     <div className="container">
@@ -155,12 +156,14 @@ export default function BasicChart({ onSelect, onLoad }) {
       <div className="chart-controls">
         {/* Toggle-Button */}
         <div>
-          <label>Signal-Filter: </label>
-          <button onClick={() => setUseRSIFilter(!useRSIFilter)}>
-            {useRSIFilter ? "Hammer + RSI aktiv" : "Nur Hammer aktiv"}
-          </button>
+          <label>Signal-Strategie:</label>
+          <select
+            value={selectedStrategy}
+            onChange={(e) => setSelectedStrategy(e.target.value)}>
+            <option value="Hammer+RSI">Hammer + RSI</option>
+            <option value="Hammer">Nur Hammer</option>
+          </select>
         </div>
-
         {/* Symbol-Auswahl */}
         <div>
           <label>Symbol:</label>
