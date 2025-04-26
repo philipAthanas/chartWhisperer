@@ -1,6 +1,10 @@
-// BasicChart.jsx – Intraday Analyse mit modularen Signalen
+// BasicChart.jsx
+
 import React, { useEffect, useState, useRef } from "react";
-import { createSignalDataset } from "../features/VisualSignals"; // 👈 modular importiert
+import {
+  createSignalDataset,
+  createCourseDotsDataset,
+} from "../features/VisualSignals";
 import { Line } from "react-chartjs-2";
 import {
   Chart as ChartJS,
@@ -42,10 +46,7 @@ const fetchIntradayData = async (symbol, interval, date) => {
     const data = await res.json();
 
     if (!data || !data.values || data.values.length === 0) {
-      return {
-        success: false,
-        message: data.message || "Keine Daten vorhanden",
-      };
+      return { success: false, message: data.message || "Keine Daten" };
     }
 
     const candles = data.values
@@ -76,38 +77,39 @@ export default function BasicChart({ onSelect, onLoad }) {
   const [isLoading, setIsLoading] = useState(false);
 
   const fallbackTries = useRef(0);
+
   useEffect(() => {
     const loadData = async () => {
       setIsLoading(true);
-
       const response = await fetchIntradayData(symbol, interval, date);
 
       if (!response.success) {
         if (fallbackTries.current >= 3) {
-          console.error(
-            "⚠️ Daten konnten nach mehreren Versuchen nicht geladen werden:",
-            response.message
-          );
+          console.error("⚠️ Mehrfach Fehler:", response.message);
           setIsLoading(false);
           return;
         }
-
         fallbackTries.current += 1;
         const previousDay = new Date(
           new Date(date).getTime() - 24 * 60 * 60 * 1000
         )
           .toISOString()
           .split("T")[0];
-        console.warn("⚠️ Keine Daten für", date, "- wechsle auf", previousDay);
+        console.warn(`⚠️ Keine Daten für ${date} ➔ wechsle auf ${previousDay}`);
         setDate(previousDay);
         return;
       }
 
-      fallbackTries.current = 0; // Reset falls erfolgreich
+      fallbackTries.current = 0;
 
       const dataWithSignals = response.data.map((candle) => ({
         ...candle,
-        signal: candle.close > 500 ? "Buy" : "",
+        signal:
+          candle.close > candle.open * 1.002
+            ? "Buy"
+            : candle.close < candle.open * 0.998
+            ? "Sell"
+            : "Hold", // 🔥 Testsignal: später bessere Logik
       }));
 
       setCandles(dataWithSignals);
@@ -116,15 +118,8 @@ export default function BasicChart({ onSelect, onLoad }) {
       setChartData({
         labels: dataWithSignals.map((d) => d.time),
         datasets: [
-          {
-            label: `${symbol} (${interval})`,
-            data: dataWithSignals.map((d) => ({ x: d.time, y: d.close })),
-            borderColor: "#facc15",
-            backgroundColor: "rgba(250, 204, 21, 0.2)",
-            borderWidth: 2,
-            pointRadius: 0,
-          },
-          createSignalDataset(dataWithSignals), // Nur candles übergeben!
+          createCourseDotsDataset(dataWithSignals, symbol, interval), // ⭐ normale Kurslinie + Punkte
+          createSignalDataset(dataWithSignals), // ⭐ Signale Buy/Sell
         ],
       });
 
@@ -208,20 +203,16 @@ export default function BasicChart({ onSelect, onLoad }) {
                   mode: "index",
                   intersect: false,
                   callbacks: {
-                    label: function (context) {
-                      const value = context.parsed.y;
-                      return `Kurs: ${value.toFixed(2)} $`;
-                    },
-                    title: function (context) {
-                      const date = context[0].parsed.x;
-                      return new Date(date).toLocaleString("de-DE", {
+                    label: (context) =>
+                      `Kurs: ${context.parsed.y.toFixed(2)} $`,
+                    title: (context) =>
+                      new Date(context[0].parsed.x).toLocaleString("de-DE", {
                         day: "2-digit",
                         month: "2-digit",
                         year: "numeric",
                         hour: "2-digit",
                         minute: "2-digit",
-                      });
-                    },
+                      }),
                   },
                   bodyColor: "#facc15",
                   titleColor: "#facc15",
