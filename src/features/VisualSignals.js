@@ -78,3 +78,16 @@ export const createCourseDotsDataset = (candles, symbol, interval) => ({
   pointStyle: "circle",
   fill: false,
 });
+
+// Visualisierung von Moving Averages
+export const createMovingAverageDataset = (candles, period, label) => ({
+  label,
+  data: candles.map((candle) => ({
+    x: candle.time,
+    y: candle[`sma${period}`] ?? null, // SMA Werte
+  })),
+  borderColor: period === 50 ? "lightblue" : "orange",
+  borderWidth: 1.5,
+  pointRadius: 0, // Keine Punkte
+  tension: 0.3, // leichte Kurve
+});

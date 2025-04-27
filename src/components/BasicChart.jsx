@@ -19,6 +19,9 @@ import { detectHammer } from "../utils/signals/detectHammer";
 import { detectHammerPlusRSI } from "../utils/signals/detectHammerPlusRSI";
 import { detectShootingStar } from "../utils/signals/detectShootingStar";
 import { calculateRSI } from "../utils/indicators/rsiCalculator";
+import { calculateSMA } from "../utils/indicators/movingAverageCalculator";
+import { createMovingAverageDataset } from "../utils/indicators/movingAverageCalculator";
+import { detectSmaCrossWithRsi } from "../utils/signals/detectSmaCrossWithRsi";
 
 ChartJS.register(
   LineElement,
@@ -38,6 +41,7 @@ const strategies = [
   { label: "Hammer", value: "hammer" },
   { label: "Hammer + RSI", value: "hammerPlusRSI" },
   { label: "Shooting Star", value: "shootingStar" },
+  { label: "SMA Cross + RSI", value: "smaCrossWithRsi" },
 ];
 
 // Fetch-Funktion
@@ -91,69 +95,80 @@ export default function BasicChart({ onSelect, onLoad }) {
   useEffect(() => {
     const loadData = async () => {
       setIsLoading(true);
-      const response = await fetchIntradayData(symbol, interval, date);
+      try {
+        const response = await fetchIntradayData(symbol, interval, date);
 
-      if (!response.success) {
-        if (fallbackTries.current >= 3) {
-          console.error("Fehler beim Laden:", response.message);
-          setIsLoading(false);
+        if (!response.success) {
+          if (fallbackTries.current >= 3) {
+            console.error("Fehler beim Laden:", response.message);
+            return;
+          }
+          fallbackTries.current += 1;
+          const previousDay = new Date(
+            new Date(date).getTime() - 24 * 60 * 60 * 1000
+          )
+            .toISOString()
+            .split("T")[0];
+          console.warn(`Keine Daten für ${date}, wechsle auf ${previousDay}`);
+          setDate(previousDay);
           return;
         }
-        fallbackTries.current += 1;
-        const previousDay = new Date(
-          new Date(date).getTime() - 24 * 60 * 60 * 1000
-        )
-          .toISOString()
-          .split("T")[0];
-        console.warn(`Keine Daten für ${date}, wechsle auf ${previousDay}`);
-        setDate(previousDay);
-        return;
+
+        fallbackTries.current = 0;
+
+        const closes = response.data.map((c) => c.close);
+
+        if (closes.length >= 14) {
+          const rsiValues = calculateRSI(closes);
+          const sma50 = calculateSMA(closes, 50);
+          const sma200 = calculateSMA(closes, 200);
+
+          const enrichedCandles = response.data.map((candle, idx) => {
+            const base = {
+              ...candle,
+              rsi: rsiValues[idx] ?? null,
+              sma50: sma50[idx] ?? null,
+              sma200: sma200[idx] ?? null,
+            };
+
+            let signal = "Hold";
+            let source = null;
+
+            if (strategy === "hammer") {
+              signal = detectHammer(base);
+              source = "hammer";
+            } else if (strategy === "hammerPlusRSI") {
+              signal = detectHammerPlusRSI(base);
+              source = "hammer";
+            } else if (strategy === "shootingStar") {
+              signal = detectShootingStar(base);
+              source = "shootingStar";
+            } else if (strategy === "smaCrossWithRsi") {
+              signal = detectSmaCrossWithRsi(base);
+              source = "smaCross";
+            }
+
+            return { ...base, signal, source };
+          });
+
+          setCandles(enrichedCandles);
+          onLoad?.(enrichedCandles);
+
+          setChartData({
+            labels: enrichedCandles.map((d) => d.time),
+            datasets: [
+              createCourseDotsDataset(enrichedCandles, symbol, interval),
+              createSignalDataset(enrichedCandles),
+              createMovingAverageDataset(enrichedCandles, 50, "SMA 50"),
+              createMovingAverageDataset(enrichedCandles, 200, "SMA 200"),
+            ],
+          });
+        } else {
+          console.error("Nicht genug Daten für RSI-Berechnung.");
+        }
+      } finally {
+        setIsLoading(false);
       }
-
-      fallbackTries.current = 0;
-
-      const closes = response.data.map((c) => c.close);
-
-      if (closes.length >= 14) {
-        const rsiValues = calculateRSI(closes);
-
-        const dataWithSignals = response.data.map((candle, idx) => {
-          const enrichedCandle = {
-            ...candle,
-            rsi: rsiValues[idx] ?? null,
-          };
-
-          let signal = "Hold";
-          let source = null;
-
-          if (strategy === "hammer") {
-            signal = detectHammer(enrichedCandle);
-            source = "hammer";
-          } else if (strategy === "hammerPlusRSI") {
-            signal = detectHammerPlusRSI(enrichedCandle);
-            source = "hammer";
-          } else if (strategy === "shootingStar") {
-            signal = detectShootingStar(enrichedCandle);
-            source = "shootingStar";
-          }
-
-          return { ...enrichedCandle, signal, source };
-        });
-
-        setCandles(dataWithSignals);
-        onLoad?.(dataWithSignals);
-
-        setChartData({
-          labels: dataWithSignals.map((d) => d.time),
-          datasets: [
-            createCourseDotsDataset(dataWithSignals, symbol, interval),
-            createSignalDataset(dataWithSignals),
-          ],
-        });
-      } else {
-        console.error("Nicht genug Daten für RSI-Berechnung.");
-      }
-      setIsLoading(false);
     };
 
     loadData();
