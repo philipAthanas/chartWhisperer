@@ -13,22 +13,18 @@ const SELL_COLOR = "red";
 export const createSignalDataset = (candles) => ({
   label: "Signale",
   data: candles
-    .map((candle) =>
-      candle.signal === "Buy" || candle.signal === "Sell"
-        ? {
-            x: candle.time,
-            y: candle.close,
-            signal: candle.signal,
-            source: candle.source, // Hammer oder ShootingStar
-            open: candle.open,
-            close: candle.close,
-            high: candle.high,
-            low: candle.low,
-            rsi: candle.rsi,
-          }
-        : null
-    )
-    .filter(Boolean),
+    .filter((candle) => candle.signal === "Buy" || candle.signal === "Sell")
+    .map((candle) => ({
+      x: candle.time,
+      y: candle.close,
+      signal: candle.signal,
+      sources: candle.sources, // NEU: Mehrere Quellen
+      open: candle.open,
+      close: candle.close,
+      high: candle.high,
+      low: candle.low,
+      rsi: candle.rsi,
+    })),
   parsing: false,
   type: "scatter",
   showLine: false,
@@ -36,13 +32,42 @@ export const createSignalDataset = (candles) => ({
     const point = ctx.raw;
     if (!point) return false;
 
-    if (point.signal === "Buy") return "triangle"; // Normales Dreieck für Kaufsignal
+    // Buy-Signale
+    if (point.signal === "Buy") {
+      if (point.sources?.includes("smaCross")) {
+        return "cross"; // ➕ Kreuz für SMA Buy
+      }
+      return "triangle"; // ▲ normales grünes Dreieck
+    }
 
+    // Sell-Signale
     if (point.signal === "Sell") {
-      if (point.source === "hammer") {
-        return "triangleRotated"; // Umgedrehtes rotes Dreieck für negativen Hammer
-      } else if (point.source === "shootingStar") {
-        return "star"; // ⭐️ Roter Stern für Shooting Star
+      if (point.sources?.includes("smaCross")) {
+        return "crossRotated"; // ➕ rotes Kreuz für SMA Sell
+      }
+      if (point.sources?.includes("shootingStar")) {
+        return "star"; // ✶ Stern für Shooting Star
+      }
+      if (point.sources?.includes("hammer")) {
+        return (ctx2) => {
+          const {
+            ctx: canvasCtx,
+            x,
+            y,
+          } = ctx2.chart.getDatasetMeta(ctx2.datasetIndex).data[ctx2.dataIndex];
+          canvasCtx.save();
+          canvasCtx.translate(x, y);
+          canvasCtx.rotate(Math.PI); // 180°
+          canvasCtx.beginPath();
+          canvasCtx.moveTo(0, -5);
+          canvasCtx.lineTo(5, 5);
+          canvasCtx.lineTo(-5, 5);
+          canvasCtx.closePath();
+          canvasCtx.fillStyle = "red";
+          canvasCtx.fill();
+          canvasCtx.restore();
+          return false; // Zeichnung übernehmen
+        };
       }
     }
 
@@ -51,15 +76,21 @@ export const createSignalDataset = (candles) => ({
   pointBackgroundColor: (ctx) => {
     const point = ctx.raw;
     if (!point) return "transparent";
-    return point.signal === "Buy" ? BUY_COLOR : SELL_COLOR;
+
+    if (point.signal === "Buy") return "green";
+    if (point.signal === "Sell") return "red";
+    return "transparent";
   },
   pointBorderColor: (ctx) => {
     const point = ctx.raw;
     if (!point) return "transparent";
-    return point.signal === "Buy" ? BUY_COLOR : SELL_COLOR;
+
+    if (point.signal === "Buy") return "green";
+    if (point.signal === "Sell") return "red";
+    return "transparent";
   },
-  pointRadius: SIGNAL_POINT_SIZE_REM * REM_IN_PIXELS,
-  pointHoverRadius: SIGNAL_HOVER_SIZE_REM * REM_IN_PIXELS,
+  pointRadius: 8,
+  pointHoverRadius: 10,
 });
 
 // 📈 Kurslinie + kleine Punkte
