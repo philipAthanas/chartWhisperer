@@ -5,6 +5,8 @@ import { detectHammerPlusRSI } from "@/utils/signals/detectHammerPlusRSI";
 import { detectShootingStar } from "@/utils/signals/detectShootingStar";
 import { detectSmaCrossWithRsi } from "@/utils/signals/detectSmaCrossWithRsi";
 
+import { activeConfig } from "@/config/technicalAnalysisConfig";
+
 /**
  * Analysiert eine Liste von Candles mit den aktiven Strategien.
  * @param {Array} candles - Liste von Candles.
@@ -14,15 +16,23 @@ import { detectSmaCrossWithRsi } from "@/utils/signals/detectSmaCrossWithRsi";
 export function analyzeCandles(candles, activeStrategies) {
   const closes = candles.map((c) => c.close);
   const rsiValues = calculateRSI(closes);
-  const sma50 = calculateSMA(closes, 50);
-  const sma200 = calculateSMA(closes, 200);
 
+  const smaPeriods = activeConfig.movingAverages.map((ma) => ma.value);
+  const smaResults = {};
+
+  for (const period of smaPeriods) {
+    smaResults[`sma${period}`] = calculateSMA(closes, period);
+  }
   return candles.map((candle, idx) => {
     const base = {
       ...candle,
       rsi: rsiValues[idx] ?? null,
-      sma50: sma50[idx] ?? null,
-      sma200: sma200[idx] ?? null,
+      ...Object.fromEntries(
+        smaPeriods.map((period) => [
+          `sma${period}`,
+          smaResults[`sma${period}`][idx] ?? null,
+        ])
+      ),
     };
 
     let signal = "Hold";
@@ -67,6 +77,13 @@ export function analyzeCandles(candles, activeStrategies) {
         sources.push("smacrosswithrsi"); // <<< lowercase zusammen
       }
     }
+
+    console.log("🧪 analyzeCandle:", {
+      time: candle.time,
+      signal,
+      sources,
+      ...base,
+    });
 
     return { ...base, signal, sources };
   });

@@ -40,7 +40,7 @@ export default function BasicChart({ onSelect, onLoad }) {
   const [date, setDate] = useState(
     () => new Date().toISOString().split("T")[0]
   );
-  const [activeStrategies, setActiveStrategies] = useState(["hammer"]);
+  const [activeStrategies, setActiveStrategies] = useState([]);
   const [chartData, setChartData] = useState({ labels: [], datasets: [] });
   const [isLoading, setIsLoading] = useState(false);
   const fallbackTries = useRef(0);

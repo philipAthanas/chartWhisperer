@@ -20,6 +20,8 @@ export const realConfig = {
     oversold: 30,
   },
   movingAverages: [
+    { value: 10, label: "SMA 10" },
+    { value: 20, label: "SMA 20" },
     { value: 50, label: "SMA 50" },
     { value: 200, label: "SMA 200" },
   ],
