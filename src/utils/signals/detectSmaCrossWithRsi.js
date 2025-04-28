@@ -1,4 +1,4 @@
-import { activeConfig } from "@/config/technicalAnalysisConfig.js";
+import { activeConfig } from "../../config/technicalAnalysisConfig.js";
 
 /**
  * Erkenne SMA Cross kombiniert mit RSI für besseres Filtern von Signalen.

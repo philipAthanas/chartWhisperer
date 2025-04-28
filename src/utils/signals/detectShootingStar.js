@@ -1,4 +1,4 @@
-import { activeConfig } from "@/config/technicalAnalysisConfig.js";
+import { activeConfig } from "../../config/technicalAnalysisConfig.js";
 
 export function detectShootingStar(candle) {
   const { open, close, high, low } = candle;
