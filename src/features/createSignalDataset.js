@@ -25,17 +25,27 @@ export function createSignalDataset(candles, activeStrategies) {
           normalizedStrategies.includes(source)
         );
       })
-      .map((candle) => ({
-        x: candle.time,
-        y: candle.close,
-        signal: candle.signal,
-        sources: candle.sources,
-        open: candle.open,
-        close: candle.close,
-        high: candle.high,
-        low: candle.low,
-        rsi: candle.rsi,
-      })),
+      .map((candle) => {
+        let yAdjusted = candle.close;
+
+        if (candle.signal === "Buy") {
+          yAdjusted += candle.close * 0.0002; // +0.2% nach oben
+        } else if (candle.signal === "Sell") {
+          yAdjusted -= candle.close * 0.0002; // -0.2% nach unten
+        }
+
+        return {
+          x: candle.time,
+          y: yAdjusted, // 👈 Versetzter Wert
+          signal: candle.signal,
+          sources: candle.sources,
+          open: candle.open,
+          close: candle.close,
+          high: candle.high,
+          low: candle.low,
+          rsi: candle.rsi,
+        };
+      }),
     parsing: false,
     type: "scatter",
     showLine: false,

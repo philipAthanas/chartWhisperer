@@ -51,11 +51,13 @@ export default function BasicChart({ onSelect, onLoad }) {
     setChartData({
       labels: reAnalyzedCandles.map((c) => c.time),
       datasets: [
-        createCourseDotsDataset(reAnalyzedCandles, symbol, interval),
-        createSignalDataset(reAnalyzedCandles, activeStrategies),
-        createSmaCrossDebugDataset(reAnalyzedCandles), // 🆕 hier!
-        ...activeConfig.movingAverages.map((ma) =>
-          createMovingAverageDataset(reAnalyzedCandles, ma.value, ma.label)
+        createCourseDotsDataset(reAnalyzedCandles, symbol, interval), // 📈 Kursdots
+        createSignalDataset(reAnalyzedCandles, activeStrategies), // 🛎️ Kauf-/Verkaufs-Signale
+        createSmaCrossDebugDataset(reAnalyzedCandles), // 🧪 Debug: SMA Crosses visualisieren
+        ...activeConfig.movingAverages.map(
+          (
+            ma // 📏 SMA Linien (50/200 oder 10/20 bei Test)
+          ) => createMovingAverageDataset(reAnalyzedCandles, ma.value, ma.label)
         ),
       ],
     });
