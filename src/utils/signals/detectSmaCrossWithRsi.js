@@ -1,14 +1,42 @@
 import { activeConfig } from "@/config/technicalAnalysisConfig";
 
+/**
+ * Erkenne SMA Cross kombiniert mit RSI für besseres Filtern von Signalen.
+ * @param {Object} candle - Candle mit SMA und RSI Werten.
+ * @returns {"Buy"|"Sell"|"Hold"} - Signal Empfehlung.
+ */
 export function detectSmaCrossWithRsi(candle) {
-  if (!candle || candle.rsi === null || candle.sma50 === null) return "Hold";
+  if (!candle || candle.rsi === null) return "Hold";
 
-  const { overbought, oversold } = activeConfig.smaCross;
+  const { overbought, oversold, shortPeriod, longPeriod } =
+    activeConfig.smaCross;
 
-  if (candle.close > candle.sma50 && candle.rsi < oversold) {
+  const shortSma = candle[`sma${shortPeriod}`];
+  const longSma = candle[`sma${longPeriod}`];
+
+  if (shortSma === null || longSma === null) {
+    return "Hold"; // Noch keine SMA-Daten vorhanden
+  }
+
+  // ⭐ Cross nach oben → Buy
+  if (shortSma > longSma && candle.rsi < oversold) {
+    console.log("🧪 SMA Cross Buy erkannt", {
+      time: candle.time,
+      shortSma,
+      longSma,
+      rsi: candle.rsi,
+    });
     return "Buy";
   }
-  if (candle.close < candle.sma50 && candle.rsi > overbought) {
+
+  // ⭐ Cross nach unten → Sell
+  if (shortSma < longSma && candle.rsi > overbought) {
+    console.log("🧪 SMA Cross Sell erkannt", {
+      time: candle.time,
+      shortSma,
+      longSma,
+      rsi: candle.rsi,
+    });
     return "Sell";
   }
 
