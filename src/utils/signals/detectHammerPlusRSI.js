@@ -3,10 +3,11 @@
  * @param {Object} candle - Ein Candle-Objekt mit open, close, high, low, rsi
  * @returns {string} - "Buy" oder "Hold"
  */
+import { activeConfig } from "@/config/technicalAnalysisConfig";
+
 export function detectHammerPlusRSI(candle) {
   const { open, close, high, low, rsi } = candle;
 
-  // Falls RSI noch nicht existiert
   if (rsi === null || rsi === undefined || isNaN(rsi)) {
     return "Hold";
   }
@@ -16,12 +17,19 @@ export function detectHammerPlusRSI(candle) {
   const lowerShadow = Math.min(open, close) - low;
   const upperShadow = high - Math.max(open, close);
 
+  const wickRatio = activeConfig.hammerPlusRsi.wickToBodyRatio;
+  const rsiThreshold = activeConfig.hammerPlusRsi.rsiThreshold;
+
   const isSmallBody = body <= totalRange * 0.4;
-  const hasLongLowerShadow = lowerShadow >= body * 1.5;
+  const hasLongLowerShadow = lowerShadow >= body * wickRatio;
   const hasSmallUpperShadow = upperShadow <= body;
 
-  // ⭐ WICHTIG: RSI < 50 statt 30
-  if (isSmallBody && hasLongLowerShadow && hasSmallUpperShadow && rsi < 50) {
+  if (
+    isSmallBody &&
+    hasLongLowerShadow &&
+    hasSmallUpperShadow &&
+    rsi < rsiThreshold
+  ) {
     return "Buy";
   }
 

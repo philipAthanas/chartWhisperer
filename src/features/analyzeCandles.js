@@ -5,6 +5,12 @@ import { detectHammerPlusRSI } from "@/utils/signals/detectHammerPlusRSI";
 import { detectShootingStar } from "@/utils/signals/detectShootingStar";
 import { detectSmaCrossWithRsi } from "@/utils/signals/detectSmaCrossWithRsi";
 
+/**
+ * Analysiert eine Liste von Candles mit den aktiven Strategien.
+ * @param {Array} candles - Liste von Candles.
+ * @param {Array} activeStrategies - Aktive Analyse-Strategien (z.B. hammer, shootingStar).
+ * @returns {Array} - Analysierte Candles mit Signalen.
+ */
 export function analyzeCandles(candles, activeStrategies) {
   const closes = candles.map((c) => c.close);
   const rsiValues = calculateRSI(closes);
@@ -20,37 +26,44 @@ export function analyzeCandles(candles, activeStrategies) {
     };
 
     let signal = "Hold";
-    let sources = [];
+    const sources = [];
 
-    if (activeStrategies.includes("hammer")) {
-      const result = detectHammer(base);
-      if (result !== "Hold") {
-        signal = result;
-        sources.push("Hammer");
-      }
-    }
-
-    if (activeStrategies.includes("hammerPlusRSI")) {
-      const result = detectHammerPlusRSI(base);
-      if (result !== "Hold") {
-        signal = result;
-        sources.push("Hammer + RSI");
-      }
-    }
-
+    // ⭐ Shooting Star hat Priorität!
     if (activeStrategies.includes("shootingStar")) {
       const result = detectShootingStar(base);
       if (result !== "Hold") {
         signal = result;
-        sources.push("Shooting Star");
+        sources.push("shootingstar"); // <<< lowercase ohne Leerzeichen
       }
     }
 
+    // Hammer wird nur geprüft, wenn nicht schon Shooting Star vorhanden
+    if (
+      activeStrategies.includes("hammer") &&
+      !sources.includes("shootingstar")
+    ) {
+      const result = detectHammer(base);
+      if (result !== "Hold") {
+        signal = result;
+        sources.push("hammer"); // <<< lowercase
+      }
+    }
+
+    // Hammer + RSI unabhängig
+    if (activeStrategies.includes("hammerPlusRSI")) {
+      const result = detectHammerPlusRSI(base);
+      if (result !== "Hold") {
+        signal = result;
+        sources.push("hammerplusrsi"); // <<< lowercase zusammen
+      }
+    }
+
+    // SMA Cross unabhängig
     if (activeStrategies.includes("smaCrossWithRsi")) {
       const result = detectSmaCrossWithRsi(base);
       if (result !== "Hold") {
         signal = result;
-        sources.push("SMA Cross");
+        sources.push("smacrosswithrsi"); // <<< lowercase zusammen
       }
     }
 

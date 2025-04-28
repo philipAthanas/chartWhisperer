@@ -1,3 +1,5 @@
+import { activeConfig } from "@/config/technicalAnalysisConfig";
+
 export function detectShootingStar(candle) {
   const { open, close, high, low } = candle;
 
@@ -6,11 +8,12 @@ export function detectShootingStar(candle) {
   const upperShadow = high - Math.max(open, close);
   const lowerShadow = Math.min(open, close) - low;
 
-  // Bedingungen für Shooting Star (lockere Regeln)
-  const isSmallBody = body <= totalRange * 0.3; // Body klein im Verhältnis zur Gesamtkerze
-  const hasLongUpperShadow = upperShadow >= body * 2; // langer oberer Schatten
-  const hasSmallLowerShadow = lowerShadow <= body; // kleiner oder kein unterer Schatten
-  const isBearishClose = close < open; // Kerze sollte tendenziell rot sein
+  const wickRatio = activeConfig.shootingStar.wickToBodyRatio;
+
+  const isSmallBody = body <= totalRange * 0.3;
+  const hasLongUpperShadow = upperShadow >= body * wickRatio;
+  const hasSmallLowerShadow = lowerShadow <= body;
+  const isBearishClose = close < open;
 
   if (
     isSmallBody &&
@@ -18,7 +21,7 @@ export function detectShootingStar(candle) {
     hasSmallLowerShadow &&
     isBearishClose
   ) {
-    return "Sell"; // Shooting Star ➔ Verkaufssignal
+    return "Sell";
   }
 
   return "Hold";

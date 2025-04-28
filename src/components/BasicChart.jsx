@@ -18,6 +18,7 @@ import { createCourseDotsDataset } from "@/features/createCourseDotsDataset";
 import { createSignalDataset } from "@/features/createSignalDataset";
 import { createMovingAverageDataset } from "@/utils/indicators/movingAverageCalculator";
 import { createChartOptions } from "@/features/createChartOptions";
+import { activeConfig } from "@/config/technicalAnalysisConfig";
 
 import ChartControls from "./ChartControls";
 import LoadingOrError from "./LoadingOrError";
@@ -33,8 +34,6 @@ ChartJS.register(
 
 export default function BasicChart({ onSelect, onLoad }) {
   const [candles, setCandles] = useState([]);
-  // eslint-disable-next-line no-unused-vars
-  const [selectedCandle, setSelectedCandle] = useState(null);
   const [symbol, setSymbol] = useState("SPY");
   const [interval, setInterval] = useState("15min");
   const [date, setDate] = useState(
@@ -45,7 +44,7 @@ export default function BasicChart({ onSelect, onLoad }) {
   const [isLoading, setIsLoading] = useState(false);
   const fallbackTries = useRef(0);
 
-  // Strategien einzeln an/abwählen
+  // Strategie toggeln
   const toggleStrategy = (strategy) => {
     setActiveStrategies((prev) =>
       prev.includes(strategy)
@@ -54,49 +53,52 @@ export default function BasicChart({ onSelect, onLoad }) {
     );
   };
 
-  // Candle auswählen und nach außen übergeben
+  // Candle auswählen und nach außen geben
   const handleSelect = (candle) => {
-    setSelectedCandle(candle);
     onSelect?.(candle);
   };
 
+  // 1️⃣ Daten neu laden bei Symbol / Intervall / Datum Wechsel
   useEffect(() => {
-    const loadData = async () => {
-      setSelectedCandle(null); // Reset SignalTester bei neuen Daten
+    const loadData = async (customDate = date, tries = 0) => {
       setIsLoading(true);
 
       try {
-        const response = await fetchIntradayData(symbol, interval, date);
+        const response = await fetchIntradayData(symbol, interval, customDate);
 
         if (!response.success) {
-          if (fallbackTries.current >= 3) {
+          if (tries >= 3) {
             console.error("Fehler beim Laden:", response.message);
             return;
           }
-          fallbackTries.current += 1;
+
           const previousDay = new Date(
-            new Date(date).getTime() - 24 * 60 * 60 * 1000
+            new Date(customDate).getTime() - 24 * 60 * 60 * 1000
           )
             .toISOString()
             .split("T")[0];
-          console.warn(`Keine Daten für ${date}, wechsle auf ${previousDay}`);
-          setDate(previousDay);
+
+          console.warn(
+            `Keine Daten für ${customDate}, wechsle auf ${previousDay}`
+          );
+          await loadData(previousDay, tries + 1);
           return;
         }
 
         fallbackTries.current = 0;
-
         const analyzedCandles = analyzeCandles(response.data, activeStrategies);
         setCandles(analyzedCandles);
-        onLoad?.(analyzedCandles); // ← wichtig!
+        onLoad?.(analyzedCandles);
 
+        // ✅ WICHTIG: sofort Chart aktualisieren
         setChartData({
           labels: analyzedCandles.map((c) => c.time),
           datasets: [
             createCourseDotsDataset(analyzedCandles, symbol, interval),
-            createSignalDataset(analyzedCandles),
-            createMovingAverageDataset(analyzedCandles, 50, "SMA 50"),
-            createMovingAverageDataset(analyzedCandles, 200, "SMA 200"),
+            createSignalDataset(analyzedCandles, activeStrategies),
+            ...activeConfig.movingAverages.map((ma) =>
+              createMovingAverageDataset(analyzedCandles, ma.value, ma.label)
+            ),
           ],
         });
       } finally {
@@ -105,7 +107,26 @@ export default function BasicChart({ onSelect, onLoad }) {
     };
 
     loadData();
-  }, [symbol, interval, date, activeStrategies]);
+  }, [symbol, interval, date]); // nur Symbol, Intervall, Datum triggern API-Call
+
+  // 2️⃣ Nur bei Strategie-Wechsel neu analysieren
+  useEffect(() => {
+    if (candles.length > 0) {
+      const reAnalyzedCandles = analyzeCandles(candles, activeStrategies);
+
+      setCandles(reAnalyzedCandles);
+      setChartData({
+        labels: reAnalyzedCandles.map((c) => c.time),
+        datasets: [
+          createCourseDotsDataset(reAnalyzedCandles, symbol, interval),
+          createSignalDataset(reAnalyzedCandles, activeStrategies),
+          ...activeConfig.movingAverages.map((ma) =>
+            createMovingAverageDataset(reAnalyzedCandles, ma.value, ma.label)
+          ),
+        ],
+      });
+    }
+  }, [activeStrategies]);
 
   return (
     <div className="container">

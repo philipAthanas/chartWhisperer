@@ -1,11 +1,16 @@
+import { activeConfig } from "@/config/technicalAnalysisConfig";
+
 export function detectSmaCrossWithRsi(candle) {
   if (!candle || candle.rsi === null || candle.sma50 === null) return "Hold";
 
-  if (candle.close > candle.sma50 && candle.rsi < 30) {
+  const { overbought, oversold } = activeConfig.smaCross;
+
+  if (candle.close > candle.sma50 && candle.rsi < oversold) {
     return "Buy";
   }
-  if (candle.close < candle.sma50 && candle.rsi > 70) {
+  if (candle.close < candle.sma50 && candle.rsi > overbought) {
     return "Sell";
   }
+
   return "Hold";
 }

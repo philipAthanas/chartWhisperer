@@ -1,18 +1,55 @@
-// src/config/technicalAnalysisConfig.js
+// 📂 /src/config/technicalAnalysisConfig.js
 
-export const rsiConfig = {
-  period: 14,
+// "Realistische" Werte
+export const realConfig = {
+  hammer: {
+    wickToBodyRatio: 2.0,
+  },
+  hammerPlusRsi: {
+    wickToBodyRatio: 2.0,
+    rsiThreshold: 50,
+  },
+  shootingStar: {
+    wickToBodyRatio: 2.0,
+  },
+  rsi: {
+    period: 14,
+  },
+  smaCross: {
+    overbought: 70,
+    oversold: 30,
+  },
+  movingAverages: [
+    { value: 50, label: "SMA 50" },
+    { value: 200, label: "SMA 200" },
+  ],
 };
 
-export const hammerConfig = {
-  wickToBodyRatio: 2.0,
+// "Test" Werte
+export const testConfig = {
+  hammer: {
+    wickToBodyRatio: 1.2,
+  },
+  hammerPlusRsi: {
+    wickToBodyRatio: 1.2,
+    rsiThreshold: 60,
+  },
+  shootingStar: {
+    wickToBodyRatio: 0.8,
+  },
+  rsi: {
+    period: 7,
+  },
+  smaCross: {
+    overbought: 55,
+    oversold: 45,
+  },
+  movingAverages: [
+    { value: 10, label: "SMA 10" },
+    { value: 20, label: "SMA 20" },
+  ],
 };
 
-export const shootingStarConfig = {
-  wickToBodyRatio: 2.0,
-};
-
-// Analyse | Parameter | Aktuell | Empfohlen
-// RSI | Periode | 14 | 14 (7/21)
-// Hammer | Wick/Körper Verhältnis | ≥ 1.5x | ≥ 2.0x
-// Shooting Star | Wick/Körper Verhältnis | ≥ 1.5x | ≥ 2.0x
+// Welche Konfiguration soll aktiv sein?
+export const activeConfig = testConfig;
+// Später: export const activeConfig = realConfig;
