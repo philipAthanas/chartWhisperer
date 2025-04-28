@@ -6,13 +6,15 @@ import { signalIcons } from "@/constants/signalIcons";
  * @param {Array} activeStrategies - Liste aktiver Strategien.
  * @returns {Object} ChartJS Dataset
  */
+// 📂 /src/features/createSignalDataset.js
+
 export function createSignalDataset(candles, activeStrategies) {
   return {
     label: "Signale",
     data: candles
       .filter((candle) => {
-        if (candle.signal === "Hold") return false;
-        if (!Array.isArray(candle.sources)) return false;
+        if (candle.signal === "Hold" || !Array.isArray(candle.sources))
+          return false;
 
         const normalizedSources = candle.sources.map((s) =>
           s.toLowerCase().replace(/\s+/g, "")
@@ -45,7 +47,6 @@ export function createSignalDataset(candles, activeStrategies) {
         s.toLowerCase().replace(/\s+/g, "")
       );
 
-      // Priorität: Shooting Star > SMA Cross > Hammer > Default
       if (point.signal === "Buy") {
         if (normalizedSources.some((s) => s.includes("smacross")))
           return signalIcons.smaCrossBuy;
@@ -56,7 +57,7 @@ export function createSignalDataset(candles, activeStrategies) {
 
       if (point.signal === "Sell") {
         if (normalizedSources.some((s) => s.includes("shootingstar")))
-          return "star"; // Chart.js Standard Sternsymbol
+          return "crossRot"; // Chart.js Symbol (bis SVG kommt)
         if (normalizedSources.some((s) => s.includes("smacross")))
           return signalIcons.smaCrossSell;
         if (normalizedSources.some((s) => s.includes("hammer")))
@@ -75,13 +76,12 @@ export function createSignalDataset(candles, activeStrategies) {
         s.toLowerCase().replace(/\s+/g, "")
       );
 
-      // Gleiche Priorität wie bei pointStyle
       if (point.signal === "Buy") {
         if (normalizedSources.some((s) => s.includes("smacross")))
           return "#38bdf8"; // Hellblau
         if (normalizedSources.some((s) => s.includes("hammer")))
           return "#22c55e"; // Grün
-        return "#22c55e"; // Standard Buy Grün
+        return "#22c55e"; // Standard Buy
       }
 
       if (point.signal === "Sell") {
@@ -91,7 +91,7 @@ export function createSignalDataset(candles, activeStrategies) {
           return "#fb923c"; // Orange SMA Sell
         if (normalizedSources.some((s) => s.includes("hammer")))
           return "#ef4444"; // Rot Hammer Sell
-        return "#ef4444"; // Standard Sell Rot
+        return "#ef4444"; // Standard Sell
       }
 
       return "transparent";

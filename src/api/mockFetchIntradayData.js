@@ -1,0 +1,39 @@
+// 📂 /src/api/mockFetchIntradayData.js
+
+import { mockIntradayData } from "@/data/mockIntradayData";
+
+/**
+ * Simuliert einen API-Call, der Intraday-Daten zurückgibt oder Fehler bei Wochenenden.
+ * @param {string} symbol - Börsensymbol (z.B. SPY)
+ * @param {string} interval - Intervall (z.B. 15min, 30min)
+ * @param {string} date - Angefragtes Datum (YYYY-MM-DD)
+ * @returns {Promise<{success: boolean, data?: Array, message?: string}>}
+ */
+export async function mockFetchIntradayData(symbol, interval, date) {
+  console.log(`🔵 [MockFetch] Loading data for ${symbol} on ${date}`);
+
+  // Filtern nach dem Datum
+  const filtered = mockIntradayData.filter((entry) =>
+    entry.datetime.startsWith(date)
+  );
+
+  if (filtered.length === 0 || filtered.every((e) => e.open === 0)) {
+    // 👉 Entweder keine Daten oder nur "Dummy"-Null-Daten
+    return {
+      success: false,
+      message: "Keine Börsendaten für dieses Datum verfügbar (Wochenende?)",
+    };
+  }
+
+  // Normaler Erfolg
+  const candles = filtered.map((entry) => ({
+    time: new Date(entry.datetime),
+    open: parseFloat(entry.open),
+    high: parseFloat(entry.high),
+    low: parseFloat(entry.low),
+    close: parseFloat(entry.close),
+    volume: parseFloat(entry.volume),
+  }));
+
+  return { success: true, data: candles };
+}
