@@ -30,7 +30,7 @@ export const realConfig = {
 // "Test" Werte
 export const testConfig = {
   hammer: {
-    wickToBodyRatio: 1.2,
+    wickToBodyRatio: 1.0,
   },
   hammerPlusRsi: {
     wickToBodyRatio: 1.2,
