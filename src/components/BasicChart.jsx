@@ -44,7 +44,7 @@ export default function BasicChart({ onSelect, onLoad }) {
   const [isLoading, setIsLoading] = useState(false);
   const fallbackTries = useRef(0);
 
-  // Strategie toggeln
+  // Strategien einzeln an/abwählen
   const toggleStrategy = (strategy) => {
     setActiveStrategies((prev) =>
       prev.includes(strategy)
@@ -53,7 +53,7 @@ export default function BasicChart({ onSelect, onLoad }) {
     );
   };
 
-  // Candle auswählen und nach außen geben
+  // Candle auswählen und nach außen übergeben
   const handleSelect = (candle) => {
     onSelect?.(candle);
   };
@@ -90,43 +90,13 @@ export default function BasicChart({ onSelect, onLoad }) {
         setCandles(analyzedCandles);
         onLoad?.(analyzedCandles);
 
-        // ✅ WICHTIG: sofort Chart aktualisieren
-        setChartData({
-          labels: analyzedCandles.map((c) => c.time),
-          datasets: [
-            createCourseDotsDataset(analyzedCandles, symbol, interval),
-            createSignalDataset(analyzedCandles, activeStrategies),
-            ...activeConfig.movingAverages.map((ma) =>
-              createMovingAverageDataset(analyzedCandles, ma.value, ma.label)
-            ),
-          ],
-        });
       } finally {
         setIsLoading(false);
       }
     };
 
     loadData();
-  }, [symbol, interval, date]); // nur Symbol, Intervall, Datum triggern API-Call
-
-  // 2️⃣ Nur bei Strategie-Wechsel neu analysieren
-  useEffect(() => {
-    if (candles.length > 0) {
-      const reAnalyzedCandles = analyzeCandles(candles, activeStrategies);
-
-      setCandles(reAnalyzedCandles);
-      setChartData({
-        labels: reAnalyzedCandles.map((c) => c.time),
-        datasets: [
-          createCourseDotsDataset(reAnalyzedCandles, symbol, interval),
-          createSignalDataset(reAnalyzedCandles, activeStrategies),
-          ...activeConfig.movingAverages.map((ma) =>
-            createMovingAverageDataset(reAnalyzedCandles, ma.value, ma.label)
-          ),
-        ],
-      });
-    }
-  }, [activeStrategies]);
+  }, [symbol, interval, date]);
 
   return (
     <div className="container">
