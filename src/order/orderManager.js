@@ -1,5 +1,6 @@
+// 📂 src/order/orderManager.js
+
 import { Trade } from "./trade.js";
-// import { calculateProfit } from "./profitCalculator";
 
 export class OrderManager {
   constructor() {
@@ -7,14 +8,20 @@ export class OrderManager {
     this.closedTrades = [];
   }
 
-  openTrade({ symbol, type, entryPrice, quantity, time }) {
+  openTrade({
+    symbol = "TEST",
+    type = "buy",
+    entryPrice = 100,
+    quantity = 1,
+    time = new Date().toISOString(),
+  }) {
     const newTrade = new Trade({ symbol, type, entryPrice, quantity, time });
     this.openTrades.push(newTrade);
     console.log(`📈 Trade geöffnet:`, newTrade);
     return newTrade;
   }
 
-  closeTrade(trade, exitPrice, exitTime) {
+  closeTrade(trade, exitPrice, exitTime = new Date().toISOString()) {
     if (!trade.isOpen()) {
       console.warn("⚠️ Trade ist bereits geschlossen!");
       return;
