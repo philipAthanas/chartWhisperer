@@ -1,5 +1,5 @@
 import { signalIcons } from "@/constants/signalIcons";
-
+// import { createStarIcon } from "@/utils/icons/createStarIcon";
 /**
  * Erstellt das Dataset für ChartJS Signale mit Icons und Farb-Logik.
  * @param {Array} candles - Die analysierten Kerzen.
@@ -13,28 +13,38 @@ export function createSignalDataset(candles, activeStrategies) {
     label: "Signale",
     data: candles
       .filter((candle) => {
-        if (candle.signal === "Hold" || !Array.isArray(candle.sources))
-          return false;
+        if (candle.signal === "Hold") return false;
+        if (!Array.isArray(candle.sources)) return false;
 
         const normalizedSources = candle.sources.map((s) =>
           s.toLowerCase().replace(/\s+/g, "")
         );
+        const normalizedStrategies = activeStrategies.map((s) =>
+          s.toLowerCase().replace(/\s+/g, "")
+        );
 
         return normalizedSources.some((source) =>
-          activeStrategies.includes(source)
+          normalizedStrategies.includes(source)
         );
       })
-      .map((candle) => ({
-        x: candle.time,
-        y: candle.close,
-        signal: candle.signal,
-        sources: candle.sources,
-        open: candle.open,
-        close: candle.close,
-        high: candle.high,
-        low: candle.low,
-        rsi: candle.rsi,
-      })),
+      .map((candle) => {
+        console.log("🛠️ Building Point:", {
+          signal: candle.signal,
+          sources: candle.sources,
+          time: candle.time,
+        });
+        return {
+          x: candle.time,
+          y: candle.close,
+          signal: candle.signal,
+          sources: candle.sources,
+          open: candle.open,
+          close: candle.close,
+          high: candle.high,
+          low: candle.low,
+          rsi: candle.rsi,
+        };
+      }),
     parsing: false,
     type: "scatter",
     showLine: false,
@@ -55,9 +65,15 @@ export function createSignalDataset(candles, activeStrategies) {
         return signalIcons.buy;
       }
 
+      console.log("🎯 pointStyle called:", {
+        normalizedSources,
+        signal: point.signal,
+      });
+
       if (point.signal === "Sell") {
-        if (normalizedSources.some((s) => s.includes("shootingstar")))
-          return "crossRot"; // Chart.js Symbol (bis SVG kommt)
+        if (normalizedSources.some((s) => s.includes("shootingstar"))) {
+          return signalIcons.shootingStar;
+        }
         if (normalizedSources.some((s) => s.includes("smacross")))
           return signalIcons.smaCrossSell;
         if (normalizedSources.some((s) => s.includes("hammer")))
@@ -85,8 +101,9 @@ export function createSignalDataset(candles, activeStrategies) {
       }
 
       if (point.signal === "Sell") {
-        if (normalizedSources.some((s) => s.includes("shootingstar")))
-          return "#d946ef"; // Lila Shooting Star
+        if (normalizedSources.some((s) => s.includes("shootingstar"))) {
+          return signalIcons.shootingStar;
+        }
         if (normalizedSources.some((s) => s.includes("smacross")))
           return "#fb923c"; // Orange SMA Sell
         if (normalizedSources.some((s) => s.includes("hammer")))
@@ -97,7 +114,7 @@ export function createSignalDataset(candles, activeStrategies) {
       return "transparent";
     },
 
-    pointBorderColor: "transparent",
+    pointBorderColor: "red",
     pointRadius: 12,
     pointHoverRadius: 14,
   };

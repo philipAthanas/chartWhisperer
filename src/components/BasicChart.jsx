@@ -12,7 +12,7 @@ import {
 import "chartjs-adapter-date-fns";
 
 // Eigene Imports
-import { fetchIntradayData } from "@/api/fetchIntradayData";
+import { mockFetchIntradayData as fetchIntradayData } from "@/api/mockFetchIntradayData";
 import { analyzeCandles } from "@/features/analyzeCandles";
 import { createCourseDotsDataset } from "@/features/createCourseDotsDataset";
 import { createSignalDataset } from "@/features/createSignalDataset";
@@ -34,6 +34,7 @@ ChartJS.register(
 
 export default function BasicChart({ onSelect, onLoad }) {
   const [candles, setCandles] = useState([]);
+  const [analyzedCandles, setAnalyzedCandles] = useState([]); // 🆕 NEU
   const [symbol, setSymbol] = useState("SPY");
   const [interval, setInterval] = useState("15min");
   const [date, setDate] = useState(
@@ -44,7 +45,20 @@ export default function BasicChart({ onSelect, onLoad }) {
   const [isLoading, setIsLoading] = useState(false);
   const fallbackTries = useRef(0);
 
-  // Strategien einzeln an/abwählen
+  // 🆙 Funktion zum Aktualisieren des Chart-Datasets
+  const updateChartData = (candles) => {
+    setChartData({
+      labels: candles.map((c) => c.time),
+      datasets: [
+        createCourseDotsDataset(candles, symbol, interval),
+        createSignalDataset(candles, activeStrategies),
+        ...activeConfig.movingAverages.map((ma) =>
+          createMovingAverageDataset(candles, ma.value, ma.label)
+        ),
+      ],
+    });
+  };
+
   const toggleStrategy = (strategy) => {
     setActiveStrategies((prev) =>
       prev.includes(strategy)
@@ -53,12 +67,11 @@ export default function BasicChart({ onSelect, onLoad }) {
     );
   };
 
-  // Candle auswählen und nach außen übergeben
   const handleSelect = (candle) => {
     onSelect?.(candle);
   };
 
-  // 1️⃣ Daten neu laden bei Symbol / Intervall / Datum Wechsel
+  // 1️⃣ Daten neu laden bei Wechsel
   useEffect(() => {
     const loadData = async (customDate = date, tries = 0) => {
       setIsLoading(true);
@@ -71,13 +84,11 @@ export default function BasicChart({ onSelect, onLoad }) {
             console.error("Fehler beim Laden:", response.message);
             return;
           }
-
           const previousDay = new Date(
             new Date(customDate).getTime() - 24 * 60 * 60 * 1000
           )
             .toISOString()
             .split("T")[0];
-
           console.warn(
             `Keine Daten für ${customDate}, wechsle auf ${previousDay}`
           );
@@ -86,10 +97,12 @@ export default function BasicChart({ onSelect, onLoad }) {
         }
 
         fallbackTries.current = 0;
-        const analyzedCandles = analyzeCandles(response.data, activeStrategies);
-        setCandles(analyzedCandles);
-        onLoad?.(analyzedCandles);
+        const analyzed = analyzeCandles(response.data, activeStrategies);
 
+        setCandles(response.data); // Rohdaten speichern
+        setAnalyzedCandles(analyzed); // 🆕 Analyisierte speichern
+        updateChartData(analyzed);
+        onLoad?.(analyzed);
       } finally {
         setIsLoading(false);
       }
@@ -97,6 +110,15 @@ export default function BasicChart({ onSelect, onLoad }) {
 
     loadData();
   }, [symbol, interval, date]);
+
+  // 2️⃣ Nur Strategie-Wechsel
+  useEffect(() => {
+    if (candles.length > 0) {
+      const reAnalyzed = analyzeCandles(candles, activeStrategies);
+      setAnalyzedCandles(reAnalyzed); // 🆕
+      updateChartData(reAnalyzed);
+    }
+  }, [activeStrategies]);
 
   return (
     <div className="container">
@@ -119,7 +141,7 @@ export default function BasicChart({ onSelect, onLoad }) {
         <div className="chart-container">
           <Line
             data={chartData}
-            options={createChartOptions(handleSelect, candles)}
+            options={createChartOptions(handleSelect, analyzedCandles)}
           />
         </div>
       )}

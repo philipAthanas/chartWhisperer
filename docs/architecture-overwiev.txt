@@ -1,0 +1,103 @@
+ TradingBot Architekturübersicht
+1. Core-Komponenten
+1.1 DataFetcher
+ 
+- Verantwortung: Holt Kursdaten (live oder historische).
+
+- Schnittstellen: REST-API (Broker / Marktdatenanbieter)
+
+Features:
+
+- Echtzeit-Streaming (z.B. über WebSocket)
+
+- Historische Backtests laden
+
+- Mock- und Testdaten Support
+
+1.2 SignalAnalyzer
+- Verantwortung: Erkennung von Mustern und Trading-Signalen.
+
+Techniken:
+
+- Klassische Pattern-Erkennung (Candlestick, Moving Averages)
+
+- Mathematische Filter (Volatilität, RSI, MACD, etc.)
+
+- ML-Modelle (später): Anomalien erkennen, Wahrscheinlichkeiten schätzen
+
+1.3 RiskManager
+- Verantwortung: Risikokontrolle pro Trade und Portfolio.
+
+Features:
+
+- Maximalverlust pro Trade
+
+- Stop Loss & Take Profit dynamisch berechnen
+
+- Positionsgröße bestimmen (z.B. 1% Regel)
+
+1.4 OrderManager
+- Verantwortung: Verwaltung und Ausführung von Kauf- und Verkaufsorders.
+
+Features:
+
+- Anbindung an Broker-API (z.B. Alpaca, Interactive Brokers)
+
+- Limit-, Stop-, und Market-Orders
+
+- Orderüberwachung & Notfall-Abbruch
+
+1.5 StrategyOptimizer
+- Verantwortung: Optimierung der Strategie durch Machine Learning.
+
+Techniken:
+
+- Reinforcement Learning (z.B. Belohnung bei erfolgreichem Trade)
+
+- Hyperparameter-Optimierung
+
+- Feature Engineering
+
+
+2. Infrastruktur-Komponenten
+2.1 EventBus
+- Verantwortung: Entkoppelte Kommunikation zwischen Komponenten.
+
+- Technik: Einfaches Publish/Subscribe-Modell
+
+2.2 Logger
+- Verantwortung: Logging aller wichtigen Aktionen und Fehler.
+
+Features:
+
+- Konsolen-Logs
+
+- Datei-Logs
+
+- Echtzeit Monitoring (z.B. für kritische Fehler)
+
+2.3 ConfigurationManager
+- Verantwortung: Verwaltung von Umgebungsvariablen und Einstellungen.
+
+Features:
+
+- Produktions- vs. Test-Settings
+
+- API-Keys sicher verwalten
+
+- Leichtes Umschalten von Strategien
+
+3. Workflows
+
+Workflow	                    Beschreibung
+Signal Workflow	                Neue Daten → Analyse → Signal generieren
+Risk Workflow	                Vor Trade → Risiko bewerten → Trade zulassen
+Order Workflow	                Signal + Risiko OK → Order an Broker senden
+Learning Workflow	            Nach Trade → Daten speichern → Modell verbessern4. Technologien & Tools
+
+Bereich	                        Tool/Framework
+Programmiersprache	            TypeScript / JavaScript
+Backend-Framework	            Node.js (leichtgewichtig)
+ML / AI	                        TensorFlow.js / ONNX.js
+Datenbanken	                    SQLite oder PostgreSQL (Logs & Modelle)
+Broker-API	                    Alpaca, IBKR, oder Binance
