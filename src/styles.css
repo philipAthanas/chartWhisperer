@@ -46,6 +46,8 @@ body {
   object-fit: cover;
 }
 
+/* BasicChart */
+
 .chart-title {
   font-size: 2.5rem;
   font-weight: bold;
@@ -107,6 +109,37 @@ body {
   border: none;
   background-color: #333;
   color: #facc15;
+}
+
+.trade-buttons {
+  display: flex;
+  justify-content: center;
+  gap: 1rem;
+  margin-top: 1.5rem;
+}
+
+.trade-button {
+  padding: 0.6rem 1.2rem;
+  font-size: 1rem;
+  font-weight: bold;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+}
+
+.trade-button.buy {
+  background-color: #22c55e; /* Grün */
+  color: white;
+}
+
+.trade-button.sell {
+  background-color: #ef4444; /* Rot */
+  color: white;
+}
+
+.trade-button:hover {
+  filter: brightness(1.1);
 }
 
 /* SignalTester */

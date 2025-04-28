@@ -23,6 +23,7 @@ import { activeConfig } from "@/config/technicalAnalysisConfig.js";
 import ChartControls from "./ChartControls.jsx";
 import LoadingOrError from "./LoadingOrError.jsx";
 import { createSmaCrossDebugDataset } from "@/features/createSmaCrossDebugDataset.js";
+import { OrderManager } from "@/order/orderManager.js";
 
 ChartJS.register(
   LineElement,
@@ -33,9 +34,12 @@ ChartJS.register(
   TimeScale
 );
 
+const orderManager = new OrderManager();
+
 export default function BasicChart({ onSelect, onLoad }) {
   const [candles, setCandles] = useState([]);
-  const [analyzedCandles, setAnalyzedCandles] = useState([]); // 🆕 NEU
+  const [analyzedCandles, setAnalyzedCandles] = useState([]);
+  const [selectedCandle, setSelectedCandle] = useState(null);
   const [symbol, setSymbol] = useState("SPY");
   const [interval, setInterval] = useState("15min");
   const [date, setDate] = useState(
@@ -72,10 +76,34 @@ export default function BasicChart({ onSelect, onLoad }) {
   };
 
   const handleSelect = (candle) => {
+    setSelectedCandle(candle);
     onSelect?.(candle);
   };
 
-  // 1️⃣ Daten neu laden bei Wechsel
+  const handleBuy = () => {
+    if (!selectedCandle) return;
+    orderManager.openTrade({
+      symbol: selectedCandle.symbol || symbol,
+      type: "buy",
+      entryPrice: selectedCandle.close,
+      quantity: 1,
+      time: selectedCandle.time,
+    });
+    console.log("🟢 Buy Trade ausgeführt!", selectedCandle);
+  };
+
+  const handleSell = () => {
+    if (!selectedCandle) return;
+    orderManager.openTrade({
+      symbol: selectedCandle.symbol || symbol,
+      type: "sell",
+      entryPrice: selectedCandle.close,
+      quantity: 1,
+      time: selectedCandle.time,
+    });
+    console.log("🔴 Sell Trade ausgeführt!", selectedCandle);
+  };
+
   useEffect(() => {
     const loadData = async (customDate = date, tries = 0) => {
       setIsLoading(true);
@@ -147,6 +175,21 @@ export default function BasicChart({ onSelect, onLoad }) {
             data={chartData}
             options={createChartOptions(handleSelect, analyzedCandles)}
           />
+        </div>
+      )}
+
+      {selectedCandle && (
+        <div className="trade-buttons">
+          {selectedCandle.signal === "Buy" && (
+            <button className="trade-button buy" onClick={handleBuy}>
+              ➕ Kaufen
+            </button>
+          )}
+          {selectedCandle.signal === "Sell" && (
+            <button className="trade-button sell" onClick={handleSell}>
+              ➖ Verkaufen
+            </button>
+          )}
         </div>
       )}
     </div>
