@@ -22,6 +22,7 @@ import { activeConfig } from "@/config/technicalAnalysisConfig";
 
 import ChartControls from "./ChartControls";
 import LoadingOrError from "./LoadingOrError";
+import { createSmaCrossDebugDataset } from "@/features/createSmaCrossDebugDataset";
 
 ChartJS.register(
   LineElement,
@@ -46,14 +47,15 @@ export default function BasicChart({ onSelect, onLoad }) {
   const fallbackTries = useRef(0);
 
   // 🆙 Funktion zum Aktualisieren des Chart-Datasets
-  const updateChartData = (candles) => {
+  const updateChartData = (reAnalyzedCandles) => {
     setChartData({
-      labels: candles.map((c) => c.time),
+      labels: reAnalyzedCandles.map((c) => c.time),
       datasets: [
-        createCourseDotsDataset(candles, symbol, interval),
-        createSignalDataset(candles, activeStrategies),
+        createCourseDotsDataset(reAnalyzedCandles, symbol, interval),
+        createSignalDataset(reAnalyzedCandles, activeStrategies),
+        createSmaCrossDebugDataset(reAnalyzedCandles), // 🆕 hier!
         ...activeConfig.movingAverages.map((ma) =>
-          createMovingAverageDataset(candles, ma.value, ma.label)
+          createMovingAverageDataset(reAnalyzedCandles, ma.value, ma.label)
         ),
       ],
     });
