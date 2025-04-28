@@ -1,13 +1,11 @@
 import { signalIcons } from "@/constants/signalIcons";
-// import { createStarIcon } from "@/utils/icons/createStarIcon";
+
 /**
  * Erstellt das Dataset für ChartJS Signale mit Icons und Farb-Logik.
  * @param {Array} candles - Die analysierten Kerzen.
  * @param {Array} activeStrategies - Liste aktiver Strategien.
  * @returns {Object} ChartJS Dataset
  */
-// 📂 /src/features/createSignalDataset.js
-
 export function createSignalDataset(candles, activeStrategies) {
   return {
     label: "Signale",
@@ -27,27 +25,22 @@ export function createSignalDataset(candles, activeStrategies) {
           normalizedStrategies.includes(source)
         );
       })
-      .map((candle) => {
-        console.log("🛠️ Building Point:", {
-          signal: candle.signal,
-          sources: candle.sources,
-          time: candle.time,
-        });
-        return {
-          x: candle.time,
-          y: candle.close,
-          signal: candle.signal,
-          sources: candle.sources,
-          open: candle.open,
-          close: candle.close,
-          high: candle.high,
-          low: candle.low,
-          rsi: candle.rsi,
-        };
-      }),
+      .map((candle) => ({
+        x: candle.time,
+        y: candle.close,
+        signal: candle.signal,
+        sources: candle.sources,
+        open: candle.open,
+        close: candle.close,
+        high: candle.high,
+        low: candle.low,
+        rsi: candle.rsi,
+      })),
     parsing: false,
     type: "scatter",
     showLine: false,
+    backgroundColor: "transparent", // ✅ wichtig für SVG!
+    borderColor: "transparent", // ✅ wichtig für SVG!
 
     pointStyle: (ctx) => {
       const point = ctx.raw;
@@ -65,15 +58,9 @@ export function createSignalDataset(candles, activeStrategies) {
         return signalIcons.buy;
       }
 
-      console.log("🎯 pointStyle called:", {
-        normalizedSources,
-        signal: point.signal,
-      });
-
       if (point.signal === "Sell") {
-        if (normalizedSources.some((s) => s.includes("shootingstar"))) {
+        if (normalizedSources.some((s) => s.includes("shootingstar")))
           return signalIcons.shootingStar;
-        }
         if (normalizedSources.some((s) => s.includes("smacross")))
           return signalIcons.smaCrossSell;
         if (normalizedSources.some((s) => s.includes("hammer")))
@@ -92,18 +79,19 @@ export function createSignalDataset(candles, activeStrategies) {
         s.toLowerCase().replace(/\s+/g, "")
       );
 
+      if (normalizedSources.some((s) => s.includes("shootingstar"))) {
+        return "transparent"; // ⭐ Keine Überlagerung bei SVG
+      }
+
       if (point.signal === "Buy") {
         if (normalizedSources.some((s) => s.includes("smacross")))
-          return "#38bdf8"; // Hellblau
+          return "#38bdf8"; // Hellblau SMA Buy
         if (normalizedSources.some((s) => s.includes("hammer")))
-          return "#22c55e"; // Grün
+          return "#22c55e"; // Grün Hammer Buy
         return "#22c55e"; // Standard Buy
       }
 
       if (point.signal === "Sell") {
-        if (normalizedSources.some((s) => s.includes("shootingstar"))) {
-          return signalIcons.shootingStar;
-        }
         if (normalizedSources.some((s) => s.includes("smacross")))
           return "#fb923c"; // Orange SMA Sell
         if (normalizedSources.some((s) => s.includes("hammer")))
@@ -114,7 +102,21 @@ export function createSignalDataset(candles, activeStrategies) {
       return "transparent";
     },
 
-    pointBorderColor: "red",
+    pointBorderColor: (ctx) => {
+      const point = ctx.raw;
+      if (!point) return "transparent";
+
+      const normalizedSources = (point.sources || []).map((s) =>
+        s.toLowerCase().replace(/\s+/g, "")
+      );
+
+      if (normalizedSources.some((s) => s.includes("shootingstar"))) {
+        return "transparent"; // ⭐ Kein Rand ums SVG
+      }
+
+      return "transparent"; // Alle anderen ebenfalls
+    },
+
     pointRadius: 12,
     pointHoverRadius: 14,
   };
