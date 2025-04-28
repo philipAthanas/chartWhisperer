@@ -3,7 +3,7 @@
  * @param {Object} candle - Ein Candle-Objekt mit open, close, high, low, rsi
  * @returns {string} - "Buy" oder "Hold"
  */
-import { activeConfig } from "@/config/technicalAnalysisConfig";
+import { activeConfig } from "@/config/technicalAnalysisConfig.js";
 
 export function detectHammerPlusRSI(candle) {
   const { open, close, high, low, rsi } = candle;

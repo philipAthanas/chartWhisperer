@@ -1,11 +1,11 @@
-import { calculateRSI } from "@/utils/indicators/rsiCalculator";
-import { calculateSMA } from "@/utils/indicators/movingAverageCalculator";
-import { detectHammer } from "@/utils/signals/detectHammer";
-import { detectHammerPlusRSI } from "@/utils/signals/detectHammerPlusRSI";
-import { detectShootingStar } from "@/utils/signals/detectShootingStar";
-import { detectSmaCrossWithRsi } from "@/utils/signals/detectSmaCrossWithRsi";
+import { calculateRSI } from "@/utils/indicators/rsiCalculator.js";
+import { calculateSMA } from "@/utils/indicators/movingAverageCalculator.js";
+import { detectHammer } from "@/utils/signals/detectHammer.js";
+import { detectHammerPlusRSI } from "@/utils/signals/detectHammerPlusRSI.js";
+import { detectShootingStar } from "@/utils/signals/detectShootingStar.js";
+import { detectSmaCrossWithRsi } from "@/utils/signals/detectSmaCrossWithRsi.js";
 
-import { activeConfig } from "@/config/technicalAnalysisConfig";
+import { activeConfig } from "@/config/technicalAnalysisConfig.js";
 
 /**
  * Analysiert eine Liste von Candles mit den aktiven Strategien.

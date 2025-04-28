@@ -1,4 +1,4 @@
-import { signalIcons } from "@/constants/signalIcons";
+import { signalIcons } from "@/constants/signalIcons.js";
 
 /**
  * Erstellt das Dataset für ChartJS Signale mit Icons und Farb-Logik.

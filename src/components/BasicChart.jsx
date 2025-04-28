@@ -12,17 +12,17 @@ import {
 import "chartjs-adapter-date-fns";
 
 // Eigene Imports
-import { mockFetchIntradayData as fetchIntradayData } from "@/api/mockFetchIntradayData";
-import { analyzeCandles } from "@/features/analyzeCandles";
-import { createCourseDotsDataset } from "@/features/createCourseDotsDataset";
-import { createSignalDataset } from "@/features/createSignalDataset";
-import { createMovingAverageDataset } from "@/utils/indicators/movingAverageCalculator";
-import { createChartOptions } from "@/features/createChartOptions";
-import { activeConfig } from "@/config/technicalAnalysisConfig";
+import { mockFetchIntradayData as fetchIntradayData } from "@/api/mockFetchIntradayData.js";
+import { analyzeCandles } from "@/features/analyzeCandles.js";
+import { createCourseDotsDataset } from "@/features/createCourseDotsDataset.js";
+import { createSignalDataset } from "@/features/createSignalDataset.js";
+import { createMovingAverageDataset } from "@/utils/indicators/movingAverageCalculator.js";
+import { createChartOptions } from "@/features/createChartOptions.js";
+import { activeConfig } from "@/config/technicalAnalysisConfig.js";
 
-import ChartControls from "./ChartControls";
-import LoadingOrError from "./LoadingOrError";
-import { createSmaCrossDebugDataset } from "@/features/createSmaCrossDebugDataset";
+import ChartControls from "./ChartControls.jsx";
+import LoadingOrError from "./LoadingOrError.jsx";
+import { createSmaCrossDebugDataset } from "@/features/createSmaCrossDebugDataset.js";
 
 ChartJS.register(
   LineElement,
