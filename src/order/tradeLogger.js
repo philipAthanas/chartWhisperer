@@ -1,0 +1,83 @@
+// 📂 src/order/tradeLogger.js
+
+let tradeLog = []; // Lokaler Speicher für Trades (In-Memory)
+
+// 🔥 Konfiguration: Lokales Loggen UND/ODER an Backend senden
+const config = {
+  enableBackendSync: false, // Später true setzen, wenn Backend fertig
+  backendUrl: "http://localhost:8000/api/log-trade", // Anpassen falls nötig
+};
+
+export const tradeLogger = {
+  // ➕ Einen neuen Trade loggen
+  logTrade(trade) {
+    if (!trade || typeof trade !== "object") {
+      console.error("❌ Ungültiger Trade zum Loggen:", trade);
+      return;
+    }
+
+    const logEntry = {
+      timestamp: new Date().toISOString(),
+      symbol: trade.symbol,
+      type: trade.type,
+      entryPrice: trade.entryPrice,
+      exitPrice: trade.exitPrice || null,
+      quantity: trade.quantity,
+      pnl: trade.pnl ?? null,
+      status: trade.isOpen ? "open" : "closed",
+      source: Array.isArray(trade.sources) ? trade.sources.join(" + ") : null,
+    };
+
+    tradeLog.push(logEntry);
+
+    console.log("📝 Trade geloggt:", logEntry);
+
+    if (config.enableBackendSync) {
+      this.sendTradeToBackend(logEntry);
+    }
+  },
+
+  // 📤 (Optional) Trade an Backend schicken
+  async sendTradeToBackend(logEntry) {
+    try {
+      const response = await fetch(config.backendUrl, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(logEntry),
+      });
+
+      if (!response.ok) {
+        throw new Error(`Backend Error: ${response.status}`);
+      }
+
+      console.log("✅ Trade erfolgreich ans Backend gesendet.");
+    } catch (error) {
+      console.error("❌ Fehler beim Senden an Backend:", error);
+    }
+  },
+
+  // 📄 Alle geloggten Trades abrufen
+  getLoggedTrades() {
+    return [...tradeLog];
+  },
+
+  // 🧹 Log leeren
+  clearLog() {
+    tradeLog = [];
+    console.log("🧹 Trade-Log geleert.");
+  },
+
+  // ⚙️ Backend Sync aktivieren/deaktivieren
+  setBackendSync(enabled) {
+    config.enableBackendSync = enabled;
+    console.log(
+      `🔁 Backend-Sync ist jetzt ${enabled ? "aktiviert" : "deaktiviert"}`
+    );
+  },
+
+  // ⚙️ Backend URL ändern (optional)
+  setBackendUrl(url) {
+    config.backendUrl = url;
+    console.log(`🌐 Backend-URL gesetzt auf: ${url}`);
+  },
+};

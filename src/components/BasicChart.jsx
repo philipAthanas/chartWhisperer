@@ -26,6 +26,7 @@ import { createSmaCrossDebugDataset } from "@/features/createSmaCrossDebugDatase
 import { OrderManager } from "@/order/orderManager.js";
 import OrderHistory from "@/order/OrderHistory.jsx";
 import SignalTester from "@/components/SignalTester.jsx";
+import PerformanceSummary from "./PerformanceSummary.jsx";
 
 ChartJS.register(
   LineElement,
@@ -197,6 +198,9 @@ export default function BasicChart({ onSelect, onLoad }) {
       <div className="trade-tools-container">
         <SignalTester candle={selectedCandle} />
         <OrderHistory orderManager={orderManager} />
+      </div>
+      <div className="performance-wrapper">
+        <PerformanceSummary />
       </div>
     </div>
   );
