@@ -24,6 +24,8 @@ import ChartControls from "./ChartControls.jsx";
 import LoadingOrError from "./LoadingOrError.jsx";
 import { createSmaCrossDebugDataset } from "@/features/createSmaCrossDebugDataset.js";
 import { OrderManager } from "@/order/orderManager.js";
+import OrderHistory from "@/order/OrderHistory.jsx";
+import SignalTester from "@/components/SignalTester.jsx";
 
 ChartJS.register(
   LineElement,
@@ -192,6 +194,10 @@ export default function BasicChart({ onSelect, onLoad }) {
           )}
         </div>
       )}
+      <div className="trade-tools-container">
+        <SignalTester candle={selectedCandle} />
+        <OrderHistory orderManager={orderManager} />
+      </div>
     </div>
   );
 }
