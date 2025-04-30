@@ -389,3 +389,21 @@ body {
   color: black;
   border-color: #facc15;
 }
+
+/* strategy-simulator */
+
+.strategy-simulator {
+  margin-top: 2rem;
+  background-color: #1f2937;
+  padding: 1rem;
+  border-radius: 8px;
+  max-width: 600px;
+  color: white;
+  margin-left: auto;
+  margin-right: auto;
+  text-align: center;
+}
+
+.strategy-simulator .summary p {
+  margin: 0.4rem 0;
+}

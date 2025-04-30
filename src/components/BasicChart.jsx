@@ -27,6 +27,8 @@ import { OrderManager } from "@/order/orderManager.js";
 import OrderHistory from "@/order/OrderHistory.jsx";
 import SignalTester from "@/components/SignalTester.jsx";
 import PerformanceSummary from "./PerformanceSummary.jsx";
+import { riskManager } from "@/order/riskManager.js";
+import { createStopLossDataset } from "@/features/createStopLossDataset.js";
 
 ChartJS.register(
   LineElement,
@@ -61,6 +63,7 @@ export default function BasicChart({ onSelect, onLoad }) {
         createCourseDotsDataset(reAnalyzedCandles, symbol, interval), // 📈 Kursdots
         createSignalDataset(reAnalyzedCandles, activeStrategies), // 🛎️ Kauf-/Verkaufs-Signale
         createSmaCrossDebugDataset(reAnalyzedCandles), // 🧪 Debug: SMA Crosses visualisieren
+        createStopLossDataset(reAnalyzedCandles), // 🆕 neue StopLoss-Punkte
         ...activeConfig.movingAverages.map(
           (
             ma // 📏 SMA Linien (50/200 oder 10/20 bei Test)
@@ -85,13 +88,28 @@ export default function BasicChart({ onSelect, onLoad }) {
 
   const handleBuy = () => {
     if (!selectedCandle) return;
+
+    const entryPrice = selectedCandle.close;
+    const { quantity } = riskManager.calculatePosition(entryPrice);
+    const stopLossPrice = riskManager.calculateStopLoss(entryPrice);
+
+    if (quantity <= 0) {
+      alert("📉 Kapital oder Risiko zu niedrig für einen Trade.");
+      return;
+    }
+
     orderManager.openTrade({
       symbol: selectedCandle.symbol || symbol,
       type: "buy",
-      entryPrice: selectedCandle.close,
-      quantity: 1,
+      entryPrice,
+      quantity,
+      stopLossPrice,
       time: selectedCandle.time,
     });
+
+    // 🧠 StopLoss für Visualisierung an Candle hängen
+    selectedCandle.stopLossPrice = stopLossPrice;
+
     console.log("🟢 Buy Trade ausgeführt!", selectedCandle);
   };
 

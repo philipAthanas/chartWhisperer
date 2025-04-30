@@ -1,16 +1,24 @@
 // 📂 src/order/trade.js
 
 export class Trade {
-  constructor({ symbol, type, entryPrice, quantity, time }) {
-    this.symbol = symbol ?? "TEST"; // falls kein Wert übergeben wird
-    this.type = type ?? "buy"; // "buy" oder "sell"
+  constructor({
+    symbol,
+    type,
+    entryPrice,
+    quantity,
+    time,
+    stopLossPrice = null, // 🆕 NEU
+  }) {
+    this.symbol = symbol ?? "TEST";
+    this.type = type ?? "buy";
     this.entryPrice = entryPrice ?? 100;
     this.quantity = quantity ?? 1;
     this.time = time ?? new Date().toISOString();
 
+    this.stopLossPrice = stopLossPrice; // 🆕 NEU
     this.exitPrice = null;
     this.exitTime = null;
-    this.pnl = null; // Profit & Loss
+    this.pnl = null;
   }
 
   closeTrade(exitPrice, exitTime) {
@@ -24,5 +32,14 @@ export class Trade {
 
   isOpen() {
     return this.exitPrice === null;
+  }
+
+  // 🆕 prüft, ob aktueller Kurs den Stop-Loss erreicht
+  shouldStopOut(currentPrice) {
+    if (!this.stopLossPrice || !this.isOpen()) return false;
+
+    return this.type === "buy"
+      ? currentPrice <= this.stopLossPrice
+      : currentPrice >= this.stopLossPrice;
   }
 }
