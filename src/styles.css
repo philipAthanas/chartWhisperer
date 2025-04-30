@@ -357,3 +357,35 @@ body {
   justify-content: center;
   margin-top: 1rem;
 }
+
+/* performanceReport */
+
+.filter-buttons {
+  display: flex;
+  gap: 1rem;
+  justify-content: center;
+  margin-top: 1.5rem;
+  flex-wrap: wrap;
+}
+
+.filter-buttons button {
+  padding: 0.5rem 1rem;
+  font-size: 1rem;
+  font-weight: 600;
+  background-color: #374151; /* dunkelgrau */
+  color: white;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.filter-buttons button:hover {
+  border-color: #facc15;
+}
+
+.filter-buttons button.active {
+  background-color: #facc15;
+  color: black;
+  border-color: #facc15;
+}

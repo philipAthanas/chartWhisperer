@@ -25,3 +25,10 @@ export function calculatePerformance(trades) {
     sellCount: sells,
   };
 }
+
+// 🆕 Filterfunktion hinzufügen
+export function filterTradesSince(trades, days = 1) {
+  const cutoff = new Date();
+  cutoff.setDate(cutoff.getDate() - days);
+  return trades.filter((t) => new Date(t.timestamp) >= cutoff);
+}

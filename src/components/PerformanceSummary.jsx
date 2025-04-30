@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useState } from "react";
 import { Pie, Bar } from "react-chartjs-2";
 import {
   Chart as ChartJS,
@@ -10,8 +10,11 @@ import {
   Legend,
 } from "chart.js";
 
-import { calculatePerformance } from "@/order/performanceReport.js";
 import { tradeLogger } from "@/order/tradeLogger.js";
+import {
+  filterTradesSince,
+  calculatePerformance,
+} from "@/order/performanceReport.js";
 
 ChartJS.register(
   ArcElement,
@@ -23,7 +26,9 @@ ChartJS.register(
 );
 
 export default function PerformanceSummary() {
-  const trades = tradeLogger.getLoggedTrades();
+  const [daysFilter, setDaysFilter] = useState(7); // default: letzte 7 Tage
+  const allTrades = tradeLogger.getLoggedTrades();
+  const trades = filterTradesSince(allTrades, daysFilter);
   const stats = calculatePerformance(trades);
 
   if (!stats) return <p>Keine Daten vorhanden.</p>;
@@ -49,6 +54,26 @@ export default function PerformanceSummary() {
     ],
   };
 
+  const handleReset = () => {
+    if (confirm("Alle geloggten Trades löschen?")) {
+      tradeLogger.clearLog();
+      window.location.reload(); // einfach neu laden
+    }
+  };
+
+  const handleExportJSON = () => {
+    const data = tradeLogger.getLoggedTrades();
+    const blob = new Blob([JSON.stringify(data, null, 2)], {
+      type: "application/json",
+    });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = `trades-${new Date().toISOString()}.json`;
+    link.click();
+    URL.revokeObjectURL(url);
+  };
+
   return (
     <div className="performance-summary">
       <h3 className="title">📊 Bot-Performance</h3>
@@ -63,6 +88,20 @@ export default function PerformanceSummary() {
         <div style={{ width: "300px" }}>
           <Bar data={barData} />
         </div>
+      </div>
+      <div className="filter-buttons">
+        <button
+          onClick={() => setDaysFilter(1)}
+          className={daysFilter === 1 ? "active" : ""}>
+          Heute
+        </button>
+        <button
+          onClick={() => setDaysFilter(7)}
+          className={daysFilter === 7 ? "active" : ""}>
+          7 Tage
+        </button>
+        <button onClick={handleExportJSON}>📤 JSON Export</button>
+        <button onClick={handleReset}>♻️ Reset Log</button>
       </div>
     </div>
   );
