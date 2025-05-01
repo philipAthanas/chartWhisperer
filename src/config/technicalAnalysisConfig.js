@@ -7,7 +7,7 @@ export const realConfig = {
   },
   hammerPlusRsi: {
     wickToBodyRatio: 2.0,
-    rsiThreshold: 50,
+    rsiThreshold: 40,
   },
   shootingStar: {
     wickToBodyRatio: 2.0,
@@ -53,5 +53,5 @@ export const testConfig = {
 };
 
 // Welche Konfiguration soll aktiv sein?
-export const activeConfig = testConfig;
+export const activeConfig = realConfig;
 // Später: export const activeConfig = realConfig;

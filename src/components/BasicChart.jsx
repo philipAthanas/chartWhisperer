@@ -24,10 +24,10 @@ import { activeConfig } from "@/config/technicalAnalysisConfig.js";
 import ChartControls from "./ChartControls.jsx";
 import LoadingOrError from "./LoadingOrError.jsx";
 import { createSmaCrossDebugDataset } from "@/features/createSmaCrossDebugDataset.js";
-import { OrderManager } from "@/order/orderManager.js";
+import { orderManager } from "@/order/orderManager.js";
 import OrderHistory from "@/order/OrderHistory.jsx";
 import SignalTester from "@/components/SignalTester.jsx";
-import PerformanceSummary from "./PerformanceSummary.jsx";
+// import PerformanceSummary from "./PerformanceSummary.jsx"; erst nutzen, wenn in TradeReplayer auskommentiert
 import { riskManager } from "@/order/riskManager.js";
 import { createStopLossDataset } from "@/features/createStopLossDataset.js";
 
@@ -39,8 +39,6 @@ ChartJS.register(
   Tooltip,
   TimeScale
 );
-
-const orderManager = new OrderManager();
 
 export default function BasicChart({ onSelect, onLoad }) {
   const [candles, setCandles] = useState([]);
@@ -218,9 +216,7 @@ export default function BasicChart({ onSelect, onLoad }) {
         <SignalTester candle={selectedCandle} />
         <OrderHistory orderManager={orderManager} />
       </div>
-      <div className="performance-wrapper">
-        <PerformanceSummary />
-      </div>
+      <div className="performance-wrapper">{/* <PerformanceSummary /> */}</div>
     </div>
   );
 }

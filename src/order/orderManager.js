@@ -2,7 +2,7 @@
 
 import { Trade } from "./trade.js";
 
-export class OrderManager {
+class OrderManager {
   constructor() {
     this.openTrades = [];
     this.closedTrades = [];
@@ -50,4 +50,13 @@ export class OrderManager {
   calculateTotalProfit() {
     return this.closedTrades.reduce((sum, trade) => sum + (trade.pnl || 0), 0);
   }
+
+  reset() {
+    this.openTrades = [];
+    this.closedTrades = [];
+    console.log("♻️ OrderManager zurückgesetzt.");
+  }
 }
+
+// ✅ Singleton-Instanz exportieren
+export const orderManager = new OrderManager();
