@@ -1,4 +1,6 @@
 import React, { useState } from "react";
+import { formatCurrency } from "../utils/currencyFormat.js";
+import { calculateMonthlyAverages } from "@/order/performanceReport.js";
 import { Pie, Bar } from "react-chartjs-2";
 import {
   Chart as ChartJS,
@@ -27,11 +29,14 @@ ChartJS.register(
 
 export default function PerformanceSummary() {
   const [daysFilter, setDaysFilter] = useState(7); // default: letzte 7 Tage
+  const [currency, setCurrency] = useState("EUR");
+
   const allTrades = tradeLogger.getLoggedTrades();
   const trades = filterTradesSince(allTrades, daysFilter);
   const stats = calculatePerformance(trades);
+  const monthlyAverages = calculateMonthlyAverages(trades); // ✅ HIER korrekt
 
-  if (!stats) return <p>Keine Daten vorhanden.</p>;
+  if (!stats || stats.totalTrades === 0) return <p>Keine Daten vorhanden.</p>;
 
   const pieData = {
     labels: ["Buy", "Sell"],
@@ -57,7 +62,7 @@ export default function PerformanceSummary() {
   const handleReset = () => {
     if (confirm("Alle geloggten Trades löschen?")) {
       tradeLogger.clearLog();
-      window.location.reload(); // einfach neu laden
+      window.location.reload();
     }
   };
 
@@ -77,9 +82,41 @@ export default function PerformanceSummary() {
   return (
     <div className="performance-summary">
       <h3 className="title">📊 Bot-Performance</h3>
+
+      <div className="currency-selector">
+        <label htmlFor="currency">Währung:</label>
+        <select
+          id="currency"
+          value={currency}
+          onChange={(e) => setCurrency(e.target.value)}>
+          <option value="EUR">EUR (€)</option>
+          <option value="USD">USD ($)</option>
+          <option value="CHF">CHF (Fr.)</option>
+        </select>
+      </div>
+
       <p>Trades insgesamt: {stats.totalTrades}</p>
       <p>Abgeschlossene Trades: {stats.closedTrades}</p>
       <p>Gewinnrate: {stats.winRate.toFixed(1)}%</p>
+
+      <hr />
+      <p>
+        <strong>Bruttogewinn:</strong>{" "}
+        {formatCurrency(stats.grossProfit, currency)}
+      </p>
+      <p>
+        <strong>Gebühren (alle Trades):</strong>{" "}
+        {formatCurrency(stats.feesTotal, currency)}
+      </p>
+      <p>
+        <strong>Steuern (nur Gewinne):</strong>{" "}
+        {formatCurrency(stats.taxTotal, currency)}
+      </p>
+      <hr />
+      <p>
+        <strong>Netto-Gewinn:</strong>{" "}
+        {formatCurrency(stats.totalProfit, currency)}
+      </p>
 
       <div className="charts">
         <div style={{ width: "250px" }}>
@@ -89,6 +126,7 @@ export default function PerformanceSummary() {
           <Bar data={barData} />
         </div>
       </div>
+
       <div className="filter-buttons">
         <button
           onClick={() => setDaysFilter(1)}
@@ -103,6 +141,26 @@ export default function PerformanceSummary() {
         <button onClick={handleExportJSON}>📤 JSON Export</button>
         <button onClick={handleReset}>♻️ Reset Log</button>
       </div>
+
+      <h4>📆 Monatsdurchschnitt</h4>
+      <table className="monthly-summary">
+        <thead>
+          <tr>
+            <th>Monat</th>
+            <th>Ø Netto</th>
+            <th>Anzahl Trades</th>
+          </tr>
+        </thead>
+        <tbody>
+          {monthlyAverages.map((m, i) => (
+            <tr key={i}>
+              <td>{m.month}</td>
+              <td>{formatCurrency(m.averageNet, currency)}</td>
+              <td>{m.count}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
     </div>
   );
 }

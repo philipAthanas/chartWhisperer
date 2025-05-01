@@ -16,22 +16,6 @@ export function detectHammer(candle) {
   const hasLongUpperShadow = upperShadow >= body * wickRatio;
   const hasSmallLowerShadow = lowerShadow <= body * wickRatio;
 
-  console.log("🧪 detectHammer Debug:", {
-    open,
-    close,
-    high,
-    low,
-    body,
-    totalRange,
-    lowerShadow,
-    upperShadow,
-    isSmallBody,
-    hasLongLowerShadow,
-    hasSmallUpperShadow,
-    isHammerBuy: isSmallBody && hasLongLowerShadow && hasSmallUpperShadow,
-    isHammerSell: isSmallBody && hasLongUpperShadow && hasSmallLowerShadow,
-  });
-
   if (isSmallBody && hasLongLowerShadow && hasSmallUpperShadow) {
     return "Buy";
   }

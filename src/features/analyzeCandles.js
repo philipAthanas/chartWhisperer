@@ -41,7 +41,6 @@ export function analyzeCandles(candles, activeStrategies) {
     // ⭐ Shooting Star hat Priorität!
     if (activeStrategies.includes("shootingStar")) {
       const result = detectShootingStar(base);
-      console.log("🧪 ShootingStar Check:", result, base);
       if (result !== "Hold") {
         signal = result;
         sources.push("shootingstar"); // <<< lowercase ohne Leerzeichen
@@ -77,13 +76,6 @@ export function analyzeCandles(candles, activeStrategies) {
         sources.push("smacrosswithrsi"); // <<< lowercase zusammen
       }
     }
-
-    console.log("🧪 analyzeCandle:", {
-      time: candle.time,
-      signal,
-      sources,
-      ...base,
-    });
 
     return { ...base, signal, sources };
   });
