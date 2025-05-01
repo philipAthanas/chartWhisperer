@@ -1,5 +1,9 @@
 import { groupTradesByMonth } from "../utils/groupTradesByMonth.js";
+import dayjs from "dayjs";
+import isoWeek from "dayjs/plugin/isoWeek.js";
+dayjs.extend(isoWeek);
 
+// 📈 Hauptauswertung
 export function calculatePerformance(trades) {
   if (!Array.isArray(trades)) return null;
 
@@ -39,13 +43,7 @@ export function calculatePerformance(trades) {
   };
 }
 
-// 🆕 Filterfunktion bleibt erhalten
-export function filterTradesSince(trades, days = 1) {
-  const cutoff = new Date();
-  cutoff.setDate(cutoff.getDate() - days);
-  return trades.filter((t) => new Date(t.timestamp) >= cutoff);
-}
-
+// 📅 Monatsübersicht für Durchschnittsberechnung
 export function calculateMonthlyAverages(trades) {
   const grouped = groupTradesByMonth(trades);
   const result = [];
@@ -61,7 +59,39 @@ export function calculateMonthlyAverages(trades) {
       count: monthlyTrades.length,
     });
   }
-
-  // Optional: chronologisch sortieren
   return result.sort((a, b) => new Date(a.month) - new Date(b.month));
+}
+
+// 🧹 Tages-Filter (für Performance-Zeitraum)
+export function filterTradesSince(trades, days = 1) {
+  const cutoff = new Date();
+  cutoff.setDate(cutoff.getDate() - days);
+  return trades.filter((t) => new Date(t.timestamp) >= cutoff);
+}
+
+// 🆕 Wochenbasierte Gruppierung
+export function groupTradesByWeek(trades) {
+  if (!Array.isArray(trades)) return [];
+
+  const weeklyMap = {};
+
+  for (const trade of trades) {
+    if (!trade.exitTime) continue;
+
+    const week = dayjs(trade.exitTime).isoWeek(); // zB KW 18
+    if (!weeklyMap[week]) weeklyMap[week] = [];
+    weeklyMap[week].push(trade);
+  }
+
+  return Object.entries(weeklyMap).map(([week, group]) => {
+    const wins = group.filter((t) => t.pnl > 0);
+    const pnlSum = group.reduce((sum, t) => sum + (t.pnl ?? 0), 0);
+
+    return {
+      week,
+      count: group.length,
+      winRate: (wins.length / group.length) * 100,
+      netProfit: pnlSum,
+    };
+  });
 }

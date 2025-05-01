@@ -24,8 +24,13 @@ export const tradeLogger = {
       exitPrice: trade.exitPrice || null,
       quantity: trade.quantity,
       pnl: trade.pnl ?? null,
-      status: trade.isOpen ? "open" : "closed",
-      source: Array.isArray(trade.sources) ? trade.sources.join(" + ") : null,
+      status: trade.isOpen?.() ? "open" : "closed",
+      source: Array.isArray(trade.sources)
+        ? trade.sources.join(" + ")
+        : trade.source ?? null,
+      feesPaid: trade.feesPaid ?? 0,
+      taxPaid: trade.taxPaid ?? 0,
+      grossPnl: trade.grossPnl ?? 0,
     };
 
     tradeLog.push(logEntry);

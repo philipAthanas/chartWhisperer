@@ -1,17 +1,22 @@
+import dayjs from "dayjs";
+
 export function groupTradesByMonth(trades) {
-  const map = {};
+  const groups = {};
 
-  trades.forEach((trade) => {
-    if (trade.status !== "closed") return;
-
-    const monthKey = new Date(trade.exitTime).toISOString().slice(0, 7);
-
-    if (!map[monthKey]) {
-      map[monthKey] = [];
+  trades.forEach((t) => {
+    if (!t.timestamp || !dayjs(t.timestamp).isValid()) {
+      console.warn("⚠️ Ungültiger Timestamp übersprungen:", t);
+      return;
     }
 
-    map[monthKey].push(trade);
+    const key = dayjs(t.timestamp).format("YYYY-MM");
+
+    if (!groups[key]) {
+      groups[key] = [];
+    }
+
+    groups[key].push(t);
   });
 
-  return map;
+  return groups;
 }

@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { formatCurrency } from "../utils/currencyFormat.js";
+import { formatCurrency } from "../utils/formatCurrency.js";
 
 export default function OrderHistory({ orderManager, currency = "EUR" }) {
   const [filterSymbol, setFilterSymbol] = useState("");

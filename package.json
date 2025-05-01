@@ -12,6 +12,7 @@
   "dependencies": {
     "chart.js": "^4.4.9",
     "chartjs-adapter-date-fns": "^3.0.0",
+    "dayjs": "^1.11.13",
     "finnhub": "^1.2.19",
     "react": "^19.0.0",
     "react-chartjs-2": "^5.3.0",

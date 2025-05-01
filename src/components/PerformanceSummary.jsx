@@ -1,6 +1,5 @@
 import React, { useState } from "react";
-import { formatCurrency } from "../utils/currencyFormat.js";
-import { calculateMonthlyAverages } from "@/order/performanceReport.js";
+import { formatCurrency } from "@/utils/formatCurrency.js";
 import { Pie, Bar } from "react-chartjs-2";
 import {
   Chart as ChartJS,
@@ -16,6 +15,8 @@ import { tradeLogger } from "@/order/tradeLogger.js";
 import {
   filterTradesSince,
   calculatePerformance,
+  calculateMonthlyAverages,
+  groupTradesByWeek,
 } from "@/order/performanceReport.js";
 
 ChartJS.register(
@@ -28,15 +29,17 @@ ChartJS.register(
 );
 
 export default function PerformanceSummary() {
-  const [daysFilter, setDaysFilter] = useState(7); // default: letzte 7 Tage
+  const [daysFilter, setDaysFilter] = useState(7);
   const [currency, setCurrency] = useState("EUR");
 
   const allTrades = tradeLogger.getLoggedTrades();
   const trades = filterTradesSince(allTrades, daysFilter);
   const stats = calculatePerformance(trades);
-  const monthlyAverages = calculateMonthlyAverages(trades); // ✅ HIER korrekt
+  const monthlyAverages = calculateMonthlyAverages(allTrades);
+  const weeklySummary = groupTradesByWeek(allTrades);
 
-  if (!stats || stats.totalTrades === 0) return <p>Keine Daten vorhanden.</p>;
+  if (!stats || stats.totalTrades === 0)
+    return <p>📭 Keine Daten vorhanden.</p>;
 
   const pieData = {
     labels: ["Buy", "Sell"],
@@ -49,7 +52,7 @@ export default function PerformanceSummary() {
   };
 
   const barData = {
-    labels: ["Avg Win", "Avg Loss", "Total Profit"],
+    labels: ["Avg Win", "Avg Loss", "Net Profit"],
     datasets: [
       {
         label: "Profit",
@@ -157,6 +160,28 @@ export default function PerformanceSummary() {
               <td>{m.month}</td>
               <td>{formatCurrency(m.averageNet, currency)}</td>
               <td>{m.count}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+
+      <h4>📈 Wöchentliche Auswertung</h4>
+      <table className="weekly-summary">
+        <thead>
+          <tr>
+            <th>Woche</th>
+            <th>Trades</th>
+            <th>Gewinnrate</th>
+            <th>Netto</th>
+          </tr>
+        </thead>
+        <tbody>
+          {weeklySummary.map((w, i) => (
+            <tr key={i}>
+              <td>KW {w.week}</td>
+              <td>{w.count}</td>
+              <td>{w.winRate.toFixed(1)}%</td>
+              <td>{formatCurrency(w.netProfit, currency)}</td>
             </tr>
           ))}
         </tbody>

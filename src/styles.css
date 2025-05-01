@@ -436,6 +436,58 @@ body {
   background-color: #111827;
 }
 
+.performance-summary {
+  padding: 1rem;
+  background: #1e1e1e;
+  color: #e5e5e5;
+  border-radius: 8px;
+}
+
+.performance-summary h4 {
+  margin-top: 1.5rem;
+  color: #facc15;
+}
+
+.performance-summary table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 0.5rem;
+  font-size: 0.95rem;
+}
+
+.performance-summary th,
+.performance-summary td {
+  text-align: left;
+  padding: 0.4rem 0.6rem;
+  border-bottom: 1px solid #444;
+}
+
+.performance-summary tr:nth-child(even) {
+  background-color: #2a2a2a;
+}
+
+.currency-selector,
+.filter-buttons {
+  margin: 1rem 0;
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.filter-buttons button {
+  padding: 0.4rem 0.8rem;
+  background-color: #333;
+  color: white;
+  border: 1px solid #555;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.filter-buttons button.active {
+  background-color: #3b82f6;
+}
+
 /* performanceReport */
 
 .filter-buttons {
