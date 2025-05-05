@@ -1,7 +1,7 @@
 // 📂 /src/api/mockFetchIntradayData.js
 
 import { mockIntradayData } from "@/data/mockIntradayData";
-
+import dayjs from "dayjs";
 /**
  * Simuliert einen API-Call, der Intraday-Daten zurückgibt oder Fehler bei Wochenenden.
  * @param {string} symbol - Börsensymbol (z.B. SPY)
@@ -13,10 +13,9 @@ export async function mockFetchIntradayData(symbol, interval, date) {
   console.log(`🔵 [MockFetch] Loading data for ${symbol} on ${date}`);
 
   // Filtern nach dem Datum
-  const filtered = mockIntradayData.filter((entry) =>
-    entry.datetime.startsWith(date)
+  const filtered = mockIntradayData.filter(
+    (entry) => dayjs(entry.datetime).format("YYYY-MM-DD") === date
   );
-
   if (filtered.length === 0 || filtered.every((e) => e.open === 0)) {
     // 👉 Entweder keine Daten oder nur "Dummy"-Null-Daten
     return {

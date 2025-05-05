@@ -1,4 +1,14 @@
-export function createChartOptions(setSelectedCandle, candles) {
+export function createChartOptions(
+  setSelectedCandle,
+  candles,
+  viewMode = "day"
+) {
+  const timeUnitMap = {
+    day: "hour",
+    week: "day",
+    month: "day",
+  };
+
   return {
     onClick: (e, elements, chart) => {
       if (elements.length > 0) {
@@ -19,8 +29,16 @@ export function createChartOptions(setSelectedCandle, candles) {
     scales: {
       x: {
         type: "time",
-        time: { unit: "hour", tooltipFormat: "dd.MM.yyyy HH:mm" },
+        time: {
+          unit: timeUnitMap[viewMode] || "hour",
+          tooltipFormat: "dd.MM.yyyy HH:mm",
+        },
         ticks: { color: "#facc15" },
+        title: {
+          display: true,
+          text: "Datum / Uhrzeit",
+          color: "#facc15",
+        },
       },
       y: {
         ticks: { color: "#facc15" },

@@ -1,5 +1,7 @@
 import React, { useEffect, useState } from "react";
-import { fetchIntradayData } from "@/api/fetchIntradayData.js";
+// import { fetchIntradayData } from "@/api/fetchIntradayData.js";
+import { mockFetchIntradayData as fetchIntradayData } from "@/api/mockFetchIntradayData.js";
+
 import { simulateHammerStrategy } from "@/strategies/simulateHammerStrategy.js";
 import PerformanceSummary from "@/components/PerformanceSummary.jsx";
 import BasicChart from "@/components/BasicChart.jsx";
@@ -13,43 +15,53 @@ import {
 } from "@/order/performanceReport.js";
 
 import dayjs from "dayjs";
-import weekday from "dayjs/plugin/weekday.js";
+import weekday from "dayjs/plugin/weekday";
 dayjs.extend(weekday);
 
 export default function TradeReplayer() {
   const [done, setDone] = useState(false);
-  const [currentDate, setCurrentDate] = useState(null); // 📅 Für Chartanzeige
   const [dailySummary, setDailySummary] = useState([]);
   const [weeklySummary, setWeeklySummary] = useState([]);
   const [monthlySummary, setMonthlySummary] = useState([]);
   const [overallStats, setOverallStats] = useState(null);
+  const [currentChartView, setCurrentChartView] = useState({
+    date: null,
+    mode: "day", // "day", "week", "month"
+  });
 
   useEffect(() => {
     const runTest = async () => {
       console.log("🚀 Testlauf gestartet...");
-      tradeLogger.clearLog(); // 🔄 Log vor Testlauf leeren
+      tradeLogger.clearLog();
 
-      // 📅 Testzeitraum: 21.04. – 25.04.2025
-      const start = dayjs("2025-04-28");
-      const end = dayjs("2025-05-05");
+      const start = dayjs("2025-04-15");
+      const end = dayjs("2025-04-15");
 
       for (let d = start; d.isBefore(end.add(1, "day")); d = d.add(1, "day")) {
-        if ([6, 0].includes(d.day())) continue; // ⛔ Wochenenden überspringen
+        const isWeekend = d.day() === 0 || d.day() === 6;
+        const isFuture = d.isAfter(dayjs(), "day");
+
+        if (isWeekend || isFuture) {
+          console.log(
+            `⏭️ Überspringe ${d.format("YYYY-MM-DD")} – ${
+              isWeekend ? "Wochenende" : "Zukunft"
+            }`
+          );
+          continue;
+        }
 
         const dateStr = d.format("YYYY-MM-DD");
         console.log(`📆 Teste ${dateStr}...`);
 
-        const res = await fetchIntradayData("SPY", "15min", dateStr);
-        if (!res.success || !Array.isArray(res.data)) {
-          console.warn(`⚠️ Keine Daten für ${dateStr}`);
+        const res = await fetchIntradayData("SPY", "5min", dateStr);
+        if (!res.success || !Array.isArray(res.data) || res.data.length === 0) {
+          console.warn(`⚠️ Keine oder leere Daten für ${dateStr}`, res);
           continue;
         }
 
-        setCurrentDate(dateStr); // ⏱️ Anzeige in Chart
         simulateHammerStrategy(res.data, dateStr);
       }
 
-      // 📊 Performance-Auswertung nach Testlauf
       const allTrades = tradeLogger.getLoggedTrades();
       const stats = calculatePerformance(allTrades);
       const daily = calculateDailySummary(allTrades);
@@ -60,11 +72,18 @@ export default function TradeReplayer() {
       setDailySummary(daily);
       setWeeklySummary(weekly);
       setMonthlySummary(monthly);
+
+      // ❌ Kein automatischer Chart-Start
       setDone(true);
     };
 
     runTest();
   }, []);
+
+  const handleViewChange = (date, mode) => {
+    console.log("📅 Neuer Zeitraum ausgewählt:", date, mode);
+    setCurrentChartView({ date, mode });
+  };
 
   return (
     <div style={{ padding: "1rem" }}>
@@ -75,17 +94,20 @@ export default function TradeReplayer() {
         <p>⏳ Läuft...</p>
       )}
 
-      {/* 📈 Aktueller Replay-Tag als Chart */}
-      {currentDate && overallStats?.closedTrades > 0 && (
-        <BasicChart date={currentDate} />
+      {/* 📈 Chartanzeige – nur bei expliziter Auswahl */}
+      {done && currentChartView.date && (
+        <BasicChart
+          date={currentChartView.date}
+          viewMode={currentChartView.mode}
+        />
       )}
 
-      {/* 📊 Neue Performance-Summary mit allen Reports */}
       <PerformanceSummary
         overallStats={overallStats}
         dailySummary={dailySummary}
         weeklySummary={weeklySummary}
         monthlySummary={monthlySummary}
+        onSelectDate={handleViewChange}
       />
     </div>
   );

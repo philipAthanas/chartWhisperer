@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useRef } from "react";
+import React, { useEffect, useState } from "react";
 import { Line } from "react-chartjs-2";
 import {
   Chart as ChartJS,
@@ -11,9 +11,8 @@ import {
 } from "chart.js";
 import "chartjs-adapter-date-fns";
 
-// Eigene Imports
-// import { mockFetchIntradayData as fetchIntradayData } from "@/api/mockFetchIntradayData.js";
-import { fetchIntradayData } from "@/api/fetchIntradayData.js";
+// import { fetchIntradayData } from "@/api/fetchIntradayData.js";
+import { mockFetchIntradayData as fetchIntradayData } from "@/api/mockFetchIntradayData";
 import { analyzeCandles } from "@/features/analyzeCandles.js";
 import { createCourseDotsDataset } from "@/features/createCourseDotsDataset.js";
 import { createSignalDataset } from "@/features/createSignalDataset.js";
@@ -21,12 +20,8 @@ import { createMovingAverageDataset } from "@/utils/indicators/movingAverageCalc
 import { createChartOptions } from "@/features/createChartOptions.js";
 import { activeConfig } from "@/config/technicalAnalysisConfig.js";
 
-import ChartControls from "./ChartControls.jsx";
 import LoadingOrError from "./LoadingOrError.jsx";
 import { createSmaCrossDebugDataset } from "@/features/createSmaCrossDebugDataset.js";
-import { orderManager } from "@/order/orderManager.js";
-// import PerformanceSummary from "./PerformanceSummary.jsx"; erst nutzen, wenn in TradeReplayer auskommentiert
-import { riskManager } from "@/order/riskManager.js";
 import { createStopLossDataset } from "@/features/createStopLossDataset.js";
 
 ChartJS.register(
@@ -38,140 +33,190 @@ ChartJS.register(
   TimeScale
 );
 
-export default function BasicChart({ date, onSelect, onLoad }) {
+import dayjs from "dayjs";
+import isoWeek from "dayjs/plugin/isoWeek";
+import weekday from "dayjs/plugin/weekday";
+import localizedFormat from "dayjs/plugin/localizedFormat";
+import "dayjs/locale/de";
+
+dayjs.extend(isoWeek);
+dayjs.extend(weekday);
+dayjs.extend(localizedFormat);
+dayjs.locale("de");
+
+export default function BasicChart({
+  date,
+  viewMode = "day",
+  onSelect,
+  onLoad,
+}) {
   const [candles, setCandles] = useState([]);
   const [analyzedCandles, setAnalyzedCandles] = useState([]);
-  const [selectedCandle, setSelectedCandle] = useState(null);
+  // const [selectedCandle, setSelectedCandle] = useState(null); für spätere manuelle Nutzung lassen
   const [symbol, setSymbol] = useState("SPY");
   const [interval, setInterval] = useState("15min");
-  const [activeStrategies, setActiveStrategies] = useState([]);
+  const [activeVisualStrategy, setActiveVisualStrategy] = useState("");
   const [chartData, setChartData] = useState({ labels: [], datasets: [] });
   const [isLoading, setIsLoading] = useState(false);
-  const fallbackTries = useRef(0);
 
-  // 🆙 Funktion zum Aktualisieren des Chart-Datasets
   const updateChartData = (reAnalyzedCandles) => {
     setChartData({
       labels: reAnalyzedCandles.map((c) => c.time),
       datasets: [
-        createCourseDotsDataset(reAnalyzedCandles, symbol, interval), // 📈 Kursdots
-        createSignalDataset(reAnalyzedCandles, activeStrategies), // 🛎️ Kauf-/Verkaufs-Signale
-        createSmaCrossDebugDataset(reAnalyzedCandles), // 🧪 Debug: SMA Crosses visualisieren
-        createStopLossDataset(reAnalyzedCandles), // 🆕 neue StopLoss-Punkte
-        ...activeConfig.movingAverages.map(
-          (
-            ma // 📏 SMA Linien (50/200 oder 10/20 bei Test)
-          ) => createMovingAverageDataset(reAnalyzedCandles, ma.value, ma.label)
+        createCourseDotsDataset(reAnalyzedCandles, symbol, interval),
+        createSignalDataset(reAnalyzedCandles, [activeVisualStrategy]),
+        createSmaCrossDebugDataset(reAnalyzedCandles),
+        createStopLossDataset(reAnalyzedCandles),
+        ...activeConfig.movingAverages.map((ma) =>
+          createMovingAverageDataset(reAnalyzedCandles, ma.value, ma.label)
         ),
       ],
     });
   };
 
-  const toggleStrategy = (strategy) => {
-    setActiveStrategies((prev) =>
-      prev.includes(strategy)
-        ? prev.filter((s) => s !== strategy)
-        : [...prev, strategy]
-    );
+  const getChartTitle = () => {
+    const base = dayjs(date);
+
+    if (viewMode === "day") {
+      return `📅 Anzeige: ${base.format("dddd, DD.MM.YYYY")} (Tagesansicht)`;
+    }
+
+    if (viewMode === "week") {
+      const monday = base.startOf("isoWeek");
+      const friday = base.startOf("isoWeek").add(4, "day");
+      return `📅 Anzeige: KW ${base.isoWeek()} – ${monday.format(
+        "DD.MM.YYYY"
+      )} bis ${friday.format("DD.MM.YYYY")} (Wochenansicht)`;
+    }
+
+    if (viewMode === "month") {
+      return `📅 Anzeige: ${base.format("MMMM YYYY")} (Monatsansicht)`;
+    }
+
+    return "";
   };
 
+  // für spätere manuelle Nutzung lassen
   const handleSelect = (candle) => {
-    setSelectedCandle(candle);
+    // setSelectedCandle(candle);
     onSelect?.(candle);
   };
 
-  const handleBuy = () => {
-    if (!selectedCandle) return;
+  const getRangeDates = (baseDate) => {
+    const base = new Date(baseDate);
+    const dates = [];
 
-    const entryPrice = selectedCandle.close;
-    const { quantity } = riskManager.calculatePosition(entryPrice);
-    const stopLossPrice = riskManager.calculateStopLoss(entryPrice);
+    if (viewMode === "day") return [baseDate];
 
-    if (quantity <= 0) {
-      alert("📉 Kapital oder Risiko zu niedrig für einen Trade.");
-      return;
+    if (viewMode === "week") {
+      const start = new Date(base);
+      start.setDate(start.getDate() - start.getDay() + 1); // Montag
+      for (let i = 0; i < 5; i++) {
+        const d = new Date(start);
+        d.setDate(start.getDate() + i);
+        dates.push(d.toISOString().split("T")[0]);
+      }
     }
 
-    orderManager.openTrade({
-      symbol: selectedCandle.symbol || symbol,
-      type: "buy",
-      entryPrice,
-      quantity,
-      stopLossPrice,
-      time: selectedCandle.time,
-    });
+    if (viewMode === "month") {
+      const start = new Date(base.getFullYear(), base.getMonth(), 1);
+      const end = new Date(base.getFullYear(), base.getMonth() + 1, 0);
+      for (let d = new Date(start); d <= end; d.setDate(d.getDate() + 1)) {
+        if (d.getDay() !== 0 && d.getDay() !== 6) {
+          dates.push(d.toISOString().split("T")[0]);
+        }
+      }
+    }
 
-    // 🧠 StopLoss für Visualisierung an Candle hängen
-    selectedCandle.stopLossPrice = stopLossPrice;
-
-    console.log("🟢 Buy Trade ausgeführt!", selectedCandle);
-  };
-
-  const handleSell = () => {
-    if (!selectedCandle) return;
-    orderManager.openTrade({
-      symbol: selectedCandle.symbol || symbol,
-      type: "sell",
-      entryPrice: selectedCandle.close,
-      quantity: 1,
-      time: selectedCandle.time,
-    });
-    console.log("🔴 Sell Trade ausgeführt!", selectedCandle);
+    return dates;
   };
 
   useEffect(() => {
-    const loadData = async (customDate = date) => {
+    const loadData = async () => {
+      if (!date) return;
+      console.log("🔁 Lade Daten für:", date, viewMode);
+      // console.log(`🧪 [Mock] Verwende ${filtered.length} Kerzen für ${symbol} am ${date}`);
       setIsLoading(true);
 
-      try {
-        const response = await fetchIntradayData(symbol, interval, customDate);
+      const dates = getRangeDates(date);
+      const allData = [];
 
-        if (!response.success) {
-          console.warn(
-            `⚠️ Keine Daten für ${customDate}. Kein weiterer Versuch.`
-          );
-          return;
+      for (const d of dates) {
+        const response = await fetchIntradayData(symbol, interval, d);
+        if (response.success && Array.isArray(response.data)) {
+          allData.push(...response.data);
+        } else {
+          console.warn(`⚠️ Keine Daten für ${d}`);
         }
-
-        fallbackTries.current = 0;
-        const analyzed = analyzeCandles(response.data, activeStrategies);
-
-        setCandles(response.data);
-        setAnalyzedCandles(analyzed);
-        updateChartData(analyzed);
-        onLoad?.(analyzed);
-      } finally {
-        setIsLoading(false);
       }
-    };
-    if (date) {
-      console.log(`📈 Lade Chartdaten für ${date}`);
-      loadData(date); // ⬅ explizite Übergabe des Props „date“
-    }
-  }, [date, symbol, interval, activeStrategies, onLoad]);
 
-  // 2️⃣ Nur Strategie-Wechsel
+      setCandles(allData); // ⬅ wichtig für den späteren Strategy-Effekt
+      const analyzed = analyzeCandles(allData, [activeVisualStrategy]);
+      setCandles(allData);
+      setAnalyzedCandles(analyzed);
+      updateChartData(analyzed);
+      onLoad?.(analyzed);
+      setIsLoading(false);
+    };
+
+    loadData();
+  }, [date, symbol, interval, viewMode]);
+
   useEffect(() => {
     if (candles.length > 0) {
-      const reAnalyzed = analyzeCandles(candles, activeStrategies);
-      setAnalyzedCandles(reAnalyzed); // 🆕
+      const reAnalyzed = analyzeCandles(
+        candles,
+        activeVisualStrategy ? [activeVisualStrategy] : []
+      );
+      setAnalyzedCandles(reAnalyzed);
       updateChartData(reAnalyzed);
     }
-  }, [activeStrategies]);
+  }, [activeVisualStrategy, candles]);
+
+  useEffect(() => {
+    console.log("🔁 Lade Daten für:", date, viewMode);
+  }, [date, viewMode]);
 
   return (
     <div className="container">
       <h2 className="title">Intraday-Chart Analyse</h2>
 
-      <ChartControls
-        symbol={symbol}
-        setSymbol={setSymbol}
-        interval={interval}
-        setInterval={setInterval}
-        date={date}
-        activeStrategies={activeStrategies}
-        toggleStrategy={toggleStrategy}
-      />
+      <div className="chart-params">
+        <div className="param-group">
+          <label>Symbol:</label>
+          <select value={symbol} onChange={(e) => setSymbol(e.target.value)}>
+            <option value="SPY">S&P 500 (SPY)</option>
+            {/* Weitere Symbole nach Bedarf */}
+          </select>
+        </div>
+
+        <div className="param-group">
+          <label>Intervall:</label>
+          <select
+            value={interval}
+            onChange={(e) => setInterval(e.target.value)}>
+            <option value="15min">15min</option>
+            <option value="5min">5min</option>
+            <option value="1min">1min</option>
+          </select>
+        </div>
+
+        <div className="param-group">
+          <label>📌 Signal-Muster anzeigen:</label>
+          <select
+            value={activeVisualStrategy}
+            onChange={(e) => setActiveVisualStrategy(e.target.value)}>
+            <option value="">– keine –</option>
+            <option value="hammer">Hammer</option>
+            <option value="hammer+rsi">Hammer + RSI</option>
+            <option value="shootingStar">Shooting Star</option>
+            <option value="smaCross+rsi">SMA Cross + RSI</option>
+          </select>
+        </div>
+      </div>
+      <h4 style={{ color: "#facc15", marginBottom: "0.5rem" }}>
+        {getChartTitle()}
+      </h4>
 
       <LoadingOrError isLoading={isLoading} chartData={chartData} />
 
@@ -179,26 +224,14 @@ export default function BasicChart({ date, onSelect, onLoad }) {
         <div className="chart-container">
           <Line
             data={chartData}
-            options={createChartOptions(handleSelect, analyzedCandles)}
+            options={createChartOptions(
+              handleSelect,
+              analyzedCandles,
+              viewMode
+            )}
           />
         </div>
       )}
-
-      {selectedCandle && (
-        <div className="trade-buttons">
-          {selectedCandle.signal === "Buy" && (
-            <button className="trade-button buy" onClick={handleBuy}>
-              ➕ Kaufen
-            </button>
-          )}
-          {selectedCandle.signal === "Sell" && (
-            <button className="trade-button sell" onClick={handleSell}>
-              ➖ Verkaufen
-            </button>
-          )}
-        </div>
-      )}
-      <div className="performance-wrapper">{/* <PerformanceSummary /> */}</div>
     </div>
   );
 }

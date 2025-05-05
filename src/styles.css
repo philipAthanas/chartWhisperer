@@ -272,75 +272,32 @@ body {
   color: #ef4444; /* kräftiges Rot für Fehler */
 }
 
-/* OrderHistory */
-
-.order-history-container {
-  width: 100%;
-  max-width: 700px;
-  margin-top: 2rem;
-  background-color: #1a1a1a;
-  padding: 1.5rem;
-  border-radius: 8px;
+.chart-params {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  margin-bottom: 1rem;
+  align-items: flex-end;
 }
 
-.order-history-container h3 {
-  margin-top: 1rem;
-  color: #facc15;
-  text-align: center;
+.param-group {
+  display: flex;
+  flex-direction: column;
+  min-width: 150px;
 }
 
-.order-history-container table {
-  width: 100%;
-  border-collapse: collapse;
-  margin-top: 1rem;
-}
-
-.order-history-container th,
-.order-history-container td {
-  padding: 0.5rem;
-  text-align: center;
-  border-bottom: 1px solid #333;
-}
-
-.order-history-container tbody tr:nth-child(even) {
-  background-color: #2a2a2a;
-}
-
-.order-history-container th {
-  background-color: #1e293b;
-  color: #facc15;
-}
-
-.order-history-container td {
-  background-color: #111827;
-  color: #e5e7eb;
+.param-group label {
+  font-weight: 600;
+  margin-bottom: 0.3rem;
   font-size: 0.9rem;
 }
 
-.order-history-container table tr:hover {
-  background-color: #374151;
-}
-
-.order-history-container h4 {
-  margin-top: 2rem;
-  color: #22c55e;
-  text-align: center;
-}
-
-.trade-filters {
-  display: flex;
-  gap: 1rem;
-  justify-content: center;
-  margin: 1rem 0;
-}
-
-.trade-filters input,
-.trade-filters select {
+.param-group select {
   padding: 0.4rem 0.6rem;
-  border-radius: 6px;
-  border: 1px solid #444;
-  background-color: #1f2937;
-  color: #facc15;
+  border-radius: 4px;
+  border: 1px solid #ccc;
+  background-color: white;
+  font-size: 0.95rem;
 }
 
 /* Farben je nach Status */
