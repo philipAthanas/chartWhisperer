@@ -177,6 +177,10 @@ export default function BasicChart({
     console.log("🔁 Lade Daten für:", date, viewMode);
   }, [date, viewMode]);
 
+  useEffect(() => {
+    console.log("📊 [BasicChart] TRIGGER: ", { date, viewMode });
+  }, [date, viewMode]);
+
   return (
     <div className="container">
       <h2 className="title">Intraday-Chart Analyse</h2>

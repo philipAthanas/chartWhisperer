@@ -35,7 +35,7 @@ export default function TradeReplayer() {
       tradeLogger.clearLog();
 
       const start = dayjs("2025-04-15");
-      const end = dayjs("2025-04-15");
+      const end = dayjs("2025-04-18");
 
       for (let d = start; d.isBefore(end.add(1, "day")); d = d.add(1, "day")) {
         const isWeekend = d.day() === 0 || d.day() === 6;
@@ -53,7 +53,7 @@ export default function TradeReplayer() {
         const dateStr = d.format("YYYY-MM-DD");
         console.log(`📆 Teste ${dateStr}...`);
 
-        const res = await fetchIntradayData("SPY", "5min", dateStr);
+        const res = await fetchIntradayData("SPY", "15min", dateStr);
         if (!res.success || !Array.isArray(res.data) || res.data.length === 0) {
           console.warn(`⚠️ Keine oder leere Daten für ${dateStr}`, res);
           continue;
@@ -80,10 +80,10 @@ export default function TradeReplayer() {
     runTest();
   }, []);
 
-  const handleViewChange = (date, mode) => {
-    console.log("📅 Neuer Zeitraum ausgewählt:", date, mode);
-    setCurrentChartView({ date, mode });
-  };
+  // const handleViewChange = (date, mode) => {
+  //   console.log("📅 Neuer Zeitraum ausgewählt:", date, mode);
+  //   setCurrentChartView({ date, mode });
+  // };
 
   return (
     <div style={{ padding: "1rem" }}>
@@ -107,7 +107,10 @@ export default function TradeReplayer() {
         dailySummary={dailySummary}
         weeklySummary={weeklySummary}
         monthlySummary={monthlySummary}
-        onSelectDate={handleViewChange}
+        onSelectDate={(date) => {
+          console.log("➡️ [TradeReplayer] Chart anzeigen für:", date);
+          setCurrentChartView({ date, mode: "day" });
+        }}
       />
     </div>
   );

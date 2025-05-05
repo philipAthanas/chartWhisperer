@@ -1,5 +1,5 @@
 // ⬇️ IMPORTS & SETUP
-import React, { useState, useEffect } from "react";
+import React, { useState } from "react";
 import { formatCurrency } from "@/utils/formatCurrency.js";
 import { Pie, Bar } from "react-chartjs-2";
 import {
@@ -14,7 +14,6 @@ import {
 
 import { tradeLogger } from "@/order/tradeLogger.js";
 import {
-  // filterTradesSince, bei live filtern nach Tagen im Kalender wieder nutzen
   calculatePerformance,
   calculateMonthlyAverages,
   groupTradesByWeek,
@@ -36,9 +35,10 @@ export default function PerformanceSummary({
   dailySummary: propDaily,
   weeklySummary: propWeekly,
   monthlySummary: propMonthly,
+  onSelectDate,
 }) {
   const [currency, setCurrency] = useState("EUR");
-  const [daysFilter, setDaysFilter] = useState("day");
+  const [daysFilter, setDaysFilter] = useState("");
   const [selectedDay, setSelectedDay] = useState("");
 
   const allTrades = tradeLogger.getLoggedTrades();
@@ -46,13 +46,6 @@ export default function PerformanceSummary({
   const dailySummary = propDaily ?? calculateDailySummary(allTrades);
   const weeklySummary = propWeekly ?? groupTradesByWeek(allTrades);
   const monthlyAverages = propMonthly ?? calculateMonthlyAverages(allTrades);
-
-  useEffect(() => {
-    if (dailySummary?.length > 0 && !selectedDay) {
-      const lastDay = dailySummary[dailySummary.length - 1];
-      setSelectedDay(lastDay.date || lastDay.day); // kompatibel mit beiden Feldnamen
-    }
-  }, [dailySummary, selectedDay]);
 
   if (!stats || stats.totalTrades === 0)
     return <p>📭 Keine Daten vorhanden.</p>;
@@ -139,7 +132,14 @@ export default function PerformanceSummary({
     URL.revokeObjectURL(url);
   };
 
-  console.log({ stats, dailySummary, weeklySummary, monthlyAverages });
+  console.log({
+    stats,
+    dailySummary,
+    weeklySummary,
+    monthlyAverages,
+    selectedDay,
+    daysFilter,
+  });
 
   // ⬇️ RENDER
   return (
@@ -193,7 +193,18 @@ export default function PerformanceSummary({
 
       <div className="filter-buttons">
         <button
-          onClick={() => setDaysFilter("day")}
+          onClick={() => {
+            setDaysFilter("day");
+
+            if (dailySummary.length > 0) {
+              const firstDay = dailySummary[0].date;
+              setSelectedDay(firstDay);
+              console.log("📅 [Tag-Button] Auswahl gesetzt auf:", firstDay);
+              if (onSelectDate) {
+                onSelectDate(firstDay);
+              }
+            }
+          }}
           className={daysFilter === "day" ? "active" : ""}>
           Tag
         </button>
@@ -212,14 +223,21 @@ export default function PerformanceSummary({
         <button onClick={handleReset}>♻️ Reset Log</button>
       </div>
 
-      {/* Tagesauswahl nur bei Tag-Filter */}
+      {/* 📅 Tag-Auswahl-Dropdown */}
       {daysFilter === "day" && dailySummary.length > 0 && (
         <div className="day-selector">
           <label htmlFor="selectedDay">📅 Tag auswählen:</label>
           <select
             id="selectedDay"
             value={selectedDay}
-            onChange={(e) => setSelectedDay(e.target.value)}>
+            onChange={(e) => {
+              const selected = e.target.value;
+              setSelectedDay(selected);
+              console.log("📅 Tag gewählt:", selected);
+              if (onSelectDate) {
+                onSelectDate(selected);
+              }
+            }}>
             {dailySummary.map((d) => (
               <option key={d.date} value={d.date}>
                 {d.date}

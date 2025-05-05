@@ -9,10 +9,15 @@ BasicChart.jsx
 ChartControls.jsx
 Header.jsx
 LoadingOrError.jsx
-SignalTester.jsx
+PerformanceSummary.jsx
+StrategySimulator.jsx
+TradeReplayer.jsx
 
 /config
+feeSettings.js
 technicalAnalysisConfig.js
+tradeCosts.js
+tradingCosts.js
 
 /constants
 signalIcons.js
@@ -26,13 +31,19 @@ createChartOptions.js
 createCourseDotsDataset.js
 createSignalDataset.js
 createSmaCrossDebugDataset.js
+createStopLossDataset.js
 VisualSignals.js
 
+/hooks
+...empty
+
 /order
-OrderHistory.jsx
 orderManager.js
+performanceReport.js
 profitCalculator.js
+riskManager.js
 trade.js
+tradeLogger.js
 
     /tests
       mockTradeSimulator.js
@@ -42,9 +53,17 @@ trade.js
       simulateRandomTrades.js
       testRunner.js
       testUtils.js
+      tradeLoggerTest.js
+
+/strategies
+backtestHammerStrategy.js
+simulateHammerStrategy.js
 
 /utils
 dateHelpers.js
+formatCurrency.js
+groupTradesByMonth.js
+preloadIcons.js
 
     /extractors
       candleFeatureExtractor.js
@@ -64,6 +83,7 @@ dateHelpers.js
 
 App.jsx
 main.jsx
+styles.css
 
 eslint.config.js
 vite.config.js
