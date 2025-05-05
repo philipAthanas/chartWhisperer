@@ -17,9 +17,10 @@ export const tradeLogger = {
     }
 
     const logEntry = {
-      timestamp: new Date().toISOString(),
+      timestamp: trade.time ?? new Date().toISOString(),
       symbol: trade.symbol,
       type: trade.type,
+      entryVolume: trade.entryVolume ?? trade.entryPrice * trade.quantity,
       entryPrice: trade.entryPrice,
       exitPrice: trade.exitPrice || null,
       quantity: trade.quantity,

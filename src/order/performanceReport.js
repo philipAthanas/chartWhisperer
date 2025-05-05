@@ -28,6 +28,14 @@ export function calculatePerformance(trades) {
   const buys = trades.filter((t) => t.type === "buy").length;
   const sells = trades.filter((t) => t.type === "sell").length;
 
+  const avgVolume =
+    closed.length > 0
+      ? closed.reduce(
+          (sum, t) => sum + (t.volume ?? t.entryPrice * t.quantity),
+          0
+        ) / closed.length
+      : 0;
+
   return {
     totalTrades: total,
     closedTrades: closed.length,
@@ -40,10 +48,11 @@ export function calculatePerformance(trades) {
     totalProfit: netProfit,
     buyCount: buys,
     sellCount: sells,
+    avgVolume,
   };
 }
 
-// 📅 Monatsübersicht für Durchschnittsberechnung
+// 📅 Monatsübersicht
 export function calculateMonthlyAverages(trades) {
   const grouped = groupTradesByMonth(trades);
   const result = [];
@@ -52,24 +61,45 @@ export function calculateMonthlyAverages(trades) {
     const monthlyTrades = grouped[month];
     const totalPnl = monthlyTrades.reduce((sum, t) => sum + (t.pnl ?? 0), 0);
     const avg = totalPnl / monthlyTrades.length;
+    const avgVolume = calculateAverageEntryVolume(monthlyTrades);
 
     result.push({
       month,
       averageNet: avg,
       count: monthlyTrades.length,
+      avgVolume,
     });
   }
+
   return result.sort((a, b) => new Date(a.month) - new Date(b.month));
 }
 
-// 🧹 Tages-Filter (für Performance-Zeitraum)
-export function filterTradesSince(trades, days = 1) {
-  const cutoff = new Date();
-  cutoff.setDate(cutoff.getDate() - days);
-  return trades.filter((t) => new Date(t.timestamp) >= cutoff);
+// 📆 Tagesübersicht
+export function calculateDailySummary(trades) {
+  if (!Array.isArray(trades)) return [];
+
+  const grouped = {};
+
+  for (const t of trades) {
+    const date = dayjs(t.exitTime || t.timestamp).format("YYYY-MM-DD");
+    if (!grouped[date]) grouped[date] = [];
+    grouped[date].push(t);
+  }
+
+  return Object.entries(grouped).map(([date, group]) => {
+    const wins = group.filter((t) => t.pnl > 0);
+    const pnlSum = group.reduce((sum, t) => sum + (t.pnl ?? 0), 0);
+    return {
+      date,
+      count: group.length,
+      winRate: (wins.length / group.length) * 100,
+      netProfit: pnlSum,
+      avgVolume: calculateAverageEntryVolume(group),
+    };
+  });
 }
 
-// 🆕 Wochenbasierte Gruppierung
+// 📆 Wochenübersicht
 export function groupTradesByWeek(trades) {
   if (!Array.isArray(trades)) return [];
 
@@ -77,8 +107,7 @@ export function groupTradesByWeek(trades) {
 
   for (const trade of trades) {
     if (!trade.exitTime) continue;
-
-    const week = dayjs(trade.exitTime).isoWeek(); // zB KW 18
+    const week = dayjs(trade.exitTime).isoWeek();
     if (!weeklyMap[week]) weeklyMap[week] = [];
     weeklyMap[week].push(trade);
   }
@@ -86,12 +115,56 @@ export function groupTradesByWeek(trades) {
   return Object.entries(weeklyMap).map(([week, group]) => {
     const wins = group.filter((t) => t.pnl > 0);
     const pnlSum = group.reduce((sum, t) => sum + (t.pnl ?? 0), 0);
-
     return {
       week,
       count: group.length,
       winRate: (wins.length / group.length) * 100,
       netProfit: pnlSum,
+      avgVolume: calculateAverageEntryVolume(group),
     };
   });
+}
+
+// 📅 Tagesbasierte Gruppierung (optional, derzeit nicht aktiv genutzt)
+export function groupTradesByDay(trades) {
+  if (!Array.isArray(trades)) return [];
+
+  const dayMap = {};
+
+  for (const trade of trades) {
+    if (!trade.exitTime) continue;
+
+    const date = new Date(trade.exitTime).toISOString().split("T")[0];
+    if (!dayMap[date]) dayMap[date] = [];
+    dayMap[date].push(trade);
+  }
+
+  return Object.entries(dayMap).map(([date, group]) => {
+    const wins = group.filter((t) => t.pnl > 0);
+    const pnlSum = group.reduce((sum, t) => sum + (t.pnl ?? 0), 0);
+    const avgVolume =
+      group.reduce((sum, t) => sum + (t.entryVolume ?? 0), 0) / group.length;
+
+    return {
+      date,
+      count: group.length,
+      winRate: (wins.length / group.length) * 100,
+      netProfit: pnlSum,
+      avgVolume,
+    };
+  });
+}
+
+// 🔍 Helferfunktion
+function calculateAverageEntryVolume(trades) {
+  const entryVolumes = trades.map((t) => t.volume ?? t.entryPrice * t.quantity);
+  const sum = entryVolumes.reduce((a, b) => a + b, 0);
+  return trades.length > 0 ? sum / trades.length : 0;
+}
+
+// 📅 Tagesfilter
+export function filterTradesSince(trades, days = 1) {
+  const cutoff = new Date();
+  cutoff.setDate(cutoff.getDate() - days);
+  return trades.filter((t) => new Date(t.timestamp) >= cutoff);
 }

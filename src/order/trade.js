@@ -1,6 +1,6 @@
 import { getTradeFee } from "@/config/tradeCosts.js";
 
-const CAPITAL_GAINS_TAX_RATE = 0.26375; // 🇩🇪 26,375 % (ohne Kirchensteuer)
+const CAPITAL_GAINS_TAX_RATE = 0.26375; // 🇩🇪 26,375 %
 
 export class Trade {
   constructor({
@@ -10,6 +10,7 @@ export class Trade {
     quantity,
     time,
     stopLossPrice = null,
+    source = null,
   }) {
     this.symbol = symbol ?? "TEST";
     this.type = type ?? "buy";
@@ -21,9 +22,13 @@ export class Trade {
     this.exitPrice = null;
     this.exitTime = null;
     this.pnl = null;
+    this.source = source ?? "Unknown";
 
-    const volume = this.entryPrice * this.quantity;
-    this.feesPaid = getTradeFee({ symbol: this.symbol, volume });
+    const entryVolume = this.entryPrice * this.quantity;
+    this.entryVolume = entryVolume;
+    this.feesPaid = parseFloat(
+      getTradeFee({ symbol: this.symbol, entryVolume }).toFixed(2)
+    );
 
     this.taxPaid = 0;
     this.grossPnl = 0;
@@ -38,10 +43,12 @@ export class Trade {
       this.quantity *
       (this.type === "buy" ? 1 : -1);
 
-    this.taxPaid = gross > 0 ? gross * CAPITAL_GAINS_TAX_RATE : 0;
-
-    this.pnl = gross - this.taxPaid - this.feesPaid;
-    this.grossPnl = gross;
+    this.taxPaid =
+      gross > 0 ? parseFloat((gross * CAPITAL_GAINS_TAX_RATE).toFixed(2)) : 0;
+    this.grossPnl = parseFloat(gross.toFixed(2));
+    this.pnl = parseFloat(
+      (this.grossPnl - this.taxPaid - this.feesPaid).toFixed(2)
+    );
   }
 
   isOpen() {

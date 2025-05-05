@@ -15,7 +15,6 @@ export function simulateHammerStrategy(rawCandles) {
   const analyzed = analyzeCandles(rawCandles, STRATEGY_SETTINGS.activeSignals);
 
   orderManager.reset();
-  tradeLogger.clearLog();
 
   for (let i = 0; i < analyzed.length; i++) {
     const candle = analyzed[i];

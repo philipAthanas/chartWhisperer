@@ -25,8 +25,6 @@ import ChartControls from "./ChartControls.jsx";
 import LoadingOrError from "./LoadingOrError.jsx";
 import { createSmaCrossDebugDataset } from "@/features/createSmaCrossDebugDataset.js";
 import { orderManager } from "@/order/orderManager.js";
-import OrderHistory from "@/order/OrderHistory.jsx";
-import SignalTester from "@/components/SignalTester.jsx";
 // import PerformanceSummary from "./PerformanceSummary.jsx"; erst nutzen, wenn in TradeReplayer auskommentiert
 import { riskManager } from "@/order/riskManager.js";
 import { createStopLossDataset } from "@/features/createStopLossDataset.js";
@@ -40,15 +38,12 @@ ChartJS.register(
   TimeScale
 );
 
-export default function BasicChart({ onSelect, onLoad }) {
+export default function BasicChart({ date, onSelect, onLoad }) {
   const [candles, setCandles] = useState([]);
   const [analyzedCandles, setAnalyzedCandles] = useState([]);
   const [selectedCandle, setSelectedCandle] = useState(null);
   const [symbol, setSymbol] = useState("SPY");
   const [interval, setInterval] = useState("15min");
-  const [date, setDate] = useState(
-    () => new Date().toISOString().split("T")[0]
-  );
   const [activeStrategies, setActiveStrategies] = useState([]);
   const [chartData, setChartData] = useState({ labels: [], datasets: [] });
   const [isLoading, setIsLoading] = useState(false);
@@ -125,43 +120,35 @@ export default function BasicChart({ onSelect, onLoad }) {
   };
 
   useEffect(() => {
-    const loadData = async (customDate = date, tries = 0) => {
+    const loadData = async (customDate = date) => {
       setIsLoading(true);
 
       try {
         const response = await fetchIntradayData(symbol, interval, customDate);
 
         if (!response.success) {
-          if (tries >= 3) {
-            console.error("Fehler beim Laden:", response.message);
-            return;
-          }
-          const previousDay = new Date(
-            new Date(customDate).getTime() - 24 * 60 * 60 * 1000
-          )
-            .toISOString()
-            .split("T")[0];
           console.warn(
-            `Keine Daten für ${customDate}, wechsle auf ${previousDay}`
+            `⚠️ Keine Daten für ${customDate}. Kein weiterer Versuch.`
           );
-          await loadData(previousDay, tries + 1);
           return;
         }
 
         fallbackTries.current = 0;
         const analyzed = analyzeCandles(response.data, activeStrategies);
 
-        setCandles(response.data); // Rohdaten speichern
-        setAnalyzedCandles(analyzed); // 🆕 Analyisierte speichern
+        setCandles(response.data);
+        setAnalyzedCandles(analyzed);
         updateChartData(analyzed);
         onLoad?.(analyzed);
       } finally {
         setIsLoading(false);
       }
     };
-
-    loadData();
-  }, [symbol, interval, date]);
+    if (date) {
+      console.log(`📈 Lade Chartdaten für ${date}`);
+      loadData(date); // ⬅ explizite Übergabe des Props „date“
+    }
+  }, [date, symbol, interval, activeStrategies, onLoad]);
 
   // 2️⃣ Nur Strategie-Wechsel
   useEffect(() => {
@@ -182,7 +169,6 @@ export default function BasicChart({ onSelect, onLoad }) {
         interval={interval}
         setInterval={setInterval}
         date={date}
-        setDate={setDate}
         activeStrategies={activeStrategies}
         toggleStrategy={toggleStrategy}
       />
@@ -212,10 +198,6 @@ export default function BasicChart({ onSelect, onLoad }) {
           )}
         </div>
       )}
-      <div className="trade-tools-container">
-        <SignalTester candle={selectedCandle} />
-        <OrderHistory orderManager={orderManager} />
-      </div>
       <div className="performance-wrapper">{/* <PerformanceSummary /> */}</div>
     </div>
   );
