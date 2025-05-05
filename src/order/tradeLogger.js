@@ -16,6 +16,33 @@ export const tradeLogger = {
       return;
     }
 
+    // 👉 Spezialfall: Kein Trade erkannt – nur "neutrale" Felder zulassen
+    if (trade.type === "none") {
+      const logEntry = {
+        timestamp: trade.timestamp ?? new Date().toISOString(),
+        symbol: trade.symbol ?? "UNKNOWN",
+        type: "none",
+        status: "no-trade",
+        date: trade.date,
+        reason: trade.reason ?? "Kein Signal erkannt",
+        source: trade.source ?? "Unbekannt",
+        pnl: 0,
+        quantity: 0,
+        entryPrice: 0,
+        exitPrice: 0,
+        entryVolume: 0,
+        feesPaid: 0,
+        taxPaid: 0,
+        grossPnl: 0,
+      };
+
+      tradeLog.push(logEntry);
+      console.log("📝 [No-Trade] Tag geloggt:", logEntry);
+
+      return; // Kein Backend-Sync nötig
+    }
+
+    // ✅ Echter Trade
     const logEntry = {
       timestamp: trade.time ?? new Date().toISOString(),
       symbol: trade.symbol,
@@ -35,7 +62,6 @@ export const tradeLogger = {
     };
 
     tradeLog.push(logEntry);
-
     console.log("📝 Trade geloggt:", logEntry);
 
     if (config.enableBackendSync) {

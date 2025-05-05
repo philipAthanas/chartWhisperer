@@ -34,7 +34,7 @@ export default function TradeReplayer() {
       console.log("🚀 Testlauf gestartet...");
       tradeLogger.clearLog();
 
-      const start = dayjs("2025-04-15");
+      const start = dayjs("2025-04-14");
       const end = dayjs("2025-04-18");
 
       for (let d = start; d.isBefore(end.add(1, "day")); d = d.add(1, "day")) {

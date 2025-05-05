@@ -3,7 +3,10 @@
 // "Realistische" Werte
 export const realConfig = {
   hammer: {
-    wickToBodyRatio: 2.0,
+    wickToBodyRatio: 1.5,
+    minBodySize: 0.05,
+    minCandleRange: 0.2,
+    maxUpperShadowFactor: 0.5,
   },
   hammerPlusRsi: {
     wickToBodyRatio: 2.0,
@@ -30,7 +33,10 @@ export const realConfig = {
 // "Test" Werte
 export const testConfig = {
   hammer: {
-    wickToBodyRatio: 1.0,
+    wickToBodyRatio: 1.0, // statt 2.0
+    minBodySize: 0.01, // statt 0.1
+    minCandleRange: 0.1, // statt 0.2
+    maxUpperShadowFactor: 1.5, // erlaubt etwas längere obere Lunte
   },
   hammerPlusRsi: {
     wickToBodyRatio: 1.2,
@@ -53,5 +59,5 @@ export const testConfig = {
 };
 
 // Welche Konfiguration soll aktiv sein?
-export const activeConfig = realConfig;
+export const activeConfig = testConfig;
 // Später: export const activeConfig = realConfig;

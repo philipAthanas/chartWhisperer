@@ -158,7 +158,8 @@ export default function PerformanceSummary({
         </select>
       </div>
 
-      <p>Trades insgesamt: {stats.totalTrades}</p>
+      <p>Tage analysiert: {stats.analyzedDays ?? "?"}</p>
+      <p>Tage mit Signal: {stats.signalDays ?? "0"}</p>
       <p>Abgeschlossene Trades: {stats.closedTrades}</p>
       <p>Gewinnrate: {stats.winRate.toFixed(1)}%</p>
 

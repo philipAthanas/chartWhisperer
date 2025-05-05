@@ -7,6 +7,13 @@ dayjs.extend(isoWeek);
 export function calculatePerformance(trades) {
   if (!Array.isArray(trades)) return null;
 
+  const allDates = trades.map((t) => t.date).filter(Boolean);
+  const uniqueDates = [...new Set(allDates)];
+
+  const signalDays = new Set(
+    trades.filter((t) => t.type !== "none").map((t) => t.date)
+  );
+
   const total = trades.length;
   const closed = trades.filter((t) => t.status === "closed");
   const wins = closed.filter((t) => t.pnl > 0);
@@ -37,6 +44,8 @@ export function calculatePerformance(trades) {
       : 0;
 
   return {
+    analyzedDays: uniqueDates.length,
+    signalDays: signalDays.size,
     totalTrades: total,
     closedTrades: closed.length,
     winRate: closed.length ? (wins.length / closed.length) * 100 : 0,
@@ -78,25 +87,52 @@ export function calculateMonthlyAverages(trades) {
 export function calculateDailySummary(trades) {
   if (!Array.isArray(trades)) return [];
 
-  const grouped = {};
+  const grouped = new Map();
 
-  for (const t of trades) {
-    const date = dayjs(t.exitTime || t.timestamp).format("YYYY-MM-DD");
-    if (!grouped[date]) grouped[date] = [];
-    grouped[date].push(t);
+  for (const trade of trades) {
+    const date =
+      trade.date ??
+      dayjs(trade.exitTime || trade.timestamp).format("YYYY-MM-DD");
+
+    if (!grouped.has(date)) {
+      grouped.set(date, {
+        date,
+        count: 0,
+        winCount: 0,
+        volumeTotal: 0,
+        netProfit: 0,
+      });
+    }
+
+    const day = grouped.get(date);
+
+    if (trade.type === "none") {
+      // Kein echter Trade → nur Tag sichtbar machen
+      continue;
+    }
+
+    // Echter Trade
+    day.count += 1;
+    day.volumeTotal +=
+      trade.entryVolume ??
+      (trade.entryPrice != null && trade.quantity != null
+        ? trade.entryPrice * trade.quantity
+        : 0);
+    day.netProfit += trade.pnl ?? 0;
+    if (trade.pnl > 0) {
+      day.winCount += 1;
+    }
   }
 
-  return Object.entries(grouped).map(([date, group]) => {
-    const wins = group.filter((t) => t.pnl > 0);
-    const pnlSum = group.reduce((sum, t) => sum + (t.pnl ?? 0), 0);
-    return {
-      date,
-      count: group.length,
-      winRate: (wins.length / group.length) * 100,
-      netProfit: pnlSum,
-      avgVolume: calculateAverageEntryVolume(group),
-    };
-  });
+  return Array.from(grouped.values())
+    .map((d) => ({
+      date: d.date,
+      count: d.count,
+      winRate: d.count > 0 ? (d.winCount / d.count) * 100 : 0,
+      avgVolume: d.count > 0 ? d.volumeTotal / d.count : 0,
+      netProfit: d.netProfit,
+    }))
+    .sort((a, b) => a.date.localeCompare(b.date));
 }
 
 // 📆 Wochenübersicht
@@ -157,9 +193,12 @@ export function groupTradesByDay(trades) {
 
 // 🔍 Helferfunktion
 function calculateAverageEntryVolume(trades) {
-  const entryVolumes = trades.map((t) => t.volume ?? t.entryPrice * t.quantity);
+  const valid = trades.filter(
+    (t) => t.type !== "none" && t.entryPrice != null && t.quantity != null
+  );
+  const entryVolumes = valid.map((t) => t.volume ?? t.entryPrice * t.quantity);
   const sum = entryVolumes.reduce((a, b) => a + b, 0);
-  return trades.length > 0 ? sum / trades.length : 0;
+  return valid.length > 0 ? sum / valid.length : 0;
 }
 
 // 📅 Tagesfilter

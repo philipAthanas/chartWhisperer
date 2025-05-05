@@ -11,10 +11,15 @@ const STRATEGY_SETTINGS = {
   activeSignals: ["hammer"], // aktive Strategie(n)
 };
 
-export function simulateHammerStrategy(rawCandles) {
+export function simulateHammerStrategy(rawCandles, dateStr) {
   const analyzed = analyzeCandles(rawCandles, STRATEGY_SETTINGS.activeSignals);
-
+  console.log(
+    "📊 Analysierte Candles:",
+    analyzed.filter((c) => c.signal !== "Hold")
+  );
   orderManager.reset();
+
+  let tradeOpened = false;
 
   for (let i = 0; i < analyzed.length; i++) {
     const candle = analyzed[i];
@@ -37,6 +42,7 @@ export function simulateHammerStrategy(rawCandles) {
       });
 
       tradeLogger.logTrade(trade);
+      tradeOpened = true;
       console.log(
         `🛒 Buy @ ${entry.toFixed(2)} – ${new Date(
           candle.time
@@ -76,6 +82,45 @@ export function simulateHammerStrategy(rawCandles) {
           )} – PnL: ${pnl.toFixed(2)}`
         );
       }
+    }
+  }
+
+  // ❌ Kein Trade gefunden → Dummy loggen
+  if (!tradeOpened) {
+    tradeLogger.logTrade({
+      timestamp: new Date(dateStr + "T00:00:00"),
+      symbol: "SPY",
+      type: "none",
+      status: "no-trade",
+      date: dateStr,
+      reason: "Kein gültiges Muster erkannt",
+      source: "Hammer",
+    });
+  }
+
+  // Nach dem letzten Candle: alle offenen Trades hart schließen
+  // for (const trade of orderManager.getOpenTrades()) {
+  //   const lastCandle = analyzed[analyzed.length - 1];
+  //   const pnl = orderManager.closeTrade(
+  //     trade,
+  //     lastCandle.close,
+  //     lastCandle.time
+  //   );
+  //   tradeLogger.logTrade(trade);
+  //   console.log(
+  //     `🚪 Letzter Trade geschlossen @ ${lastCandle.close} – PnL: ${pnl.toFixed(
+  //       2
+  //     )}`
+  //   );
+  // }
+
+  for (const candle of analyzed) {
+    if (candle.signal !== "Hold") {
+      console.log("🔍 Signal gefunden:", {
+        time: candle.time,
+        signal: candle.signal,
+        sources: candle.sources,
+      });
     }
   }
 
