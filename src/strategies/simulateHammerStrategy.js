@@ -13,10 +13,10 @@ const STRATEGY_SETTINGS = {
 
 export function simulateHammerStrategy(rawCandles, dateStr) {
   const analyzed = analyzeCandles(rawCandles, STRATEGY_SETTINGS.activeSignals);
-  console.log(
-    "📊 Analysierte Candles:",
-    analyzed.filter((c) => c.signal !== "Hold")
-  );
+  // console.log(
+  //   "📊 Analysierte Candles:",
+  //   analyzed.filter((c) => c.signal !== "Hold")
+  // );
   orderManager.reset();
 
   let tradeOpened = false;
@@ -43,11 +43,11 @@ export function simulateHammerStrategy(rawCandles, dateStr) {
 
       tradeLogger.logTrade(trade);
       tradeOpened = true;
-      console.log(
-        `🛒 Buy @ ${entry.toFixed(2)} – ${new Date(
-          candle.time
-        ).toLocaleTimeString()}`
-      );
+      // console.log(
+      //   `🛒 Buy @ ${entry.toFixed(2)} – ${new Date(
+      //     candle.time
+      //   ).toLocaleTimeString()}`
+      // );
     }
 
     // ⏱️ Trade-Verwaltung: SL, TP, Max-Haltezeit
@@ -99,30 +99,30 @@ export function simulateHammerStrategy(rawCandles, dateStr) {
   }
 
   // Nach dem letzten Candle: alle offenen Trades hart schließen
-  // for (const trade of orderManager.getOpenTrades()) {
-  //   const lastCandle = analyzed[analyzed.length - 1];
-  //   const pnl = orderManager.closeTrade(
-  //     trade,
-  //     lastCandle.close,
-  //     lastCandle.time
-  //   );
-  //   tradeLogger.logTrade(trade);
-  //   console.log(
-  //     `🚪 Letzter Trade geschlossen @ ${lastCandle.close} – PnL: ${pnl.toFixed(
-  //       2
-  //     )}`
-  //   );
-  // }
-
-  for (const candle of analyzed) {
-    if (candle.signal !== "Hold") {
-      console.log("🔍 Signal gefunden:", {
-        time: candle.time,
-        signal: candle.signal,
-        sources: candle.sources,
-      });
-    }
+  for (const trade of orderManager.getOpenTrades()) {
+    const lastCandle = analyzed[analyzed.length - 1];
+    const pnl = orderManager.closeTrade(
+      trade,
+      lastCandle.close,
+      lastCandle.time
+    );
+    tradeLogger.logTrade(trade);
+    console.log(
+      `🚪 Letzter Trade geschlossen @ ${lastCandle.close} – PnL: ${pnl.toFixed(
+        2
+      )}`
+    );
   }
+
+  // for (const candle of analyzed) {
+  //   if (candle.signal !== "Hold") {
+  //     console.log("🔍 Signal gefunden:", {
+  //       time: candle.time,
+  //       signal: candle.signal,
+  //       sources: candle.sources,
+  //     });
+  //   }
+  // }
 
   return { analyzed }; // für spätere Auswertung (Chart, Debug etc.)
 }

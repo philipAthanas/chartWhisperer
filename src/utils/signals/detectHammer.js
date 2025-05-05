@@ -19,16 +19,17 @@ export function detectHammer(candle) {
     maxUpperShadowFactor = 0.5, // obere Lunte muss klein bleiben
   } = activeConfig.hammer ?? {};
 
-  console.log("🔎 detectHammer debug", {
-    open,
-    close,
-    high,
-    low,
-    body,
-    totalRange,
-    lowerShadow,
-    upperShadow,
-  });
+  // console.log("🔎 detectHammer debug", {
+  //   open,
+  //   close,
+  //   high,
+  //   low,
+  //   body,
+  //   totalRange,
+  //   lowerShadow,
+  //   upperShadow,
+  //   wickToBodyRatio
+  // });
 
   // ❌ Zu kleine Kerze oder Körper
   if (totalRange < minCandleRange || body < minBodySize) return "Hold";
@@ -52,13 +53,13 @@ export function detectHammer(candle) {
     return "Sell";
   }
 
-  console.log("🛑 Kein Hammer-Signal:", {
-    isSmallBody,
-    hasLongLowerShadow,
-    hasSmallUpperShadow,
-    hasLongUpperShadow,
-    hasSmallLowerShadow,
-  });
+  // console.log("🛑 Kein Hammer-Signal:", {
+  //   isSmallBody,
+  //   hasLongLowerShadow,
+  //   hasSmallUpperShadow,
+  //   hasLongUpperShadow,
+  //   hasSmallLowerShadow,
+  // });
 
   return "Hold";
 }

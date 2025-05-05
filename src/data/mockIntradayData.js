@@ -66,7 +66,7 @@ for (const [time, open, high, low, close] of candles) {
 }
 
 // 🧪 Ausgabe der Hammer-Testkerze für visuelle Prüfung
-const hammerCandle = mockIntradayData.find(
-  (d) => d.datetime === "2025-04-18 10:00:00"
-);
-console.log("🧪 Hammer-Testcandle:", hammerCandle);
+// const hammerCandle = mockIntradayData.find(
+//   (d) => d.datetime === "2025-04-18 10:00:00"
+// );
+// console.log("🧪 Hammer-Testcandle:", hammerCandle);
