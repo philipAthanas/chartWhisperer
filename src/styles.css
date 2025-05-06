@@ -336,13 +336,19 @@ body {
 
 .performance-summary {
   margin-top: 2rem;
-  padding: 1rem;
-  border-radius: 12px;
+
+  border-radius: 0.75rem;
   background-color: #1f2937;
   color: white;
   max-width: 135rem;
   margin-left: 1.25rem;
   margin-right: 1.25rem;
+}
+
+.performance-summary .title {
+  display: flex;
+  justify-content: center;
+  font-size: 1.2rem;
 }
 
 .performance-summary .charts {
@@ -356,7 +362,7 @@ body {
   display: flex;
   gap: 0.5rem;
   align-items: center;
-  justify-content: center;
+  justify-content: flex-start;
   margin: 1rem 0;
   color: #facc15;
 }
@@ -485,6 +491,27 @@ body {
 
 .performance-summary p strong {
   color: #facc15;
+}
+
+#selectedDay {
+  background-color: #1f2937;
+  color: white;
+  border: 1px solid #444;
+  padding: 0.25rem 0.5rem;
+  border-radius: 0.375rem;
+  font-size: 0.95rem;
+  margin-left: 0.5rem;
+  width: 8rem;
+  height: 1.8rem; /* reduziert die sichtbare Höhe */
+  line-height: 1.2;
+  max-width: 8rem;
+}
+
+#selectedDay option {
+  font-size: 0.6rem;
+  padding-left: 1.3rem;
+  margin-left: 2rem;
+  width: 6rem !important;
 }
 
 /* strategy-simulator */

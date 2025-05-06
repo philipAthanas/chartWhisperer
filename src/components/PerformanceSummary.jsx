@@ -144,7 +144,7 @@ export default function PerformanceSummary({
   // ⬇️ RENDER
   return (
     <div className="performance-summary">
-      <h3 className="title">📊 Bot-Performance</h3>
+      <p className="title">📊 Bot-Performance</p>
 
       <div className="currency-selector">
         <label htmlFor="currency">Währung:</label>
