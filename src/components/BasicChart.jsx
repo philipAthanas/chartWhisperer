@@ -11,8 +11,8 @@ import {
 } from "chart.js";
 import "chartjs-adapter-date-fns";
 
-// import { fetchIntradayData } from "@/api/fetchIntradayData.js";
-import { mockFetchIntradayData as fetchIntradayData } from "@/api/mockFetchIntradayData";
+import { fetchIntradayData } from "@/api/fetchIntradayData.js";
+// import { mockFetchIntradayData as fetchIntradayData } from "@/api/mockFetchIntradayData";
 import { analyzeCandles } from "@/features/analyzeCandles.js";
 import { createCourseDotsDataset } from "@/features/createCourseDotsDataset.js";
 import { createSignalDataset } from "@/features/createSignalDataset.js";

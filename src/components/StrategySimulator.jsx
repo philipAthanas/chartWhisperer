@@ -1,5 +1,6 @@
 import React, { useState } from "react";
-import { mockFetchIntradayData } from "@/api/mockFetchIntradayData.js";
+import { fetchIntradayData } from "@/api/fetchIntradayData.js";
+// import { mockFetchIntradayData } from "@/api/mockFetchIntradayData.js";
 import { analyzeCandles } from "@/features/analyzeCandles.js";
 import { OrderManager } from "@/order/orderManager.js";
 import { riskManager } from "@/order/riskManager.js";
@@ -19,7 +20,7 @@ export default function StrategySimulator() {
     orderManager.closedTrades = [];
     riskManager.setCapital(10000);
 
-    const { data } = await mockFetchIntradayData("SPY", "15min", "2025-04-01");
+    const { data } = await fetchIntradayData("SPY", "15min", "2025-04-01");
     const analyzed = analyzeCandles(data, ["Hammer+RSI", "SMA Cross"]);
 
     let activeTrade = null;

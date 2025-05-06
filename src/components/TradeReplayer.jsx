@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from "react";
-// import { fetchIntradayData } from "@/api/fetchIntradayData.js";
-import { mockFetchIntradayData as fetchIntradayData } from "@/api/mockFetchIntradayData.js";
+import { fetchIntradayData } from "@/api/fetchIntradayData.js";
+// import { mockFetchIntradayData as fetchIntradayData } from "@/api/mockFetchIntradayData.js";
 
 import { simulateHammerStrategy } from "@/strategies/simulateHammerStrategy.js";
 import PerformanceSummary from "@/components/PerformanceSummary.jsx";
@@ -34,8 +34,8 @@ export default function TradeReplayer() {
       console.log("🚀 Testlauf gestartet...");
       tradeLogger.clearLog();
 
-      const start = dayjs("2025-04-14");
-      const end = dayjs("2025-04-18");
+      const start = dayjs("2025-05-04");
+      const end = dayjs("2025-05-06");
 
       for (let d = start; d.isBefore(end.add(1, "day")); d = d.add(1, "day")) {
         const isWeekend = d.day() === 0 || d.day() === 6;
