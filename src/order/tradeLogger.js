@@ -50,6 +50,7 @@ export const tradeLogger = {
       entryVolume: trade.entryVolume ?? trade.entryPrice * trade.quantity,
       entryPrice: trade.entryPrice,
       exitPrice: trade.exitPrice || null,
+      exitTime: trade.exitTime || null,
       quantity: trade.quantity,
       pnl: trade.pnl ?? null,
       status: trade.isOpen?.() ? "open" : "closed",

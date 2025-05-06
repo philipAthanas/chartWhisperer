@@ -13,10 +13,6 @@ const STRATEGY_SETTINGS = {
 
 export function simulateHammerStrategy(rawCandles, dateStr) {
   const analyzed = analyzeCandles(rawCandles, STRATEGY_SETTINGS.activeSignals);
-  // console.log(
-  //   "📊 Analysierte Candles:",
-  //   analyzed.filter((c) => c.signal !== "Hold")
-  // );
   orderManager.reset();
 
   let tradeOpened = false;
@@ -43,11 +39,6 @@ export function simulateHammerStrategy(rawCandles, dateStr) {
 
       tradeLogger.logTrade(trade);
       tradeOpened = true;
-      // console.log(
-      //   `🛒 Buy @ ${entry.toFixed(2)} – ${new Date(
-      //     candle.time
-      //   ).toLocaleTimeString()}`
-      // );
     }
 
     // ⏱️ Trade-Verwaltung: SL, TP, Max-Haltezeit
@@ -63,24 +54,16 @@ export function simulateHammerStrategy(rawCandles, dateStr) {
 
       if (hitStop) {
         const pnl = orderManager.closeTrade(trade, sl, candle.time);
+        trade.pnl = pnl;
         tradeLogger.logTrade(trade);
-        console.log(
-          `⛔️ StopLoss bei ${sl.toFixed(2)} – PnL: ${pnl.toFixed(2)}`
-        );
       } else if (hitTake) {
         const pnl = orderManager.closeTrade(trade, tp, candle.time);
+        trade.pnl = pnl;
         tradeLogger.logTrade(trade);
-        console.log(
-          `✅ TakeProfit bei ${tp.toFixed(2)} – PnL: ${pnl.toFixed(2)}`
-        );
       } else if (barHeld >= STRATEGY_SETTINGS.maxHoldBars) {
         const pnl = orderManager.closeTrade(trade, candle.close, candle.time);
+        trade.pnl = pnl;
         tradeLogger.logTrade(trade);
-        console.log(
-          `⌛️ Max Haltezeit – Close @ ${candle.close.toFixed(
-            2
-          )} – PnL: ${pnl.toFixed(2)}`
-        );
       }
     }
   }
@@ -98,7 +81,7 @@ export function simulateHammerStrategy(rawCandles, dateStr) {
     });
   }
 
-  // Nach dem letzten Candle: alle offenen Trades hart schließen
+  // 🚪 Am Tagesende: alle offenen Trades schließen
   for (const trade of orderManager.getOpenTrades()) {
     const lastCandle = analyzed[analyzed.length - 1];
     const pnl = orderManager.closeTrade(
@@ -106,23 +89,23 @@ export function simulateHammerStrategy(rawCandles, dateStr) {
       lastCandle.close,
       lastCandle.time
     );
+    trade.pnl = pnl;
     tradeLogger.logTrade(trade);
-    console.log(
-      `🚪 Letzter Trade geschlossen @ ${lastCandle.close} – PnL: ${pnl.toFixed(
-        2
-      )}`
-    );
   }
 
-  // for (const candle of analyzed) {
-  //   if (candle.signal !== "Hold") {
-  //     console.log("🔍 Signal gefunden:", {
-  //       time: candle.time,
-  //       signal: candle.signal,
-  //       sources: candle.sources,
-  //     });
-  //   }
-  // }
+  function logDetectedSignals(candles) {
+    candles.forEach((c) => {
+      if (c.signal !== "Hold") {
+        console.log("🔍 Signal:", {
+          time: c.time,
+          signal: c.signal,
+          sources: c.sources,
+        });
+      }
+    });
+  }
 
-  return { analyzed }; // für spätere Auswertung (Chart, Debug etc.)
+  logDetectedSignals(analyzed);
+
+  return { analyzed };
 }

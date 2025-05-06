@@ -1,5 +1,5 @@
 // ⬇️ IMPORTS & SETUP
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { formatCurrency } from "@/utils/formatCurrency.js";
 import { Pie, Bar } from "react-chartjs-2";
 import {
@@ -38,14 +38,25 @@ export default function PerformanceSummary({
   onSelectDate,
 }) {
   const [currency, setCurrency] = useState("EUR");
-  const [daysFilter, setDaysFilter] = useState("");
+  const [timeframe, setTimeframe] = useState("");
   const [selectedDay, setSelectedDay] = useState("");
-
+  const [selectedWeek, setSelectedWeek] = useState("");
   const allTrades = tradeLogger.getLoggedTrades();
   const stats = overallStats ?? calculatePerformance(allTrades);
   const dailySummary = propDaily ?? calculateDailySummary(allTrades);
   const weeklySummary = propWeekly ?? groupTradesByWeek(allTrades);
   const monthlyAverages = propMonthly ?? calculateMonthlyAverages(allTrades);
+
+  useEffect(() => {
+    console.log("📆 selectedWeek:", selectedWeek);
+    console.log("📊 weeklySummary:", weeklySummary);
+
+    if (timeframe === "week" && weeklySummary.length === 1) {
+      const onlyWeek = String(weeklySummary[0].week);
+      console.log("✅ Nur eine Woche erkannt:", onlyWeek);
+      setSelectedWeek(onlyWeek);
+    }
+  }, [timeframe, weeklySummary, selectedWeek]);
 
   if (!stats || stats.totalTrades === 0)
     return <p>📭 Keine Daten vorhanden.</p>;
@@ -138,7 +149,7 @@ export default function PerformanceSummary({
     weeklySummary,
     monthlyAverages,
     selectedDay,
-    daysFilter,
+    timeframe,
   });
 
   // ⬇️ RENDER
@@ -195,7 +206,7 @@ export default function PerformanceSummary({
       <div className="filter-buttons">
         <button
           onClick={() => {
-            setDaysFilter("day");
+            setTimeframe("day");
 
             if (dailySummary.length > 0) {
               const firstDay = dailySummary[0].date;
@@ -206,17 +217,26 @@ export default function PerformanceSummary({
               }
             }
           }}
-          className={daysFilter === "day" ? "active" : ""}>
+          className={timeframe === "day" ? "active" : ""}>
           Tag
         </button>
         <button
-          onClick={() => setDaysFilter("week")}
-          className={daysFilter === "week" ? "active" : ""}>
+          onClick={() => {
+            setTimeframe("week");
+            if (weeklySummary.length > 0) {
+              const firstWeek = weeklySummary[0].week;
+              setSelectedWeek(firstWeek);
+              if (onSelectDate) {
+                onSelectDate(firstWeek);
+              }
+            }
+          }}
+          className={timeframe === "week" ? "active" : ""}>
           Woche
         </button>
         <button
-          onClick={() => setDaysFilter("month")}
-          className={daysFilter === "month" ? "active" : ""}>
+          onClick={() => setTimeframe("month")}
+          className={timeframe === "month" ? "active" : ""}>
           Monat
         </button>
         <button onClick={handleExportJSON}>📤 JSON Export</button>
@@ -225,7 +245,7 @@ export default function PerformanceSummary({
       </div>
 
       {/* 📅 Tag-Auswahl-Dropdown */}
-      {daysFilter === "day" && dailySummary.length > 0 && (
+      {timeframe === "day" && dailySummary.length > 0 && (
         <div className="day-selector">
           <label htmlFor="selectedDay">📅 Tag auswählen:</label>
           <select
@@ -249,7 +269,7 @@ export default function PerformanceSummary({
       )}
 
       {/* 📅 Tagesauswertung */}
-      {daysFilter === "day" && selectedDay && (
+      {timeframe === "day" && selectedDay && (
         <>
           <h4>📅 Tagesauswertung</h4>
           <table className="daily-summary">
@@ -280,9 +300,25 @@ export default function PerformanceSummary({
       )}
 
       {/* 📈 Wöchentliche Auswertung */}
-      {daysFilter === "week" && (
+      {timeframe === "week" && (
         <>
           <h4>📈 Wöchentliche Auswertung</h4>
+
+          <div className="week-selector">
+            <label htmlFor="selectedWeek">📅 Woche auswählen:</label>
+            <select
+              id="selectedWeek"
+              value={selectedWeek}
+              onChange={(e) => setSelectedWeek(e.target.value)}>
+              <option value="">Alle Wochen anzeigen</option>
+              {weeklySummary.map((w) => (
+                <option key={w.week} value={w.week}>
+                  KW {w.week}
+                </option>
+              ))}
+            </select>
+          </div>
+
           <table className="weekly-summary">
             <thead>
               <tr>
@@ -294,40 +330,18 @@ export default function PerformanceSummary({
               </tr>
             </thead>
             <tbody>
-              {weeklySummary.map((w) => (
+              {(selectedWeek
+                ? weeklySummary.filter(
+                    (w) => String(w.week) === String(selectedWeek)
+                  )
+                : weeklySummary
+              ).map((w) => (
                 <tr key={w.week}>
                   <td>KW {w.week}</td>
                   <td>{w.count}</td>
                   <td>{formatCurrency(w.avgVolume, currency)}</td>
                   <td>{w.winRate.toFixed(1)}%</td>
                   <td>{formatCurrency(w.netProfit, currency)}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </>
-      )}
-
-      {/* 📆 Monatsdurchschnitt */}
-      {daysFilter === "month" && (
-        <>
-          <h4>📆 Monatsdurchschnitt</h4>
-          <table className="monthly-summary">
-            <thead>
-              <tr>
-                <th>Monat</th>
-                <th>Anzahl</th>
-                <th>Ø Einsatz</th>
-                <th>Ø Netto</th>
-              </tr>
-            </thead>
-            <tbody>
-              {monthlyAverages.map((m) => (
-                <tr key={m.month}>
-                  <td>{m.month}</td>
-                  <td>{m.count}</td>
-                  <td>{formatCurrency(m.avgVolume, currency)}</td>
-                  <td>{formatCurrency(m.averageNet, currency)}</td>
                 </tr>
               ))}
             </tbody>

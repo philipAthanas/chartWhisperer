@@ -514,6 +514,27 @@ body {
   width: 6rem !important;
 }
 
+#selectedWeek {
+  background-color: #1f2937;
+  color: white;
+  border: 1px solid #444;
+  padding: 0.25rem 0.5rem;
+  border-radius: 0.375rem;
+  font-size: 0.95rem;
+  margin-left: 0.5rem;
+  width: 8rem;
+  height: 1.8rem; /* reduziert die sichtbare Höhe */
+  line-height: 1.2;
+  max-width: 8rem;
+}
+
+#selectedWeek option {
+  font-size: 0.6rem;
+  padding-left: 1.3rem;
+  margin-left: 2rem;
+  width: 6rem !important;
+}
+
 /* strategy-simulator */
 
 .strategy-simulator {

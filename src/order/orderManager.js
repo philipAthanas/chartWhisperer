@@ -27,6 +27,7 @@ class OrderManager {
       return;
     }
     trade.closeTrade(exitPrice, exitTime);
+    trade.exitTime = exitTime;
     this.closedTrades.push(trade);
     this.openTrades = this.openTrades.filter((t) => t !== trade);
 

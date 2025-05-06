@@ -139,26 +139,36 @@ export function calculateDailySummary(trades) {
 export function groupTradesByWeek(trades) {
   if (!Array.isArray(trades)) return [];
 
+  console.log("🧪 groupTradesByWeek INPUT:", trades);
+
   const weeklyMap = {};
 
   for (const trade of trades) {
-    if (!trade.exitTime) continue;
-    const week = dayjs(trade.exitTime).isoWeek();
-    if (!weeklyMap[week]) weeklyMap[week] = [];
-    weeklyMap[week].push(trade);
+    if (!trade.exitTime) {
+      console.warn("⚠️ trade ohne exitTime:", trade);
+      continue;
+    }
+
+    const weekNumber = dayjs(trade.exitTime).isoWeek();
+
+    if (!weeklyMap[weekNumber]) weeklyMap[weekNumber] = [];
+    weeklyMap[weekNumber].push(trade);
   }
 
-  return Object.entries(weeklyMap).map(([week, group]) => {
+  const result = Object.entries(weeklyMap).map(([week, group]) => {
     const wins = group.filter((t) => t.pnl > 0);
     const pnlSum = group.reduce((sum, t) => sum + (t.pnl ?? 0), 0);
     return {
-      week,
+      week: String(week),
       count: group.length,
       winRate: (wins.length / group.length) * 100,
       netProfit: pnlSum,
       avgVolume: calculateAverageEntryVolume(group),
     };
   });
+
+  console.log("✅ groupTradesByWeek RESULT:", result);
+  return result.sort((a, b) => Number(a.week) - Number(b.week));
 }
 
 // 📅 Tagesbasierte Gruppierung (optional, derzeit nicht aktiv genutzt)
@@ -205,5 +215,5 @@ function calculateAverageEntryVolume(trades) {
 export function filterTradesSince(trades, days = 1) {
   const cutoff = new Date();
   cutoff.setDate(cutoff.getDate() - days);
-  return trades.filter((t) => new Date(t.timestamp) >= cutoff);
+  return trades.filter((t) => new Date(t.exitTime ?? t.timestamp) >= cutoff);
 }
