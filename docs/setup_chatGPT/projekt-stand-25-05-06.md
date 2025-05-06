@@ -129,3 +129,144 @@ Mittelfristig:
 Wenn du das nächste Mal neu startest, sag einfach:
 
 Ich arbeite an einem TradeBot, der Intraday-Daten analysiert, einfache Patterns erkennt und Performanceberichte erstellt. Wir nutzen ChartJS für visuelle Darstellung (Kerzen, Gewinnverteilung), und haben Mockdaten als Tagesdatenbasis. Der aktuelle Stand ist ein MVP mit Reporting, Strategie-Analyse und Exportfunktionalität. Ich brauche deine Hilfe, um [XY] zu erweitern.
+
+Nächste Schritte (Vorschlag):
+
+Nächster Fokus: Strategisches Fundament
+Wenn du Zugang zu 1 Jahr echter Intraday-Daten über eine Pro-API bekommst, dann ist jetzt der ideale Moment für:
+
+📌 Strategieentwicklung (Basisstrategie v1)
+Ziel: Definiere ein Setup, das du systematisch handeln kannst
+
+Beispiel-Strategien:
+
+Opening Range Breakout (ORB)
+
+Gap Fill + Volume Spike
+
+Reversals an MA / VWAP
+
+RSI Divergenzen mit Bestätigungskerzen
+
+SMA Crosses + Pattern (z. B. Shooting Star bei überkauftem Zustand)
+
+🔬 Validierung der Strategieidee
+Teste auf historischen Daten
+
+Nutze bereits vorhandene Chart-Komponenten
+
+Messe Trefferquote, R-Multiple, Drawdowns, etc.
+
+🔧 Nächste technische Schritte
+Wenn du mit der Pro-API arbeitest, wäre die logische Roadmap:
+
+🔗 API-Integration historischer Daten
+
+Optional: Backend-Cache (Firebase / Supabase)
+
+Strukturieren: Symbol, Intervall, Tag/Woche/Monat
+
+🧠 Entwicklung einer Basisstrategie
+
+Definiere Entry-/Exit-Regeln
+
+Füge sie in analyzeCandles() oder ein neues Modul ein
+
+🧪 Backtesting-Modul erweitern
+
+Nutze BasicChart + PerformanceSummary als Analyseumgebung
+
+Erstelle einfache Report-Komponenten für Performance-Metriken
+
+🧰 Strategie-Konfigurator (später)
+
+UI für Parameter-Tweaks: MA-Werte, RSI-Level, Stop-Loss
+
+🚀 Empfehlung
+Jetzt mit echten Strategien auf historischen Echtzeitdaten starten – statt noch mehr an UI oder Testmustern zu basteln.
+
+Du hast ein solides Tool gebaut. Jetzt sollte das Tool etwas Nützliches leisten: Ein klares, datenbasiertes Setup entdecken.
+
+####
+
+Basierend auf deiner Lean-Startup-orientierten Roadmap und der Analyse des Buches Mastering the Trade, ergeben sich mehrere konkrete, einfache und praxisnahe Ansätze für den Einstieg in die technische Analyse für den Intraday-Handel, speziell mit Blick auf deine App und deinen TradeBot.
+
+🔍 Relevante Techniken für den Intraday-Handel (aus dem Buch)
+Hier sind zentrale Konzepte, die speziell für den Intraday-Handel geeignet sind, einfach zu implementieren und strategisch sinnvoll als nächster Schritt erscheinen:
+
+1. Opening Gap Play (Kapitel: S.160–173)
+   Setup: Kurs eröffnet deutlich über/unter dem Vortagsschluss.
+
+Voraussetzung: Volumen in der Pre-Market Session analysieren.
+
+Einstieg: Gegenrichtung nach Bestätigung.
+
+Stärken: Klar definierter Stop, hohe Wiederholbarkeit.
+
+Roadmap-Ziel: Einfache Pre-Market-Logik + Candle-Bestätigung → leicht im Bot umsetzbar
+.
+
+2. Pivot Plays (S.174–198)
+   Setup: Reaktionen auf Pivotpunkte.
+
+Technisch einfach: Formeln für klassische Pivotpunkte (PP, S1, R1, etc.).
+
+Erweiterung: Kombinierbar mit Fibonacci-Leveln.
+
+Roadmap-Ziel: Pivot-Berechnung pro Tag → Overlay im Chart oder als Signalregel.
+
+3. Scalper Alerts (S.299–309)
+   Setup: Sehr kurzfristige Reversal-Signale.
+
+Nutzen: Ideal für erste Signaldefinitionen mit klarer Umkehrstruktur.
+
+Einfachheit: Kann auf 5min-Chart implementiert werden.
+
+Hinweis: Reines Preisverhalten, kein Indikator notwendig
+.
+
+4. Reversion to the Mean (S.215–224)
+   Setup: Rückkehr zu einem Durchschnittswert (z. B. SMA21).
+
+Technik: SMA + ATR zur Bestimmung von Entry/Exit-Zonen.
+
+Nutzen: Gut sichtbar & leicht zu testen.
+
+Roadmap-Ziel: Indikator-Overlay + Backtest-Analyse in App.
+
+5. Squeeze Play (S.248, 402–403)
+   Setup: Enge Bollinger Bänder + Konsolidierung + Ausbruch.
+
+Indikatoren: Bollinger Bands + Keltner Channel.
+
+Nutzen: Kombinierbar mit Candlestick-Signalen (z. B. Hammer).
+
+Hinweis: Für späteres Setup mit etwas mehr Indikator-Logik vorgesehen.
+
+📘 Strategie-Vorschläge für den ersten echten Bot-basierten Intraday-Test:
+Name Beschreibung Komponenten (bereits vorhanden)
+Hammer @ Support Hammer-Candle + Pivot Support Level analyzeCandles.js, Pivot-Funktion ergänzen
+Gap Fill Reversal Gap gegen vorbörsliche Bewegung + Volumenanalyse Tagesdaten + Candle-Pattern nötig
+SMA Pullback Rebound auf SMA21 nach Impuls SMA-Overlay + Candle-Rücksetzerkennung
+
+🧠 Fazit & Empfehlung
+Du liegst mit deinem Fokus völlig richtig:
+Der Hammer-Test hat die technische Basis der App validiert – jetzt ist es an der Zeit, mit konkret getesteten Setups zu arbeiten, die auf echten Intraday-Mustern basieren.
+Die ersten Strategien sollten einfach sein, klar überprüfbar und logisch testbar. Der Fokus liegt auf Simplicity & Learnability.
+
+🛣️ Nächste Schritte (Roadmap, fortlaufend):
+
+1. Pivot-Funktion ergänzen
+   – Tagesweise berechnen, Darstellung im Chart, als Entry-/Exit-Marker.
+
+2. Intraday Setup: Opening Gap
+   – Datenpunkte: Vortagsschluss, Eröffnung, Pre-Market Volumen (später).
+
+3. Setup "SMA Pullback" codieren
+   – SMA21 Overlay + Pattern wie Engulfing oder Hammer auf SMA.
+
+4. Backtest-Funktion vorbereiten
+   – Performance der Setups per JSON auswertbar machen.
+
+5. Strategien modularisieren
+   – Visual Strategy Selector erlaubt Umschalten im UI.
