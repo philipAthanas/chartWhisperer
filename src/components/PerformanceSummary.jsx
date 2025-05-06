@@ -43,6 +43,7 @@ export default function PerformanceSummary({
   const [timeframe, setTimeframe] = useState("");
   const [selectedDay, setSelectedDay] = useState("");
   const [selectedWeek, setSelectedWeek] = useState("");
+  const [selectedMonth, setSelectedMonth] = useState("");
   const allTrades = tradeLogger.getLoggedTrades();
   const stats = overallStats ?? calculatePerformance(allTrades);
   const dailySummary = propDaily ?? calculateDailySummary(allTrades);
@@ -52,13 +53,20 @@ export default function PerformanceSummary({
   useEffect(() => {
     console.log("📆 selectedWeek:", selectedWeek);
     console.log("📊 weeklySummary:", weeklySummary);
+    console.log("📊 monthlySummary:", monthlyAverages);
 
     if (timeframe === "week" && weeklySummary.length === 1) {
       const onlyWeek = String(weeklySummary[0].week);
       console.log("✅ Nur eine Woche erkannt:", onlyWeek);
       setSelectedWeek(onlyWeek);
     }
-  }, [timeframe, weeklySummary, selectedWeek]);
+
+    if (timeframe === "month" && monthlyAverages.length === 1) {
+      const onlyMonth = String(monthlyAverages[0].month);
+      console.log("✅ Nur ein Monat erkannt:", onlyMonth);
+      setSelectedMonth(onlyMonth);
+    }
+  }, [timeframe, weeklySummary, monthlyAverages, selectedWeek, selectedMonth]);
 
   if (!stats || stats.totalTrades === 0)
     return <p>📭 Keine Daten vorhanden.</p>;
@@ -78,8 +86,11 @@ export default function PerformanceSummary({
         (t) =>
           t.exitTime && dayjs(t.exitTime).isoWeek() === Number(selectedWeek)
       );
-    } else if (timeframe === "month") {
-      trades = allTrades;
+    } else if (timeframe === "month" && selectedMonth) {
+      trades = allTrades.filter(
+        (t) =>
+          dayjs(t.exitTime ?? t.timestamp).format("YYYY-MM") === selectedMonth
+      );
     }
 
     const buyCount = trades.filter((t) => t.type === "buy").length;
@@ -167,16 +178,16 @@ export default function PerformanceSummary({
     timeframe,
   });
 
-  const getMonthlyBarData = () => ({
-    labels: monthlyAverages.map((m) => m.month),
-    datasets: [
-      {
-        label: "Ø Netto-Gewinn",
-        data: monthlyAverages.map((m) => m.averageNet),
-        backgroundColor: "#3b82f6",
-      },
-    ],
-  });
+  // const getMonthlyBarData = () => ({
+  //   labels: monthlyAverages.map((m) => m.month),
+  //   datasets: [
+  //     {
+  //       label: "Ø Netto-Gewinn",
+  //       data: monthlyAverages.map((m) => m.averageNet),
+  //       backgroundColor: "#3b82f6",
+  //     },
+  //   ],
+  // });
 
   // ⬇️ RENDER
   return (
@@ -220,18 +231,19 @@ export default function PerformanceSummary({
         <strong>Ø Einsatz:</strong> {formatCurrency(stats.avgVolume, currency)}
       </p>
 
-      <div className="charts">
-        {/* 📊 Buy/Sell Pie nur wenn sinnvoll */}
+      <div
+        className="charts"
+        style={{ display: "flex", gap: "1rem", flexWrap: "wrap" }}>
         {(timeframe === "day" && selectedDay) ||
         (timeframe === "week" && selectedWeek) ||
-        timeframe === "month" ? (
-          <div style={{ width: "200px" }}>
+        (timeframe === "month" && selectedMonth) ? (
+          <div style={{ flex: 1, minWidth: "250px", maxWidth: "300px" }}>
             <Pie data={getPieData()} />
           </div>
         ) : null}
 
         {timeframe === "day" && selectedDay && (
-          <div style={{ width: "200px" }}>
+          <div style={{ flex: 1, minWidth: "250px", maxWidth: "300px" }}>
             <Bar
               data={{
                 labels: [selectedDay],
@@ -260,16 +272,17 @@ export default function PerformanceSummary({
           </div>
         )}
 
-        {/* 📊 Dynamisches Balkendiagramm je nach Zeitraum */}
-        {timeframe === "week" && weeklySummary.length > 0 && (
-          <div style={{ width: "200px" }}>
+        {timeframe === "week" && selectedWeek && (
+          <div style={{ flex: 1, minWidth: "250px", maxWidth: "300px" }}>
             <Bar
               data={{
-                labels: weeklySummary.map((w) => `KW ${w.week}`),
+                labels: [`KW ${selectedWeek}`],
                 datasets: [
                   {
                     label: "Netto-Gewinn",
-                    data: weeklySummary.map((w) => w.netProfit),
+                    data: weeklySummary
+                      .filter((w) => String(w.week) === String(selectedWeek))
+                      .map((w) => w.netProfit),
                     backgroundColor: "#3b82f6",
                   },
                 ],
@@ -289,14 +302,23 @@ export default function PerformanceSummary({
           </div>
         )}
 
-        {timeframe === "month" && monthlyAverages.length > 0 && (
-          <div style={{ width: "200px" }}>
+        {timeframe === "month" && selectedMonth && (
+          <div style={{ flex: 1, minWidth: "250px", maxWidth: "300px" }}>
             <Bar
-              data={getMonthlyBarData()}
+              data={{
+                labels: [selectedMonth],
+                datasets: [
+                  {
+                    label: "Ø Netto-Gewinn",
+                    data: monthlyAverages
+                      .filter((m) => m.month === selectedMonth)
+                      .map((m) => m.averageNet),
+                    backgroundColor: "#3b82f6",
+                  },
+                ],
+              }}
               options={{
-                plugins: {
-                  legend: { display: false },
-                },
+                plugins: { legend: { display: false } },
                 scales: {
                   y: {
                     beginAtZero: true,
@@ -309,178 +331,208 @@ export default function PerformanceSummary({
             />
           </div>
         )}
-      </div>
 
-      <div className="filter-buttons">
-        <button
-          onClick={() => {
-            setTimeframe("day");
+        <div className="filter-buttons">
+          <button
+            onClick={() => {
+              setTimeframe("day");
 
-            if (dailySummary.length > 0) {
-              const firstDay = dailySummary[0].date;
-              setSelectedDay(firstDay);
-              console.log("📅 [Tag-Button] Auswahl gesetzt auf:", firstDay);
-              if (onSelectDate) {
-                onSelectDate(firstDay);
+              if (dailySummary.length > 0) {
+                const firstDay = dailySummary[0].date;
+                setSelectedDay(firstDay);
+                console.log("📅 [Tag-Button] Auswahl gesetzt auf:", firstDay);
+                if (onSelectDate) {
+                  onSelectDate(firstDay);
+                }
               }
-            }
-          }}
-          className={timeframe === "day" ? "active" : ""}>
-          Tag
-        </button>
-        <button
-          onClick={() => {
-            setTimeframe("week");
-            if (weeklySummary.length > 0) {
-              const firstWeek = weeklySummary[0].week;
-              setSelectedWeek(firstWeek);
-              if (onSelectDate) {
-                onSelectDate(firstWeek);
+            }}
+            className={timeframe === "day" ? "active" : ""}>
+            Tag
+          </button>
+          <button
+            onClick={() => {
+              setTimeframe("week");
+              if (weeklySummary.length > 0) {
+                const firstWeek = weeklySummary[0].week;
+                setSelectedWeek(firstWeek);
+                if (onSelectDate) {
+                  onSelectDate(firstWeek);
+                }
               }
-            }
-          }}
-          className={timeframe === "week" ? "active" : ""}>
-          Woche
-        </button>
-        <button
-          onClick={() => setTimeframe("month")}
-          className={timeframe === "month" ? "active" : ""}>
-          Monat
-        </button>
-        <button onClick={handleExportJSON}>📤 JSON Export</button>
-        <button onClick={handleExportCSV}>📄 CSV Export</button>
-        <button onClick={handleReset}>♻️ Reset Log</button>
-      </div>
-
-      {/* 📅 Tag-Auswahl-Dropdown */}
-      {timeframe === "day" && dailySummary.length > 0 && (
-        <div className="day-selector">
-          <label htmlFor="selectedDay">📅 Tag auswählen:</label>
-          <select
-            id="selectedDay"
-            value={selectedDay}
-            onChange={(e) => {
-              const selected = e.target.value;
-              setSelectedDay(selected);
-              console.log("📅 Tag gewählt:", selected);
-              if (onSelectDate) {
-                onSelectDate(selected);
+            }}
+            className={timeframe === "week" ? "active" : ""}>
+            Woche
+          </button>
+          <button
+            onClick={() => {
+              setTimeframe("month");
+              if (monthlyAverages.length > 0) {
+                const firstMonth = monthlyAverages[0].month;
+                setSelectedMonth(firstMonth);
+                if (onSelectDate) {
+                  onSelectDate(firstMonth);
+                }
               }
-            }}>
-            {dailySummary.map((d) => (
-              <option key={d.date} value={d.date}>
-                {d.date}
-              </option>
-            ))}
-          </select>
+            }}
+            className={timeframe === "month" ? "active" : ""}>
+            Monat
+          </button>
+          <button onClick={handleExportJSON}>📤 JSON Export</button>
+          <button onClick={handleExportCSV}>📄 CSV Export</button>
+          <button onClick={handleReset}>♻️ Reset Log</button>
         </div>
-      )}
 
-      {/* 📅 Tagesauswertung */}
-      {timeframe === "day" && selectedDay && (
-        <>
-          <h4>📅 Tagesauswertung</h4>
-          <table className="daily-summary">
-            <thead>
-              <tr>
-                <th>Datum</th>
-                <th>Anzahl</th>
-                <th>Ø Einsatz</th>
-                <th>Gewinnrate</th>
-                <th>Netto</th>
-              </tr>
-            </thead>
-            <tbody>
-              {dailySummary
-                .filter((d) => d.date === selectedDay)
-                .map((d) => (
-                  <tr key={d.date}>
-                    <td>{d.date}</td>
-                    <td>{d.count}</td>
-                    <td>{formatCurrency(d.avgVolume, currency)}</td>
-                    <td>{d.winRate.toFixed(1)}%</td>
-                    <td>{formatCurrency(d.netProfit, currency)}</td>
-                  </tr>
-                ))}
-            </tbody>
-          </table>
-        </>
-      )}
-
-      {/* 📈 Wöchentliche Auswertung */}
-      {timeframe === "week" && (
-        <>
-          <h4>📈 Wöchentliche Auswertung</h4>
-
-          <div className="week-selector">
-            <label htmlFor="selectedWeek">📅 Woche auswählen:</label>
+        {/* 📅 Tag-Auswahl-Dropdown */}
+        {timeframe === "day" && dailySummary.length > 0 && (
+          <div className="day-selector">
+            <label htmlFor="selectedDay">📅 Tag auswählen:</label>
             <select
-              id="selectedWeek"
-              value={selectedWeek}
-              onChange={(e) => setSelectedWeek(e.target.value)}>
-              <option value="">Alle Wochen anzeigen</option>
-              {weeklySummary.map((w) => (
-                <option key={w.week} value={w.week}>
-                  KW {w.week}
+              id="selectedDay"
+              value={selectedDay}
+              onChange={(e) => {
+                const selected = e.target.value;
+                setSelectedDay(selected);
+                console.log("📅 Tag gewählt:", selected);
+                if (onSelectDate) {
+                  onSelectDate({ date: selected, viewMode: "day" });
+                }
+              }}>
+              {dailySummary.map((d) => (
+                <option key={d.date} value={d.date}>
+                  {d.date}
                 </option>
               ))}
             </select>
           </div>
+        )}
 
-          <table className="weekly-summary">
-            <thead>
-              <tr>
-                <th>Woche</th>
-                <th>Anzahl</th>
-                <th>Ø Einsatz</th>
-                <th>Gewinnrate</th>
-                <th>Netto</th>
-              </tr>
-            </thead>
-            <tbody>
-              {(selectedWeek
-                ? weeklySummary.filter(
-                    (w) => String(w.week) === String(selectedWeek)
-                  )
-                : weeklySummary
-              ).map((w) => (
-                <tr key={w.week}>
-                  <td>KW {w.week}</td>
-                  <td>{w.count}</td>
-                  <td>{formatCurrency(w.avgVolume, currency)}</td>
-                  <td>{w.winRate.toFixed(1)}%</td>
-                  <td>{formatCurrency(w.netProfit, currency)}</td>
+        {/* 📅 Tagesauswertung */}
+        {timeframe === "day" && selectedDay && (
+          <>
+            <table className="daily-summary">
+              <thead>
+                <tr>
+                  <th>Datum</th>
+                  <th>Anzahl</th>
+                  <th>Ø Einsatz</th>
+                  <th>Gewinnrate</th>
+                  <th>Netto</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
-        </>
-      )}
-      {timeframe === "month" && (
-        <>
-          <h4>📆 Monatsdurchschnitt</h4>
-          <table className="monthly-summary">
-            <thead>
-              <tr>
-                <th>Monat</th>
-                <th>Anzahl</th>
-                <th>Ø Einsatz</th>
-                <th>Ø Netto</th>
-              </tr>
-            </thead>
-            <tbody>
-              {monthlyAverages.map((m) => (
-                <tr key={m.month}>
-                  <td>{m.month}</td>
-                  <td>{m.count}</td>
-                  <td>{formatCurrency(m.avgVolume, currency)}</td>
-                  <td>{formatCurrency(m.averageNet, currency)}</td>
+              </thead>
+              <tbody>
+                {dailySummary
+                  .filter((d) => d.date === selectedDay)
+                  .map((d) => (
+                    <tr key={d.date}>
+                      <td>{d.date}</td>
+                      <td>{d.count}</td>
+                      <td>{formatCurrency(d.avgVolume, currency)}</td>
+                      <td>{d.winRate.toFixed(1)}%</td>
+                      <td>{formatCurrency(d.netProfit, currency)}</td>
+                    </tr>
+                  ))}
+              </tbody>
+            </table>
+          </>
+        )}
+
+        {/* 📈 Wöchentliche Auswertung */}
+        {timeframe === "week" && (
+          <>
+            <div className="week-selector">
+              <label htmlFor="selectedWeek">📅 Woche auswählen:</label>
+              <select
+                id="selectedWeek"
+                value={selectedWeek}
+                onChange={(e) => setSelectedWeek(e.target.value)}>
+                <option value="">Alle Wochen anzeigen</option>
+                {weeklySummary.map((w) => (
+                  <option key={w.week} value={w.week}>
+                    KW {w.week}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            <table className="weekly-summary">
+              <thead>
+                <tr>
+                  <th>Woche</th>
+                  <th>Anzahl</th>
+                  <th>Ø Einsatz</th>
+                  <th>Gewinnrate</th>
+                  <th>Netto</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
-        </>
-      )}
+              </thead>
+              <tbody>
+                {(selectedWeek
+                  ? weeklySummary.filter(
+                      (w) => String(w.week) === String(selectedWeek)
+                    )
+                  : weeklySummary
+                ).map((w) => (
+                  <tr key={w.week}>
+                    <td>KW {w.week}</td>
+                    <td>{w.count}</td>
+                    <td>{formatCurrency(w.avgVolume, currency)}</td>
+                    <td>{w.winRate.toFixed(1)}%</td>
+                    <td>{formatCurrency(w.netProfit, currency)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </>
+        )}
+
+        {timeframe === "month" && (
+          <>
+            <div className="month-selector">
+              <label htmlFor="selectedMonth">📅 Monat auswählen:</label>
+              <select
+                id="selectedMonth"
+                value={selectedMonth}
+                onChange={(e) => {
+                  const selected = e.target.value;
+                  setSelectedMonth(selected);
+                  if (onSelectDate) {
+                    onSelectDate({ date: selected, viewMode: "month" });
+                  }
+                }}>
+                <option value="">Alle Monate anzeigen</option>
+                {monthlyAverages.map((m) => (
+                  <option key={m.month} value={m.month}>
+                    {m.month}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            <div>
+              <h4>📆 Monatsdurchschnitt</h4>
+              <table className="monthly-summary">
+                <thead>
+                  <tr>
+                    <th>Monat</th>
+                    <th>Anzahl</th>
+                    <th>Ø Einsatz</th>
+                    <th>Ø Netto</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {monthlyAverages.map((m) => (
+                    <tr key={m.month}>
+                      <td>{m.month}</td>
+                      <td>{m.count}</td>
+                      <td>{formatCurrency(m.avgVolume, currency)}</td>
+                      <td>{formatCurrency(m.averageNet, currency)}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </>
+        )}
+      </div>
     </div>
   );
 }
