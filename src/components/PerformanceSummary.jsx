@@ -29,6 +29,8 @@ ChartJS.register(
   Legend
 );
 
+import dayjs from "dayjs";
+
 // ⬇️ HAUPTKOMPONENTE
 export default function PerformanceSummary({
   overallStats,
@@ -62,25 +64,38 @@ export default function PerformanceSummary({
     return <p>📭 Keine Daten vorhanden.</p>;
 
   // ⬇️ CHART-DATEN
-  const pieData = {
-    labels: ["Buy", "Sell"],
-    datasets: [
-      {
-        data: [stats.buyCount, stats.sellCount],
-        backgroundColor: ["#4ade80", "#f87171"],
-      },
-    ],
-  };
+  const getPieData = () => {
+    let trades = [];
 
-  const barData = {
-    labels: ["Avg Win", "Avg Loss", "Net Profit"],
-    datasets: [
-      {
-        label: "Profit",
-        data: [stats.avgWin, stats.avgLoss, stats.totalProfit],
-        backgroundColor: ["#22c55e", "#ef4444", "#3b82f6"],
-      },
-    ],
+    if (timeframe === "day" && selectedDay) {
+      trades = allTrades.filter(
+        (t) =>
+          dayjs(t.date ?? t.exitTime ?? t.timestamp).format("YYYY-MM-DD") ===
+          selectedDay
+      );
+    } else if (timeframe === "week" && selectedWeek) {
+      trades = allTrades.filter(
+        (t) =>
+          t.exitTime && dayjs(t.exitTime).isoWeek() === Number(selectedWeek)
+      );
+    } else if (timeframe === "month") {
+      trades = allTrades;
+    }
+
+    const buyCount = trades.filter((t) => t.type === "buy").length;
+    const sellCount = trades.filter((t) => t.type === "sell").length;
+
+    console.log("🔍 PieData - Filtered Trades:", { trades, selectedDay });
+
+    return {
+      labels: ["Buy", "Sell"],
+      datasets: [
+        {
+          data: [buyCount, sellCount],
+          backgroundColor: ["#4ade80", "#f87171"],
+        },
+      ],
+    };
   };
 
   // ⬇️ EXPORT & RESET HANDLER
@@ -152,6 +167,17 @@ export default function PerformanceSummary({
     timeframe,
   });
 
+  const getMonthlyBarData = () => ({
+    labels: monthlyAverages.map((m) => m.month),
+    datasets: [
+      {
+        label: "Ø Netto-Gewinn",
+        data: monthlyAverages.map((m) => m.averageNet),
+        backgroundColor: "#3b82f6",
+      },
+    ],
+  });
+
   // ⬇️ RENDER
   return (
     <div className="performance-summary">
@@ -195,12 +221,94 @@ export default function PerformanceSummary({
       </p>
 
       <div className="charts">
-        <div style={{ width: "250px" }}>
-          <Pie data={pieData} />
-        </div>
-        <div style={{ width: "300px" }}>
-          <Bar data={barData} />
-        </div>
+        {/* 📊 Buy/Sell Pie nur wenn sinnvoll */}
+        {(timeframe === "day" && selectedDay) ||
+        (timeframe === "week" && selectedWeek) ||
+        timeframe === "month" ? (
+          <div style={{ width: "200px" }}>
+            <Pie data={getPieData()} />
+          </div>
+        ) : null}
+
+        {timeframe === "day" && selectedDay && (
+          <div style={{ width: "200px" }}>
+            <Bar
+              data={{
+                labels: [selectedDay],
+                datasets: [
+                  {
+                    label: "Netto-Gewinn",
+                    data: dailySummary
+                      .filter((d) => d.date === selectedDay)
+                      .map((d) => d.netProfit),
+                    backgroundColor: "#3b82f6",
+                  },
+                ],
+              }}
+              options={{
+                plugins: { legend: { display: false } },
+                scales: {
+                  y: {
+                    beginAtZero: true,
+                    ticks: {
+                      callback: (value) => formatCurrency(value, currency),
+                    },
+                  },
+                },
+              }}
+            />
+          </div>
+        )}
+
+        {/* 📊 Dynamisches Balkendiagramm je nach Zeitraum */}
+        {timeframe === "week" && weeklySummary.length > 0 && (
+          <div style={{ width: "200px" }}>
+            <Bar
+              data={{
+                labels: weeklySummary.map((w) => `KW ${w.week}`),
+                datasets: [
+                  {
+                    label: "Netto-Gewinn",
+                    data: weeklySummary.map((w) => w.netProfit),
+                    backgroundColor: "#3b82f6",
+                  },
+                ],
+              }}
+              options={{
+                plugins: { legend: { display: false } },
+                scales: {
+                  y: {
+                    beginAtZero: true,
+                    ticks: {
+                      callback: (value) => formatCurrency(value, currency),
+                    },
+                  },
+                },
+              }}
+            />
+          </div>
+        )}
+
+        {timeframe === "month" && monthlyAverages.length > 0 && (
+          <div style={{ width: "200px" }}>
+            <Bar
+              data={getMonthlyBarData()}
+              options={{
+                plugins: {
+                  legend: { display: false },
+                },
+                scales: {
+                  y: {
+                    beginAtZero: true,
+                    ticks: {
+                      callback: (value) => formatCurrency(value, currency),
+                    },
+                  },
+                },
+              }}
+            />
+          </div>
+        )}
       </div>
 
       <div className="filter-buttons">
@@ -342,6 +450,31 @@ export default function PerformanceSummary({
                   <td>{formatCurrency(w.avgVolume, currency)}</td>
                   <td>{w.winRate.toFixed(1)}%</td>
                   <td>{formatCurrency(w.netProfit, currency)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </>
+      )}
+      {timeframe === "month" && (
+        <>
+          <h4>📆 Monatsdurchschnitt</h4>
+          <table className="monthly-summary">
+            <thead>
+              <tr>
+                <th>Monat</th>
+                <th>Anzahl</th>
+                <th>Ø Einsatz</th>
+                <th>Ø Netto</th>
+              </tr>
+            </thead>
+            <tbody>
+              {monthlyAverages.map((m) => (
+                <tr key={m.month}>
+                  <td>{m.month}</td>
+                  <td>{m.count}</td>
+                  <td>{formatCurrency(m.avgVolume, currency)}</td>
+                  <td>{formatCurrency(m.averageNet, currency)}</td>
                 </tr>
               ))}
             </tbody>
