@@ -14,7 +14,7 @@ export function detectGapFadeSignal(candles, rsiValues) {
 
   // ⬆️ SHORT-SETUP (Gap Up)
   const isGapUp = gapPct > 0.5;
-  const rsi = rsiValues[1] ?? 50;
+  const rsi = openCandle.rsi2 ?? rsiValues[1] ?? 50;
   const isOverbought = rsi > 85;
   const isBearishConfirm = confirmCandle.close < confirmCandle.open;
 

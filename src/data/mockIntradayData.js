@@ -8,10 +8,11 @@ export const mockIntradayData = [
   }, // Vortag
   {
     time: "2025-05-07T09:30:00",
-    open: 100,
+    open: 101, // vorher: 100 (macht Gap ~1%)
     high: 103,
     low: 99,
-    close: 103, // starker Anstieg → erzeugt hohen RSI
+    close: 103,
+    rsi2: 88, // füge das testweise hinzu, falls du inline arbeitest
   },
   {
     time: "2025-05-07T09:35:00",
