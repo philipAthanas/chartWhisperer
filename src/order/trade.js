@@ -1,4 +1,4 @@
-import { getTradeFee } from "@/config/tradeCosts.js";
+import { getTradeFee } from "../config/tradeCosts.js";
 
 const CAPITAL_GAINS_TAX_RATE = 0.26375; // 🇩🇪 26,375 %
 

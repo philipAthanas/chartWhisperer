@@ -1,4 +1,4 @@
-import { activeConfig } from "@/config/technicalAnalysisConfig.js";
+import { activeConfig } from "../../config/technicalAnalysisConfig.js";
 
 /**
  * Erkenne Hammer- oder Inverted-Hammer-Kerzenformationen.

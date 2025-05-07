@@ -1,13 +1,12 @@
-import { OrderManager } from "../orderManager.js";
 import { test, assert } from "./testUtils.js";
+import { orderManager } from "../orderManager.js";
 
-// 📋 UNIT TESTS für OrderManager
+// 📋 UNIT TESTS für OrderManager (Singleton)
 
-// Buy-Trade öffnen und schließen
 test("OrderManager: Buy-Trade eröffnen und korrekt schließen", () => {
-  const om = new OrderManager();
+  orderManager.reset();
 
-  const trade = om.openTrade({
+  const trade = orderManager.openTrade({
     symbol: "SPY",
     type: "buy",
     entryPrice: 100,
@@ -17,17 +16,29 @@ test("OrderManager: Buy-Trade eröffnen und korrekt schließen", () => {
 
   assert(trade.isOpen(), "Trade sollte anfangs offen sein");
 
-  om.closeTrade(trade, 110, new Date().toISOString());
+  orderManager.closeTrade(trade, 110, new Date().toISOString());
 
   assert(!trade.isOpen(), "Trade sollte nach Schließen nicht mehr offen sein");
-  assert(trade.pnl === 10, `Profit sollte 10 sein, ist aber ${trade.pnl}`);
+
+  // Erwartet: Brutto = 10, netto = brutto - tax - fee
+  const expectedGross = 10;
+  const expectedTax = parseFloat((expectedGross * 0.26375).toFixed(2));
+  const expectedFee = trade.feesPaid;
+
+  const expectedNet = parseFloat(
+    (expectedGross - expectedTax - expectedFee).toFixed(2)
+  );
+
+  assert(
+    trade.pnl === expectedNet,
+    `Netto-Profit sollte ${expectedNet} sein, ist aber ${trade.pnl}`
+  );
 });
 
-// Sell-Trade öffnen und schließen
 test("OrderManager: Sell-Trade eröffnen und korrekt schließen", () => {
-  const om = new OrderManager();
+  orderManager.reset();
 
-  const trade = om.openTrade({
+  const trade = orderManager.openTrade({
     symbol: "SPY",
     type: "sell",
     entryPrice: 100,
@@ -37,17 +48,27 @@ test("OrderManager: Sell-Trade eröffnen und korrekt schließen", () => {
 
   assert(trade.isOpen(), "Trade sollte anfangs offen sein");
 
-  om.closeTrade(trade, 90, new Date().toISOString());
+  orderManager.closeTrade(trade, 90, new Date().toISOString());
 
   assert(!trade.isOpen(), "Trade sollte nach Schließen nicht mehr offen sein");
-  assert(trade.pnl === 10, `Profit sollte 10 sein, ist aber ${trade.pnl}`);
+
+  const expectedGross = 10;
+  const expectedTax = parseFloat((expectedGross * 0.26375).toFixed(2));
+  const expectedFee = trade.feesPaid;
+  const expectedNet = parseFloat(
+    (expectedGross - expectedTax - expectedFee).toFixed(2)
+  );
+
+  assert(
+    trade.pnl === expectedNet,
+    `Netto-Profit sollte ${expectedNet} sein, ist aber ${trade.pnl}`
+  );
 });
 
-// Fehlerhafter Trade-Abschluss
 test("OrderManager: Fehlerhafte Trade-Schließung", () => {
-  const om = new OrderManager();
+  orderManager.reset();
 
-  const trade = om.openTrade({
+  const trade = orderManager.openTrade({
     symbol: "SPY",
     type: "buy",
     entryPrice: 100,
@@ -55,9 +76,13 @@ test("OrderManager: Fehlerhafte Trade-Schließung", () => {
     time: new Date().toISOString(),
   });
 
-  om.closeTrade(trade, 110, new Date().toISOString());
+  orderManager.closeTrade(trade, 110, new Date().toISOString());
 
-  const secondClose = om.closeTrade(trade, 120, new Date().toISOString());
+  const secondClose = orderManager.closeTrade(
+    trade,
+    120,
+    new Date().toISOString()
+  );
 
   assert(
     secondClose === undefined,

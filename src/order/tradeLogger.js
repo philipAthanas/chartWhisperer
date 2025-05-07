@@ -45,7 +45,7 @@ export const tradeLogger = {
     // ✅ Echter Trade
     const logEntry = {
       timestamp: trade.time ?? new Date().toISOString(),
-      date: (trade.time ?? new Date()).toISOString().split("T")[0], // ⬅️ HINZUGEFÜGT
+      date: new Date(trade.time ?? new Date()).toISOString().split("T")[0],
       symbol: trade.symbol,
       type: trade.type,
       entryVolume: trade.entryVolume ?? trade.entryPrice * trade.quantity,
