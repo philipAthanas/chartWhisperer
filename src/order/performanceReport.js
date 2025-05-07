@@ -164,7 +164,6 @@ export function groupTradesByWeek(trades) {
 
   for (const trade of trades) {
     if (!trade.exitTime) {
-      console.warn("⚠️ trade ohne exitTime:", trade);
       continue;
     }
 

@@ -4,23 +4,20 @@ export const mockIntradayData = [
     open: 100,
     high: 101,
     low: 99.5,
-    close: 100.5,
-    rsi2: 50,
-  },
+    close: 100,
+  }, // Vortag
   {
     time: "2025-05-07T09:30:00",
-    open: 101.5,
-    high: 102,
-    low: 101,
-    close: 101.2,
-    rsi2: 88, // RSI > 85 → überkauft
+    open: 100,
+    high: 103,
+    low: 99,
+    close: 103, // starker Anstieg → erzeugt hohen RSI
   },
   {
     time: "2025-05-07T09:35:00",
-    open: 101.2,
-    high: 101.3,
-    low: 100.6,
-    close: 100.8,
-    rsi2: 82, // RSI immer noch hoch → bestätigt Umkehr
+    open: 103,
+    high: 103.5,
+    low: 102,
+    close: 102.8,
   },
 ];

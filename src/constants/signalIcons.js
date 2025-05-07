@@ -21,4 +21,3 @@ export const signalIcons = {
   smaCrossBuy: createImage(smaCrossBuyUrl),
   smaCrossSell: createImage(smaCrossSellUrl),
 };
-console.log(signalIcons);

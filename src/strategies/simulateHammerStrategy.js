@@ -93,19 +93,19 @@ export function simulateHammerStrategy(rawCandles, dateStr) {
     tradeLogger.logTrade(trade);
   }
 
-  function logDetectedSignals(candles) {
-    candles.forEach((c) => {
-      if (c.signal !== "Hold") {
-        console.log("🔍 Signal:", {
-          time: c.time,
-          signal: c.signal,
-          sources: c.sources,
-        });
-      }
-    });
-  }
+  // function logDetectedSignals(candles) {
+  //   candles.forEach((c) => {
+  //     if (c.signal !== "Hold") {
+  //       console.log("🔍 Signal:", {
+  //         time: c.time,
+  //         signal: c.signal,
+  //         sources: c.sources,
+  //       });
+  //     }
+  //   });
+  // }
 
-  logDetectedSignals(analyzed);
+  // logDetectedSignals(analyzed);
 
   return { analyzed };
 }

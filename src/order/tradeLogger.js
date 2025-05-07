@@ -1,4 +1,5 @@
 // 📂 src/order/tradeLogger.js
+import { debugConfig } from "../config/debugConfig.js";
 
 let tradeLog = []; // Lokaler Speicher für Trades (In-Memory)
 
@@ -63,8 +64,9 @@ export const tradeLogger = {
       grossPnl: trade.grossPnl ?? 0,
     };
 
-    console.table([logEntry]);
-
+    if (!debugConfig.silentLogs) {
+      console.log("📝 Trade geloggt:", logEntry);
+    }
     tradeLog.push(logEntry);
     console.log("📝 Trade geloggt:", logEntry);
 

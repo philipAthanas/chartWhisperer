@@ -1,48 +1,54 @@
-import { calculateRSI } from "@/indicators/rsiCalculator";
+// 📂 src/strategies/gapFadeStrategy.js
 
-/**
- * Gap-Fade-Strategie (Short only) – Mock-Version mit RSI + Gap-Detection
- */
-export function simulateGapFadeStrategy({
-  candles,
-  capital = 10000,
-  riskPct = 1,
-}) {
-  const trades = [];
-  const rsiValues = calculateRSI(
-    candles.map((c) => c.close),
-    2
-  ); // RSI(2)
-  const previousClose = candles[0].close;
+export function detectGapFadeSignal(candles, rsiValues) {
+  const signals = [];
 
-  for (let i = 1; i < candles.length - 1; i++) {
-    const current = candles[i];
-    const rsi = rsiValues[i];
+  console.log("🔎 RSI-Werte:", rsiValues);
+  console.log("📊 Candles:", candles.slice(0, 3));
 
-    const gapPercent = ((current.open - previousClose) / previousClose) * 100;
+  const prevCandle = candles[0];
+  const openCandle = candles[1];
+  const confirmCandle = candles[2];
+  const prevClose = prevCandle.close;
+  const gapPct = ((openCandle.open - prevClose) / prevClose) * 100;
 
-    if (gapPercent > 0.5 && rsi > 85) {
-      const confirm = candles[i + 1];
-      const entry = current.open;
-      const stop = entry + entry * 0.003;
-      const target = previousClose;
-      const stopDist = stop - entry;
-      const risk = capital * (riskPct / 100);
-      const quantity = Math.floor(risk / stopDist);
+  // ⬆️ SHORT-SETUP (Gap Up)
+  const isGapUp = gapPct > 0.5;
+  const rsi = rsiValues[1] ?? 50;
+  const isOverbought = rsi > 85;
+  const isBearishConfirm = confirmCandle.close < confirmCandle.open;
 
-      trades.push({
-        symbol: "MOCK",
-        type: "sell",
-        entryPrice: entry,
-        exitPrice: target,
-        stopPrice: stop,
-        quantity,
-        time: confirm.time,
-        rsi,
-        reason: "GapFade short entry",
-      });
-    }
+  console.log("🧪 Prüfe Bedingungen:", {
+    isGapUp,
+    isOverbought,
+    isBearishConfirm,
+  });
+
+  if (isGapUp && isOverbought && isBearishConfirm) {
+    signals.push({
+      type: "sell",
+      entryPrice: confirmCandle.close,
+      stopLoss: confirmCandle.high * 1.003,
+      target: prevClose,
+      time: confirmCandle.time,
+    });
   }
 
-  return trades;
+  // ⬇️ LONG-SETUP (Gap Down)
+  const isGapDown = gapPct < -0.5;
+  const isOversold = rsi < 15;
+  const isBullishConfirm = confirmCandle.close > confirmCandle.open;
+  const rsiStillLow = rsiValues[2] <= 30;
+
+  if (isGapDown && isOversold && isBullishConfirm && rsiStillLow) {
+    signals.push({
+      type: "buy",
+      entryPrice: confirmCandle.close,
+      stopLoss: confirmCandle.low * 0.997,
+      target: prevClose,
+      time: confirmCandle.time,
+    });
+  }
+
+  return signals;
 }

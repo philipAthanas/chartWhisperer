@@ -19,18 +19,6 @@ export function detectHammer(candle) {
     maxUpperShadowFactor = 0.5, // obere Lunte muss klein bleiben
   } = activeConfig.hammer ?? {};
 
-  // console.log("🔎 detectHammer debug", {
-  //   open,
-  //   close,
-  //   high,
-  //   low,
-  //   body,
-  //   totalRange,
-  //   lowerShadow,
-  //   upperShadow,
-  //   wickToBodyRatio
-  // });
-
   // ❌ Zu kleine Kerze oder Körper
   if (totalRange < minCandleRange || body < minBodySize) return "Hold";
 
@@ -43,23 +31,13 @@ export function detectHammer(candle) {
 
   // ✅ Klassischer Hammer (unten langer Schatten)
   if (isSmallBody && hasLongLowerShadow && hasSmallUpperShadow) {
-    console.log("✅ HAMMER erkannt – Buy-Signal");
     return "Buy";
   }
 
   // ✅ Inverted Hammer / Shooting Star (oben langer Schatten)
   if (isSmallBody && hasLongUpperShadow && hasSmallLowerShadow) {
-    console.log("✅ INVERTED HAMMER erkannt – Sell-Signal");
     return "Sell";
   }
-
-  // console.log("🛑 Kein Hammer-Signal:", {
-  //   isSmallBody,
-  //   hasLongLowerShadow,
-  //   hasSmallUpperShadow,
-  //   hasLongUpperShadow,
-  //   hasSmallLowerShadow,
-  // });
 
   return "Hold";
 }
