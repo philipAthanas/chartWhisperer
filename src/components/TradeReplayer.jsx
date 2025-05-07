@@ -26,8 +26,25 @@ export default function TradeReplayer() {
   const [overallStats, setOverallStats] = useState(null);
   const [currentChartView, setCurrentChartView] = useState({
     date: null,
-    mode: "day", // "day", "week", "month"
+    mode: "",
   });
+
+  const handleReset = () => {
+    if (confirm("Alle geloggten Trades löschen?")) {
+      tradeLogger.clearLog();
+      setCurrentChartView({ date: null, mode: "" }); // ✅ Chart zurücksetzen
+      setOverallStats(null);
+      setDailySummary([]);
+      setWeeklySummary([]);
+      setMonthlySummary([]);
+      setDone(false); // ⬅ optional: falls du erneut "laufen lassen" willst
+      window.location.reload(); // ❗nur wenn du es wirklich brauchst
+    }
+  };
+
+  const handleViewReset = () => {
+    setCurrentChartView({ date: null, mode: "" });
+  };
 
   useEffect(() => {
     const runTest = async () => {
@@ -80,11 +97,6 @@ export default function TradeReplayer() {
     runTest();
   }, []);
 
-  // const handleViewChange = (date, mode) => {
-  //   console.log("📅 Neuer Zeitraum ausgewählt:", date, mode);
-  //   setCurrentChartView({ date, mode });
-  // };
-
   return (
     <div style={{ padding: "1rem" }}>
       <h3>📅 Replay Testlauf – Hammer Strategie</h3>
@@ -95,22 +107,26 @@ export default function TradeReplayer() {
       )}
 
       {/* 📈 Chartanzeige – nur bei expliziter Auswahl */}
-      {done && currentChartView.date && (
+      {done && currentChartView.date && currentChartView.mode === "day" && (
         <BasicChart
           date={currentChartView.date}
           viewMode={currentChartView.mode}
         />
       )}
-
       <PerformanceSummary
         overallStats={overallStats}
         dailySummary={dailySummary}
         weeklySummary={weeklySummary}
         monthlySummary={monthlySummary}
-        onSelectDate={(date) => {
-          console.log("➡️ [TradeReplayer] Chart anzeigen für:", date);
-          setCurrentChartView({ date, mode: "day" });
+        onSelectDate={({ date, viewMode }) => {
+          console.log("➡️ [TradeReplayer] Chart anzeigen für:", {
+            date,
+            viewMode,
+          });
+          setCurrentChartView({ date, mode: viewMode ?? "day" });
         }}
+        onResetView={handleViewReset}
+        onResetLog={handleReset} // ✅ NEU
       />
     </div>
   );
