@@ -9,6 +9,7 @@ BasicChart.jsx
 ChartControls.jsx
 Header.jsx
 LoadingOrError.jsx
+PerformanceCharts.jsx
 PerformanceSummary.jsx
 StrategySimulator.jsx
 TradeReplayer.jsx

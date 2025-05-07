@@ -3,7 +3,7 @@ import { fetchIntradayData } from "@/api/fetchIntradayData.js";
 // import { mockFetchIntradayData as fetchIntradayData } from "@/api/mockFetchIntradayData.js";
 
 import { simulateHammerStrategy } from "@/strategies/simulateHammerStrategy.js";
-import PerformanceSummary from "@/components/PerformanceSummary.jsx";
+import PerformanceDashboard from "@/components/PerformanceDashboard.jsx";
 import BasicChart from "@/components/BasicChart.jsx";
 
 import { tradeLogger } from "@/order/tradeLogger.js";
@@ -33,7 +33,7 @@ export default function TradeReplayer() {
     if (confirm("Alle geloggten Trades löschen?")) {
       tradeLogger.clearLog();
       setCurrentChartView({ date: null, mode: "" }); // ✅ Chart zurücksetzen
-      setOverallStats(null);
+      // setOverallStats(null);
       setDailySummary([]);
       setWeeklySummary([]);
       setMonthlySummary([]);
@@ -113,20 +113,16 @@ export default function TradeReplayer() {
           viewMode={currentChartView.mode}
         />
       )}
-      <PerformanceSummary
+      <PerformanceDashboard
         overallStats={overallStats}
         dailySummary={dailySummary}
         weeklySummary={weeklySummary}
         monthlySummary={monthlySummary}
         onSelectDate={({ date, viewMode }) => {
-          console.log("➡️ [TradeReplayer] Chart anzeigen für:", {
-            date,
-            viewMode,
-          });
           setCurrentChartView({ date, mode: viewMode ?? "day" });
         }}
         onResetView={handleViewReset}
-        onResetLog={handleReset} // ✅ NEU
+        onResetLog={handleReset}
       />
     </div>
   );

@@ -1,6 +1,7 @@
 // 📂 src/order/orderManager.js
 
 import { Trade } from "./trade.js";
+import { tradeLogger } from "./tradeLogger.js";
 
 class OrderManager {
   constructor() {
@@ -30,6 +31,8 @@ class OrderManager {
     trade.exitTime = exitTime;
     this.closedTrades.push(trade);
     this.openTrades = this.openTrades.filter((t) => t !== trade);
+
+    tradeLogger.logTrade(trade);
 
     console.log(`📉 Trade geschlossen:`, {
       exitPrice,

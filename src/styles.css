@@ -556,6 +556,10 @@ body {
   width: 6rem !important;
 }
 
+.pie-and-bar {
+  display: flex;
+}
+
 /* strategy-simulator */
 
 .strategy-simulator {

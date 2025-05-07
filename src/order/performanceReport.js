@@ -5,7 +5,26 @@ dayjs.extend(isoWeek);
 
 // 📈 Hauptauswertung
 export function calculatePerformance(trades) {
-  if (!Array.isArray(trades)) return null;
+  console.log("📥 calculatePerformance() input trades:", trades);
+  if (!Array.isArray(trades) || trades.length === 0) {
+    console.warn("⚠️ Keine gültigen Trades zur Auswertung");
+    return {
+      analyzedDays: 0,
+      signalDays: 0,
+      totalTrades: 0,
+      closedTrades: 0,
+      winRate: 0,
+      avgWin: 0,
+      avgLoss: 0,
+      grossProfit: 0,
+      feesTotal: 0,
+      taxTotal: 0,
+      totalProfit: 0,
+      buyCount: 0,
+      sellCount: 0,
+      avgVolume: 0,
+    };
+  }
 
   const allDates = trades.map((t) => t.date).filter(Boolean);
   const uniqueDates = [...new Set(allDates)];

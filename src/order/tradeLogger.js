@@ -45,6 +45,7 @@ export const tradeLogger = {
     // ✅ Echter Trade
     const logEntry = {
       timestamp: trade.time ?? new Date().toISOString(),
+      date: (trade.time ?? new Date()).toISOString().split("T")[0], // ⬅️ HINZUGEFÜGT
       symbol: trade.symbol,
       type: trade.type,
       entryVolume: trade.entryVolume ?? trade.entryPrice * trade.quantity,
@@ -61,6 +62,8 @@ export const tradeLogger = {
       taxPaid: trade.taxPaid ?? 0,
       grossPnl: trade.grossPnl ?? 0,
     };
+
+    console.table([logEntry]);
 
     tradeLog.push(logEntry);
     console.log("📝 Trade geloggt:", logEntry);
