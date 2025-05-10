@@ -1,4 +1,6 @@
 // utils/extractors/candleFeatureExtractor.js
+// Extrahiert strukturierte Kerzenmerkmale (z.B. Dochtlängen, Bodygröße, Verhältnisse)
+// Grundlage für regelbasierte Signalerkennung oder spätere ML-Features
 
 export function extractCandleFeatures(candle) {
   if (!candle) return null;

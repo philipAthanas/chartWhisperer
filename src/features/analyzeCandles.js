@@ -1,3 +1,8 @@
+// analyzeCandles.js
+// eslint-disable-next-line no-irregular-whitespace
+// Kernmodul zur Signalerkennung: wertet Candles basierend auf aktiven Strategien (z. B. Hammer, SMA-Cross) aus.
+// Liefert ein Array mit Signal-Etiketten pro Candle, inkl. RSI- und SMA-Werten.
+
 import { calculateRSI } from "@/utils/indicators/rsiCalculator.js";
 import { calculateSMA } from "@/utils/indicators/movingAverageCalculator.js";
 import { detectHammer } from "@/utils/signals/detectHammer.js";

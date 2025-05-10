@@ -1,3 +1,7 @@
+// 🌐 Holt Intraday-Daten von TwelveData API basierend auf Symbol, Intervall und Datum.
+// Produktiv-Ersatz für mockFetchIntradayData – wichtig für Live- oder Real-Backtestbetrieb.
+// Wird verwendet, wenn echte historische Daten verarbeitet werden sollen.
+
 export async function fetchIntradayData(symbol, interval, date) {
   try {
     const startDate = date;

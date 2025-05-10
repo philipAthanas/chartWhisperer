@@ -1,4 +1,7 @@
 // 📂 src/order/tests/gapFadeTest.js
+// Testet die Gap-Fade-Strategie gegen Mockdaten (z.B. für Regressionstests).
+// Simuliert einen vollständigen Trade-Flow: Signal → Entry → Exit → Logging → PnL.
+
 import { test } from "./testUtils.js";
 import { orderManager } from "../orderManager.js";
 import { tradeLogger } from "../tradeLogger.js";

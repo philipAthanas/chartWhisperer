@@ -1,3 +1,6 @@
+// Erstellt ein sternförmiges Icon als Image (für z.B. Shooting-Star-Signale in ChartJS).
+// Rückgabe ist ein <img>-Element mit Canvas-Grafik – nutzbar als ChartJS-PointStyle.
+
 export function createStarIcon(size = 12, color = "purple") {
   const canvas = document.createElement("canvas");
   canvas.width = size;

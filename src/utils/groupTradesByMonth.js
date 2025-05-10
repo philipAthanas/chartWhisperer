@@ -1,3 +1,6 @@
+// 📅 Gruppiert Trades nach Monat basierend auf ihrem Timestamp.
+// Wird für Monatsauswertungen wie durchschnittlicher Gewinn verwendet.
+
 import dayjs from "dayjs";
 
 export function groupTradesByMonth(trades) {

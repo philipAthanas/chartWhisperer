@@ -1,3 +1,7 @@
+// 📈 Visualisiert und berechnet Performance-Auswertungen (Tag/Woche/Monat).
+// Nutzt geloggte Trades, gruppiert sie und zeigt Kennzahlen & Charts (Pie/Bar) an.
+// Wird von <PerformanceSummary /> aufgerufen, um Nutzer-Feedback zu geben.
+
 import React, { useMemo, useEffect } from "react";
 import {
   calculatePerformance,

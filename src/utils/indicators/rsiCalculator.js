@@ -1,4 +1,6 @@
 // /src/utils/indicators/rsiCalculator.js
+// Berechnet den RSI (Relative Strength Index) für ein Array von Schlusskursen.
+// Wird in Strategien wie Hammer+RSI oder Gap-Fade zur Überkauft-/Überverkauft-Erkennung genutzt.
 
 /**
  * Berechnet den RSI (Relative Strength Index) für eine Reihe von Candles

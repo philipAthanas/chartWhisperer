@@ -1,3 +1,7 @@
+// 📂 src/order/tests/signalTests.js
+// Enthält Unit-Tests für Signal-Erkennungsfunktionen (Hammer, Hammer+RSI, SMA Cross)
+// Prüft, ob Signal-Algorithmen korrekt Buy/Sell/Hold zurückgeben basierend auf Candle-Daten
+
 import { test, assert } from "./testUtils.js";
 import { detectHammer } from "../../utils/signals/detectHammer.js";
 import { detectHammerPlusRSI } from "../../utils/signals/detectHammerPlusRSI.js";

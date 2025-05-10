@@ -1,3 +1,6 @@
+// Erkennt Shooting Star Kerzen (bärisches Reversal-Pattern) basierend auf oberen Luntenverhältnissen.
+// Wird als Signalquelle in analyzeCandles eingebunden.
+
 import { activeConfig } from "../../config/technicalAnalysisConfig.js";
 
 export function detectShootingStar(candle) {

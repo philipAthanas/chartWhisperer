@@ -1,4 +1,8 @@
 // 📂 src/order/tradeLogger.js
+// Verwaltet das Logging aller Trades (Buy/Sell/No-Trade).
+// Speichert Trades im Memory-Log und erlaubt optionalen Backend-Sync.
+// Dient als zentrale Quelle für alle Performance-Auswertungen.
+
 import { debugConfig } from "../config/debugConfig.js";
 
 let tradeLog = []; // Lokaler Speicher für Trades (In-Memory)

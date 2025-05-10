@@ -1,55 +1,17 @@
-// const DEFAULT_CAPITAL = 10000;
-// let currentCapital = DEFAULT_CAPITAL;
-
-// export const riskManager = {
-//   config: {
-//     riskPercentPerTrade: 1, // 1% vom Kapital
-//     stopLossPercent: 2, // 2% unter Einstieg
-//   },
-
-//   // 👉 Aktuelles Kapital setzen bei Reset
-//   setCapital(amount) {
-//     currentCapital = amount;
-//   },
-
-//   // 📉 Kapital abziehen nach Verlust (optional: PnL-Tracking)
-//   applyPnL(pnl) {
-//     currentCapital += pnl;
-//     return currentCapital;
-//   },
-
-//   getCapital() {
-//     return currentCapital;
-//   },
-
-//   // 📐 Position berechnen: Wie viele Einheiten kann ich kaufen?
-//   calculatePosition(entryPrice) {
-//     const riskDollar = (this.config.riskPercentPerTrade / 100) * currentCapital;
-//     const stopLossDollar = (this.config.stopLossPercent / 100) * entryPrice;
-//     const quantity = Math.floor(riskDollar / stopLossDollar);
-//     return {
-//       quantity: quantity > 0 ? quantity : 0,
-//       riskDollar,
-//       stopLossDollar,
-//     };
-//   },
-
-//   // 🔻 Berechne absoluten StopLoss-Wert
-//   calculateStopLoss(entryPrice) {
-//     const stop = entryPrice - (this.config.stopLossPercent / 100) * entryPrice;
-//     return parseFloat(stop.toFixed(2));
-//   },
-// };
+// riskManager.js
+// Verwaltet Kapital, berechnet Positionsgröße & StopLoss nach Risiko.
+// Unterstützt dynamischen und prozentbasierten SL.
+// Bietet applyPnL für Kapitalkurve in Simulationen.
 
 const DEFAULT_CAPITAL = 10000;
 let currentCapital = DEFAULT_CAPITAL;
 
 export const riskManager = {
   config: {
-    riskPercentPerTrade: 1, // z.B. 1% vom Kapital
+    riskPercentPerTrade: 1, // zB 1% vom Kapital
+    stopLossPercent: 2, // Optional: für prozentbasierten SL
   },
 
-  // Aktuelles Kapital setzen (z.B. bei Reset)
   setCapital(amount) {
     currentCapital = amount;
   },
@@ -58,23 +20,37 @@ export const riskManager = {
     return currentCapital;
   },
 
-  // Kapital nach Gewinn oder Verlust anpassen
   applyPnL(pnl) {
     currentCapital += pnl;
     return currentCapital;
   },
 
-  // 📐 Positionsgröße basierend auf Entry & Stop berechnen
+  // 💰 Prozentbasiert: Wie viel darf ich bei fixem % SL kaufen?
+  calculatePosition(entryPrice) {
+    const riskDollar = (this.config.riskPercentPerTrade / 100) * currentCapital;
+    const stopLossDollar = (this.config.stopLossPercent / 100) * entryPrice;
+    const quantity = Math.floor(riskDollar / stopLossDollar);
+    return {
+      quantity: quantity > 0 ? quantity : 0,
+      riskDollar,
+      stopLossDollar,
+    };
+  },
+
+  // 🔻 Prozentbasierter SL unterhalb Einstieg
+  calculateStopLoss(entryPrice) {
+    const stop = entryPrice - (this.config.stopLossPercent / 100) * entryPrice;
+    return parseFloat(stop.toFixed(2));
+  },
+
+  // 📐 Dynamischer SL: Wie viel darf ich bei fixem Stop-Preis kaufen?
   calculatePositionSize(entryPrice, stopPrice) {
     const riskDollar = (this.config.riskPercentPerTrade / 100) * currentCapital;
     const stopDistance = Math.abs(entryPrice - stopPrice);
-
     if (stopDistance === 0) {
       return { quantity: 0, riskDollar, stopDistance };
     }
-
     const quantity = Math.floor(riskDollar / stopDistance);
-
     return {
       quantity: quantity > 0 ? quantity : 0,
       riskDollar,

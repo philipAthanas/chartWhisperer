@@ -1,3 +1,7 @@
+// createChartOptions.js
+// Liefert konfigurierte ChartJS-Optionen inkl. Tooltip-Logik für Signale, SMA-Linien und Candle-Punkte.
+// Wird von BasicChart.jsx verwendet, um Chart-Interaktionen zu ermöglichen (zB Signal-Klicks).
+
 export function createChartOptions(
   setSelectedCandle,
   candles,

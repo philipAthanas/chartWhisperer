@@ -1,4 +1,8 @@
 /**
+
+// Debug-Dataset für ChartJS – visualisiert SMA-Cross-Signale (Buy/Sell) zur besseren Analyse und Verifikation.
+Einsatz zB in BasicChart.jsx nur bei aktivem Debug-Modus sinnvoll.
+Kann optional über debugConfig.enableChartDebug gesteuert werden.
  * Erstellt ein Debug-Dataset für erkannte SMA Cross-Signale.
  * @param {Array} candles - Kerzen mit Signalen.
  * @returns {Object} - ChartJS Dataset zum Testen von SMA Cross Events.

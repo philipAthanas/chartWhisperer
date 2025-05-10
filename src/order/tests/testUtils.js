@@ -1,3 +1,8 @@
+// 📂 src/order/tests/testUtils.js
+// Minimalistisches Testframework für manuelle Unit-Tests im Projekt
+// Nutzt `test(name, fn)` zum Registrieren und `runTests()` zur Ausführung
+// Ergebnisanzeige mit farbiger CLI-Ausgabe (grün/rot)
+
 const tests = [];
 
 export function test(name, fn) {

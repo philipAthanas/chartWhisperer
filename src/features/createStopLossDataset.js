@@ -1,3 +1,5 @@
+// Erzeugt ein ChartJS-Dataset zur Visualisierung von Stop-Loss-Levels bei analysierten Kerzen.
+
 export function createStopLossDataset(analyzedCandles) {
   const stopPoints = analyzedCandles
     .filter((c) => c.stopLossPrice)

@@ -1,4 +1,6 @@
 // 📂 src/strategies/gapFadeStrategy.js
+// Strategie-Logik zur Erkennung eines Gap-Fade-Signals
+// Liefert Signale basierend auf Gap, RSI und Candle-Muster
 
 export function detectGapFadeSignal(candles, rsiValues) {
   const signals = [];

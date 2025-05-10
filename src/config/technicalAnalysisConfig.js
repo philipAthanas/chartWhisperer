@@ -1,4 +1,6 @@
-// 📂 /src/config/technicalAnalysisConfig.js
+// technicalAnalysisConfig.js
+// Enthält zentrale Parameter für Candlestick- und Indikator-Logik (Hammer, RSI, SMA).
+// Dient zur Trennung von Test- und Realbedingungen für Strategievalidierung und Debugging.
 
 // "Realistische" Werte
 export const realConfig = {

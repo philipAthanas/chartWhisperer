@@ -1,3 +1,7 @@
+// Trade.js
+// Modellklasse für einen einzelnen Trade (Long/Short), inkl. Einstieg, Ausstieg, Gebühren und Gewinnberechnung.
+// Wird von OrderManager, Logger und Performance-Modulen verwendet, um Handelsdaten zu verwalten und auszuwerten.
+
 import { feeSettings } from "@/config/feeSettings.js";
 
 export class Trade {

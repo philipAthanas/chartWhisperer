@@ -1,4 +1,6 @@
-// 📂 src/order/orderManager.js
+// Verwaltet alle offenen und geschlossenen Trades.
+// Schnittstelle für Entry/Exit-Logik, PnL-Berechnung und Trade-Logging.
+// Stelle sicher, dass es die einzige zentrale Instanz zur Trade-Verwaltung bleibt (keine Shadow-Manager in Tests oder Strategy-Files)
 
 import { Trade } from "./trade.js";
 import { tradeLogger } from "./tradeLogger.js";

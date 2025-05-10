@@ -1,3 +1,6 @@
+// Führt einen Backtest für die Hammer-Strategie durch – verwendet historische Candles
+// Liefert Entry-/Exit-Logik, StopLoss-Berechnung und Trade-Ergebnisse
+
 import dayjs from "dayjs";
 import isBetween from "dayjs/plugin/isBetween";
 import weekday from "dayjs/plugin/weekday";

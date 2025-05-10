@@ -1,4 +1,7 @@
-// PerformanceSummary.jsx
+// 📋 Zentrale UI-Komponente zur Darstellung der Trade-Performance
+// Ermöglicht Filterung nach Tag/Woche/Monat, steuert <PerformanceCharts />
+// Bietet JSON/CSV-Export und Reset-Optionen für das Trade-Log.
+
 import React, { useState } from "react";
 import { tradeLogger } from "@/order/tradeLogger";
 import PerformanceCharts from "./PerformanceCharts";

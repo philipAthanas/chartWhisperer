@@ -1,4 +1,7 @@
 // 📂 /src/api/mockFetchIntradayData.js
+// 🔄 Diese Datei simuliert das Abrufen von Intraday-Marktdaten auf Tagesbasis.
+// Wird von BasicChart.jsx & anderen Komponenten genutzt, um historische Candles zu laden.
+// Wichtig für Tests & UI-Darstellung ohne echte API.
 
 import { mockIntradayData } from "@/data/mockIntradayData";
 import dayjs from "dayjs";

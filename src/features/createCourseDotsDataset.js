@@ -1,3 +1,6 @@
+// createCourseDotsDataset.js
+// Erstellt die Kurslinie (Close-Werte) als ChartJS-Dataset – wird in BasicChart.jsx für die visuelle Darstellung verwendet.
+
 export function createCourseDotsDataset(candles, symbol, interval) {
   return {
     label: `${symbol} (${interval})`,

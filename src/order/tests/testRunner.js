@@ -1,3 +1,7 @@
+// 📂 src/order/tests/testRunner.js
+// Führt registrierte Tests per Node.js CLI aus – einfaches Test-Harness für alle Unit- und Strategie-Tests
+// ➕ Weitere Testdateien einfach per Import aktivieren
+
 // zum ausführen: node src/order/tests/testRunner.js
 
 import { runTests } from "./testUtils.js";

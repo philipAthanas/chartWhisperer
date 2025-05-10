@@ -1,3 +1,6 @@
+// Berechnet einfache gleitende Durchschnitte (SMA) für eine Liste von Schlusskursen.
+// Zusätzlich: Erstellt ein ChartJS-kompatibles Dataset zur Darstellung von SMA-Linien.
+
 export const calculateSMA = (closes, period) => {
   const sma = [];
 

@@ -1,3 +1,8 @@
+// Enthält ChartJS-Datasets für:
+// – Signalpunkte mit benutzerdefinierten Icons und Farben
+// – Kursverlauf (Dots + Linie)
+// – Moving Averages (SMA10, SMA50, etc.)
+
 import { Chart as ChartJS, PointElement } from "chart.js";
 
 ChartJS.register(PointElement);

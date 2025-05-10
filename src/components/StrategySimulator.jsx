@@ -1,3 +1,8 @@
+// 🧪 StrategieSimulator.jsx
+// Führt eine einzelne Strategielogik gegen fetched Intraday-Daten aus (aktuell Hammer+RSI + SMA Cross)
+// Simuliert Entry/Exit inklusive Riskmanagement, loggt Trades & berechnet Performance-Kennzahlen.
+// Dient als schneller Testlauf für Strategieideen ohne UI-Visualisierung.
+
 import React, { useState } from "react";
 import { fetchIntradayData } from "@/api/fetchIntradayData.js";
 // import { mockFetchIntradayData } from "@/api/mockFetchIntradayData.js";

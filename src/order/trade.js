@@ -1,3 +1,7 @@
+// ✅ Zentrale Trade-Klasse für alle Handelsaktionen
+// Berechnet Gebühren, Steuern, Brutto-/Netto-PnL und unterstützt Stop-Loss
+// Verwendet symbolabhängige Gebührenlogik über getTradeFee()
+
 import { getTradeFee } from "../config/tradeCosts.js";
 
 const CAPITAL_GAINS_TAX_RATE = 0.26375; // 🇩🇪 26,375 %

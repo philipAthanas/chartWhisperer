@@ -1,3 +1,7 @@
+// 📂 /src/order/tests/runGapFadeBatch.js
+// Führt eine Batch-Simulation der Gap-Fade-Strategie gegen Mock-Daten durch – inklusive Kapital- und Risikomanagement.
+// Nutzt: detectGapFadeSignal() + riskManager + orderManager + tradeLogger
+
 import { orderManager } from "../orderManager.js";
 import { tradeLogger } from "../tradeLogger.js";
 import { detectGapFadeSignal } from "../../strategies/gapFadeStrategy.js";

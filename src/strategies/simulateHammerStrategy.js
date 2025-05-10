@@ -1,4 +1,6 @@
 // 📂 /src/strategies/simulateHammerStrategy.js
+// Simuliert die Anwendung der Hammer-Strategie auf Candle-Daten
+// Erkennt Hammer-Signale, berechnet Entry, SL und loggt Ergebnisse
 
 import { analyzeCandles } from "@/features/analyzeCandles.js";
 import { orderManager } from "../order/orderManager.js";

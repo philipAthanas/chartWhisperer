@@ -1,3 +1,8 @@
+// performanceReport.js
+// Berechnet Kennzahlen für Performanceübersicht (Tage, Wochen, Monate)
+// → Gewinnrate, Netto-Gewinn, Ø Volumen, Win/Loss-Verhältnis usw.
+// Wird von UI-Komponenten wie PerformanceSummary verwendet.
+
 import { groupTradesByMonth } from "../utils/groupTradesByMonth.js";
 import dayjs from "dayjs";
 import isoWeek from "dayjs/plugin/isoWeek.js";

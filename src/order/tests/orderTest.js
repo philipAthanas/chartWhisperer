@@ -1,3 +1,6 @@
+// 📂 /src/order/tests/orderTests.js
+// Unit-Tests für die OrderManager-Klasse: überprüft Trade-Eröffnung, Schließung, PnL-Berechnung & Schutzmechanismen.
+
 import { test, assert } from "./testUtils.js";
 import { orderManager } from "../orderManager.js";
 

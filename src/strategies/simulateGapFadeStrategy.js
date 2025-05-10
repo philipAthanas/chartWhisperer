@@ -1,3 +1,6 @@
+// Führt eine simulierte Ausführung der Gap-Fade-Strategie über Candles durch
+// Nutzt die Strategie aus gapFadeStrategy.js und loggt Trades
+
 import { orderManager } from "../order/orderManager.js";
 import { tradeLogger } from "../order/tradeLogger.js";
 import { mockIntradayData } from "../data/mockIntradayData.js";
