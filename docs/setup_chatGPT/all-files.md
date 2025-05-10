@@ -327,3 +327,106 @@ optional: Konfiguration in technicalAnalysisConfig.js
 optional: simulateXYZStrategy.js in /strategies/
 
 UI-Darstellung über neuen Layer in Chart (createXYZDataset.js)
+
+### Die Methodik und Tradingstrategien basieren auf folgendem Buch:
+
+fünf praxisnahen Intraday-Strategien nach John F. Carter, basierend auf Mastering the Trade (2nd Edition) – jeweils mit Konzept, Setup, Nutzen und Seitenangabe.
+
+📘 1. Opening Gap Fade (S.160–173)
+Idee: Gaps zum Open sind oft übertrieben – insbesondere wenn RSI extrem ist.
+
+Setup:
+
+Eröffnung > 0.5 % über/unter Vortagsschluss
+
+RSI(2) > 85 bei Up-Gap, < 15 bei Down-Gap
+
+Candle-Reversal als Trigger (z. B. Doji, Hammer)
+
+Nutzen:
+
+Klarer Stop (Gap-High/Low)
+
+Hohe Wiederholbarkeit
+
+Ideal für 1. Strategie im Bot
+
+📘 2. Pivot Reversals (S.174–198)
+Idee: Märkte respektieren klassische Pivotpunkte – Reaktionen bieten Chancen.
+
+Setup:
+
+Bounce an S1/R1 oder Durchbruch von PP
+
+Confirmation Candle oder Volumenanstieg
+
+Nutzen:
+
+Objektiv berechenbar
+
+Kombinierbar mit SMA, RSI oder Pattern
+
+Leicht in Charts & Botlogik einbaubar
+
+📘 3. Scalper Alerts / Reversal Candles (S.299–309)
+Idee: Kleinere Reversals lassen sich an bestimmten Candle-Mustern erkennen.
+
+Setup:
+
+Reversal-Muster wie Hammer, Engulfing, Doji
+
+Optional: RSI oder Volumen zur Bestätigung
+
+Nutzen:
+
+Perfekt für 5min-Chart
+
+Erste Einstiegssignale testen
+
+Bot-tauglich mit einfacher Patternlogik
+
+📘 4. Reversion to the Mean (Mean Reversion) (S.215–224)
+Idee: Nach starker Bewegung kommt oft ein Rücklauf zu einem gleitenden Durchschnitt.
+
+Setup:
+
+SMA21 oder VWAP als „Magnet“
+
+Candle + RSI für Timing
+
+Entry nach Rücklauf aus Übertreibung
+
+Nutzen:
+
+Gut testbar im Bot
+
+Ideal zur Exit-Optimierung
+
+Kombinierbar mit Gap/Trend-Strategien
+
+📘 5. The Squeeze (Bollinger + Keltner Breakout) (S.248, 402–403)
+Idee: Enge Konsolidierung vor explosivem Ausbruch.
+
+Setup:
+
+Bollinger Band eng innerhalb Keltner Channel (Squeeze)
+
+Breakout-Candle mit Volumen
+
+Richtung durch Trendfilter (SMA/RSI)
+
+Nutzen:
+
+Erkennbar mit wenigen Indikatoren
+
+Gut für späteres Bot-Upgrade
+
+Kann als Signalquelle im System dienen
+
+🧠 Fazit: Startempfehlung
+Strategie Umsetzbarkeit Empfehlung (Start)
+Opening Gap Fade ✅ Einfach ⭐ Sofort umsetzen
+Pivot Reversals ✅ Einfach ✅ Als Overlay
+Scalper Alerts ✅ Einfach ✅ Testbar
+Reversion to Mean 🔁 Kombinierbar 🔜 Mittelphase
+Squeeze Breakouts ⚙️ Komplex 🕓 Später einsetzen
