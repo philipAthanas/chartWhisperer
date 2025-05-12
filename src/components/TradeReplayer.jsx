@@ -7,7 +7,7 @@ import React, { useEffect, useState } from "react";
 // import { fetchIntradayData } from "@/api/fetchIntradayData.js";
 import { mockFetchIntradayData as fetchIntradayData } from "@/api/mockFetchIntradayData.js";
 
-import { simulateHammerStrategy } from "@/strategies/simulateHammerStrategy.js";
+import { simulateHammerStrategy } from "@/strategies/testStrategies/simulateHammerStrategy.js";
 import PerformanceDashboard from "@/components/PerformanceDashboard.jsx";
 import BasicChart from "@/components/BasicChart.jsx";
 

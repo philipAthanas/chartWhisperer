@@ -3,8 +3,8 @@
 // Erkennt Hammer-Signale, berechnet Entry, SL und loggt Ergebnisse
 
 import { analyzeCandles } from "@/features/analyzeCandles.js";
-import { orderManager } from "../order/orderManager.js";
-import { tradeLogger } from "../order/tradeLogger.js";
+import { orderManager } from "../../order/orderManager.js";
+import { tradeLogger } from "../../order/tradeLogger.js";
 
 const STRATEGY_SETTINGS = {
   stopLossPercent: 0.02, // 2% SL

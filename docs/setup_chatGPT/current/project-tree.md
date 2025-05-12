@@ -16,9 +16,11 @@ TradeReplayer.jsx
 
 /config
 feeSettings.js
+strategySetups.js
 technicalAnalysisConfig.js
 tradeCosts.js
 tradingCosts.js
+/config/visualConfig.js
 
 /constants
 signalIcons.js
@@ -56,9 +58,13 @@ tradeLogger.js
       testUtils.js
       tradeLoggerTest.js
 
-/strategies
-backtestHammerStrategy.js
-simulateHammerStrategy.js
+/strategies/
+├── detectGapFadeSignal.js  
+├── gapFadeStrategy.js  
+└── test-strategies/
+├── simulateGapFadeStrategy.js
+├── simulateHammerStrategy.js
+└── backtestHammerStrategy.js
 
 /utils
 dateHelpers.js
