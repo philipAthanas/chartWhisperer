@@ -19,6 +19,7 @@ import { createSignalDataset } from "@/features/createSignalDataset.js";
 import { createMovingAverageDataset } from "@/utils/indicators/movingAverageCalculator.js";
 import { createChartOptions } from "@/features/createChartOptions.js";
 import { activeConfig } from "@/config/technicalAnalysisConfig.js";
+import { createGapFadeDataset } from "@/features/createGapFadeDataset.js";
 
 import LoadingOrError from "./LoadingOrError.jsx";
 import { createSmaCrossDebugDataset } from "@/features/createSmaCrossDebugDataset.js";
@@ -70,6 +71,9 @@ export default function BasicChart({
         ...activeConfig.movingAverages.map((ma) =>
           createMovingAverageDataset(reAnalyzedCandles, ma.value, ma.label)
         ),
+        ...(activeVisualStrategy === "gapFadeV1"
+          ? createGapFadeDataset(reAnalyzedCandles)
+          : []),
       ],
     });
   };
@@ -211,6 +215,7 @@ export default function BasicChart({
             value={activeVisualStrategy}
             onChange={(e) => setActiveVisualStrategy(e.target.value)}>
             <option value="">– keine –</option>
+            <option value="gapFadeV1">Gap Fade</option>
             <option value="hammer">Hammer</option>
             <option value="hammer+rsi">Hammer + RSI</option>
             <option value="shootingStar">Shooting Star</option>

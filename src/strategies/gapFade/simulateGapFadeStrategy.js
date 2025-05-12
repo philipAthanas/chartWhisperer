@@ -5,7 +5,7 @@
 import { orderManager } from "@/order/orderManager.js";
 import { tradeLogger } from "@/order/tradeLogger.js";
 import { mockIntradayData } from "@/data/mockIntradayData.js";
-import { detectGapFadeSignal } from "../detectGapFadeSignal.js";
+import { detectGapFadeSignal } from "./detectGapFadeSignal.js";
 
 export function simulateGapFadeStrategy() {
   console.log("🚀 Starte Gap-Fade-Strategie-Simulation...");

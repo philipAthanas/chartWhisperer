@@ -7,7 +7,9 @@ import React, { useEffect, useState } from "react";
 // import { fetchIntradayData } from "@/api/fetchIntradayData.js";
 import { mockFetchIntradayData as fetchIntradayData } from "@/api/mockFetchIntradayData.js";
 
-import { simulateHammerStrategy } from "@/strategies/testStrategies/simulateHammerStrategy.js";
+// aktuell verwendete Strategie:
+import { simulateGapFadeStrategy } from "@/strategies/gapFade/simulateGapFadeStrategy.js";
+
 import PerformanceDashboard from "@/components/PerformanceDashboard.jsx";
 import BasicChart from "@/components/BasicChart.jsx";
 
@@ -81,7 +83,7 @@ export default function TradeReplayer() {
           continue;
         }
 
-        simulateHammerStrategy(res.data, dateStr);
+        simulateGapFadeStrategy(res.data, dateStr);
       }
 
       const allTrades = tradeLogger.getLoggedTrades();
@@ -104,7 +106,7 @@ export default function TradeReplayer() {
 
   return (
     <div style={{ padding: "1rem" }}>
-      <h3>📅 Replay Testlauf – Hammer Strategie</h3>
+      <h3>📅 Replay Testlauf – Gap-Fade Strategie</h3>
       {done ? (
         <p>✅ Test abgeschlossen. Siehe Konsole oder Auswertung unten.</p>
       ) : (
