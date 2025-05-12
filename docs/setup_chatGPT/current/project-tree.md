@@ -50,6 +50,7 @@ trade.js
 tradeLogger.js
 
     /tests
+      checkRequiredSignals.js
       mockTradeSimulator.js
       orderTest.js
       runManualOrderTest.js
@@ -64,8 +65,10 @@ tradeLogger.js
 detectGapFadeSignal.js
 gapFadeConfig.js
 gapFadeMeta.js
-gapFadeStrategy.js  
- simulateGapFadeStrategy.js
+gapFadeStrategy.js
+gapFadeTest.js  
+runGapFadeBatch.js
+simulateGapFadeStrategy.js
 
     /test-strategies/
       simulateGapFadeStrategy.js

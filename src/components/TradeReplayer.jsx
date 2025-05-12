@@ -58,8 +58,8 @@ export default function TradeReplayer() {
       console.log("🚀 Testlauf gestartet...");
       tradeLogger.clearLog();
 
-      const start = dayjs("2025-05-05");
-      const end = dayjs("2025-05-09");
+      const start = dayjs("2025-05-06");
+      const end = dayjs("2025-05-07");
 
       for (let d = start; d.isBefore(end.add(1, "day")); d = d.add(1, "day")) {
         const isWeekend = d.day() === 0 || d.day() === 6;

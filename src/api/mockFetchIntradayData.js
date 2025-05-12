@@ -17,7 +17,7 @@ export async function mockFetchIntradayData(symbol, interval, date) {
 
   // Filtern nach dem Datum
   const filtered = mockIntradayData.filter(
-    (entry) => dayjs(entry.datetime).format("YYYY-MM-DD") === date
+    (entry) => dayjs(entry.time).format("YYYY-MM-DD") === date
   );
   if (filtered.length === 0 || filtered.every((e) => e.open === 0)) {
     // 👉 Entweder keine Daten oder nur "Dummy"-Null-Daten
@@ -28,14 +28,23 @@ export async function mockFetchIntradayData(symbol, interval, date) {
   }
 
   // Normaler Erfolg
-  const candles = filtered.map((entry) => ({
-    time: new Date(entry.datetime),
-    open: parseFloat(entry.open),
-    high: parseFloat(entry.high),
-    low: parseFloat(entry.low),
-    close: parseFloat(entry.close),
-    volume: parseFloat(entry.volume),
-  }));
+  const candles = filtered.map((entry) => {
+    const parsedTime = new Date(entry.time);
+    const isValid = !isNaN(parsedTime.getTime());
+
+    if (!isValid) {
+      console.warn("⚠️ Ungültiger Zeitstempel:", entry.time);
+    }
+
+    return {
+      time: parsedTime,
+      open: parseFloat(entry.open),
+      high: parseFloat(entry.high),
+      low: parseFloat(entry.low),
+      close: parseFloat(entry.close),
+      volume: parseFloat(entry.volume),
+    };
+  });
 
   return { success: true, data: candles };
 }

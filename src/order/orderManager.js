@@ -4,6 +4,7 @@
 
 import { Trade } from "./trade.js";
 import { tradeLogger } from "./tradeLogger.js";
+import { riskManager } from "./riskManager.js";
 
 class OrderManager {
   constructor() {
@@ -15,10 +16,27 @@ class OrderManager {
     symbol = "TEST",
     type = "buy",
     entryPrice = 100,
-    quantity = 1,
+    quantity,
     time = new Date().toISOString(),
+    stopLossPrice = null,
+    source = null,
   }) {
-    const newTrade = new Trade({ symbol, type, entryPrice, quantity, time });
+    // Wenn keine Menge übergeben: Risiko-Manager entscheiden lassen
+    if (!quantity && stopLossPrice) {
+      const pos = riskManager.calculatePositionSize(entryPrice, stopLossPrice);
+      quantity = pos.quantity;
+    }
+
+    const newTrade = new Trade({
+      symbol,
+      type,
+      entryPrice,
+      quantity,
+      time,
+      stopLossPrice,
+      source,
+    });
+
     this.openTrades.push(newTrade);
     console.log(`📈 Trade geöffnet:`, newTrade);
     return newTrade;

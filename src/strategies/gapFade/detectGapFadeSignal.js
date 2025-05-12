@@ -1,10 +1,10 @@
 // /strategies/detectGapFadeSignal.js
 // Erkennung valider Gap-Fade-Setups mit vollständigem Signalobjekt
 
-import { calculateRSI } from "../../utils/indicators/rsiCalculator.js";
-import { detectHammer } from "../../utils/signals/detectHammer.js";
-import { detectDoji } from "../../utils/signals/detectDoji.js";
-import { gapFadeConfig } from "../../strategies/gapFade/gapFadeConfig.js";
+// import { calculateRSI } from "../../utils/indicators/rsiCalculator.js";
+import { detectHammer } from "@/utils/signals/detectHammer.js";
+import { detectDoji } from "@/utils/signals/detectDoji.js";
+import { gapFadeConfig } from "./gapFadeConfig.js";
 
 const config = gapFadeConfig.gapFadeV1;
 
@@ -12,19 +12,28 @@ function calculateGapPercent(open, prevClose) {
   return (open - prevClose) / prevClose;
 }
 
-export function detectGapFadeSignal(candles) {
+export function detectGapFadeSignal(candles, rsiArray = []) {
+  if (!Array.isArray(candles) || candles.length < 3) return [];
+
   const signals = [];
-  if (!Array.isArray(candles) || candles.length < 2) return [];
 
-  const closes = candles.map((c) => c.close);
-  const rsiArray = calculateRSI(closes, 2);
+  for (let i = 2; i < candles.length; i++) {
+    const prev = candles[i - 2];
+    const open = candles[i - 1];
+    const confirm = candles[i];
 
-  for (let i = 1; i < candles.length; i++) {
-    const prev = candles[i - 1];
-    const curr = candles[i];
+    const gapPct = calculateGapPercent(open.open, prev.close);
+    const rsi = rsiArray[i - 1]; // RSI der Open-Kerze
 
-    const gapPct = calculateGapPercent(curr.open, prev.close);
-    const rsi = rsiArray[i];
+    console.log("🔍 Prüfung Gap/RSI", {
+      gapPct,
+      rsi,
+      candleIndex: i,
+      open,
+      confirm,
+    });
+
+    if (rsi == null) continue; // Überspringe, wenn kein gültiger RSI
 
     const isUpGap = gapPct > config.gapThreshold;
     const isDownGap = gapPct < -config.gapThreshold;
@@ -35,18 +44,17 @@ export function detectGapFadeSignal(candles) {
     const isValidGap = (isUpGap && isOverbought) || (isDownGap && isOversold);
     if (!isValidGap) continue;
 
-    // Trigger: Candle-Pattern
-    const hammer = detectHammer(curr) !== "Hold";
-    const doji = detectDoji(curr) !== "Hold";
+    const hammer = detectHammer(confirm) !== "Hold";
+    const doji = detectDoji(confirm) !== "Hold";
     const validPattern = hammer || doji;
     if (!validPattern) continue;
 
     const direction = isUpGap ? "sell" : "buy";
-    const entryPrice = curr.close;
+    const entryPrice = confirm.close;
     const stopLoss =
       direction === "sell"
-        ? Math.max(curr.high, curr.open)
-        : Math.min(curr.low, curr.open);
+        ? Math.max(confirm.high, confirm.open)
+        : Math.min(confirm.low, confirm.open);
     const risk = Math.abs(entryPrice - stopLoss);
     const target =
       direction === "sell"
@@ -56,7 +64,7 @@ export function detectGapFadeSignal(candles) {
     const pattern = hammer ? "hammer" : "doji";
 
     signals.push({
-      time: curr.time,
+      time: confirm.time,
       type: direction,
       entryPrice,
       stopLoss,
@@ -66,7 +74,7 @@ export function detectGapFadeSignal(candles) {
         gapPercent: +(gapPct * 100).toFixed(2),
         rsi2: +rsi.toFixed(2),
         pattern,
-        entryCandle: curr,
+        entryCandle: confirm,
       },
     });
   }
