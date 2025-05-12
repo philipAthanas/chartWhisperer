@@ -50,6 +50,7 @@ export default function BasicChart({
   viewMode = "day",
   onSelect,
   onLoad,
+  includePreviousDay = false,
 }) {
   const [candles, setCandles] = useState([]);
   const [analyzedCandles, setAnalyzedCandles] = useState([]);
@@ -110,7 +111,15 @@ export default function BasicChart({
     const base = new Date(baseDate);
     const dates = [];
 
-    if (viewMode === "day") return [baseDate];
+    if (viewMode === "day") {
+      if (includePreviousDay) {
+        const prev = new Date(base);
+        prev.setDate(base.getDate() - 1);
+        dates.push(prev.toISOString().split("T")[0]); // Vortag
+      }
+      dates.push(baseDate); // aktueller Tag
+      return dates;
+    }
 
     if (viewMode === "week") {
       const start = new Date(base);

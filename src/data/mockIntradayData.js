@@ -5,7 +5,7 @@ import { gapFadeConfig } from "@/strategies/gapFade/gapFadeConfig.js";
 
 export const mockIntradayData = [
   {
-    time: "2025-05-06T15:55:00", // Tag 1 – Schlusskurs
+    time: "2025-05-06T15:55:00", // Vortag → Schlusskurs = 100
     open: 100,
     high: 101,
     low: 99.5,
@@ -13,23 +13,24 @@ export const mockIntradayData = [
     volume: 1200,
   },
   {
-    time: "2025-05-07T09:30:00", // Neuer Tag, Gapperöffnung (Gap + RSI + Signal)
-    open: 101, // => +1% Gap (über 0.5%)
-    high: 103,
-    low: 99,
-    close: 103,
+    time: "2025-05-07T09:30:00", // Open-Gap → 5% Up
+    open: 105, // +5% Gap!
+    high: 106,
+    low: 104,
+    close: 105.5,
     volume: 1100,
+    // RSI[1] = 90 → strongly overbought
   },
   {
     time: "2025-05-07T09:35:00", // Bestätigungskerze
-    open: 103,
-    high: 103.5,
-    low: 102,
-    close: 102.8,
+    open: 105.5,
+    high: 106,
+    low: 105,
+    close: 105.3, // nahezu gleich = Doji
     volume: 1000,
+    // RSI[2] = 88 → noch immer stark
   },
 ];
-
 // ✅ Validierung (für Testzwecke)
 if (import.meta.env?.DEV) {
   {

@@ -41,13 +41,22 @@ export function detectGapFadeSignal(candles, rsiArray = []) {
     const isOverbought = rsi > config.rsi.overbought;
     const isOversold = rsi < config.rsi.oversold;
 
-    const isValidGap = (isUpGap && isOverbought) || (isDownGap && isOversold);
-    if (!isValidGap) continue;
-
     const hammer = detectHammer(confirm) !== "Hold";
     const doji = detectDoji(confirm) !== "Hold";
     const validPattern = hammer || doji;
     if (!validPattern) continue;
+
+    const isValidGap = (isUpGap && isOverbought) || (isDownGap && isOversold);
+    console.log("🔍 Details:", {
+      gapPct: (gapPct * 100).toFixed(2) + "%",
+      rsi,
+      isUpGap,
+      isOverbought,
+      hammer,
+      doji,
+      valid: isValidGap && (hammer || doji),
+    });
+    if (!isValidGap) continue;
 
     const direction = isUpGap ? "sell" : "buy";
     const entryPrice = confirm.close;

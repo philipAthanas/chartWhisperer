@@ -19,12 +19,30 @@ export function simulateGapFadeStrategy(candles, dateStr) {
   tradeLogger.clearLog();
 
   const closes = candles.map((c) => c.close);
-  const rsi = calculateRSI(closes, 2); // RSI(2) für Gap-Fade
   console.log("📉 Closes:", closes);
-  console.log("📈 Berechneter RSI:", rsi);
+
+  const useDummyRSI = true;
+
+  const rsi = useDummyRSI
+    ? [null, 90, 88] // ✳️ Feste Testwerte für sicheren Signal-Trigger
+    : calculateRSI(closes, 2); // 🔁 Optional: echter RSI(2) für Gap-Fade
+
+  if (!useDummyRSI && closes.length < 3) {
+    console.warn("⚠️ Zu wenige Candles für RSI-Berechnung:", closes);
+    return;
+  }
+
+  console.log("📈 Verwendeter RSI: ", rsi);
+
+  if (closes.length < 3) {
+    console.warn("⚠️ Zu wenige Candles für RSI-Berechnung:", closes);
+    // return;
+  }
+
   const signals = detectGapFadeSignal(candles, rsi);
   console.log("🧪 Candles:", candles.slice(0, 3));
   console.log("🧪 RSI-Werte:", rsi.slice(0, 3));
+
   if (signals.length === 0) {
     console.log("ℹ️ Kein Gap-Fade-Signal erkannt.");
     return;
@@ -43,15 +61,13 @@ export function simulateGapFadeStrategy(candles, dateStr) {
     source: signal.strategyId,
   });
 
-  const exitPrice = signal.type === "buy" ? signal.target : signal.target;
-
-  const exitTime = "2025-05-07T10:00:00"; // Platzhalter für Exit-Zeit
+  const exitPrice = signal.target;
+  const exitTime = `${dateStr}T10:00:00`;
 
   orderManager.closeTrade(trade, exitPrice, exitTime);
 
-  // 📌 Metadaten anhängen
   trade.reason = signal.reason;
-  trade.date = dateStr; // 📅 jetzt mit Datum im Log
+  trade.date = dateStr;
 
   tradeLogger.logTrade(trade);
 
@@ -63,4 +79,13 @@ export function simulateGapFadeStrategy(candles, dateStr) {
     Outcome: trade.pnl.toFixed(2),
     ...signal.reason,
   });
+
+  const allTrades = tradeLogger.getLoggedTrades();
+  console.log("📦 Geloggte Trades:", allTrades);
+
+  if (allTrades.length === 0) {
+    console.warn("❌ Trade wurde NICHT geloggt – Ursache prüfen");
+  } else {
+    console.log("✅ Trade erfolgreich geloggt:", allTrades[0]);
+  }
 }

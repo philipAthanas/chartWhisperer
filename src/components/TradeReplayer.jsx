@@ -77,13 +77,39 @@ export default function TradeReplayer() {
         const dateStr = d.format("YYYY-MM-DD");
         console.log(`📆 Teste ${dateStr}...`);
 
-        const res = await fetchIntradayData("SPY", "15min", dateStr);
-        if (!res.success || !Array.isArray(res.data) || res.data.length === 0) {
-          console.warn(`⚠️ Keine oder leere Daten für ${dateStr}`, res);
+        // nur candles für einen Tag:
+
+        // const res = await fetchIntradayData("SPY", "15min", dateStr);
+        // if (!res.success || !Array.isArray(res.data) || res.data.length === 0) {
+        //   console.warn(`⚠️ Keine oder leere Daten für ${dateStr}`, res);
+        //   continue;
+        // }
+        // simulateGapFadeStrategy(res.data, dateStr);
+
+        // für Tagübergreifende Simualtion
+
+        const symbol = "SPY";
+        const interval = "15min";
+        const prevDateStr = d.subtract(1, "day").format("YYYY-MM-DD");
+
+        const prevRes = await fetchIntradayData(symbol, interval, prevDateStr);
+        const currRes = await fetchIntradayData(symbol, interval, dateStr);
+
+        if (
+          !currRes.success ||
+          !Array.isArray(currRes.data) ||
+          currRes.data.length === 0
+        ) {
+          console.warn(`⚠️ Keine oder leere Daten für ${dateStr}`, currRes);
           continue;
         }
 
-        simulateGapFadeStrategy(res.data, dateStr);
+        const combinedCandles = [
+          ...(prevRes.success ? prevRes.data : []),
+          ...currRes.data,
+        ];
+
+        simulateGapFadeStrategy(combinedCandles, dateStr);
       }
 
       const allTrades = tradeLogger.getLoggedTrades();
@@ -117,6 +143,7 @@ export default function TradeReplayer() {
       {done && currentChartView.date && currentChartView.mode === "day" && (
         <BasicChart
           date={currentChartView.date}
+          includePreviousDay={true} // 🆕
           viewMode={currentChartView.mode}
         />
       )}
