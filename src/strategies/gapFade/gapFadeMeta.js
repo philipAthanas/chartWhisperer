@@ -9,4 +9,10 @@ export const gapFadeMeta = {
   configFile: "gapFadeConfig.js",
   category: "intraday",
   recommendedInterval: "15min",
+  supports: {
+    // missing at the moment - next steps
+    volumeFilter: false,
+    trendFilter: false,
+    timeWindow: false,
+  },
 };
