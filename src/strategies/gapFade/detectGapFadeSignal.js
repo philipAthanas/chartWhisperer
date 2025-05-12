@@ -4,9 +4,9 @@
 import { calculateRSI } from "../../utils/indicators/rsiCalculator.js";
 import { detectHammer } from "../../utils/signals/detectHammer.js";
 import { detectDoji } from "../../utils/signals/detectDoji.js";
-import { strategySetups } from "../../config/strategySetups.js";
+import { gapFadeConfig } from "../../strategies/gapFade/gapFadeConfig.js";
 
-const config = strategySetups.gapFadeV1;
+const config = gapFadeConfig.gapFadeV1;
 
 function calculateGapPercent(open, prevClose) {
   return (open - prevClose) / prevClose;
