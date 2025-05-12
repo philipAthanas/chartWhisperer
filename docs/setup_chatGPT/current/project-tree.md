@@ -32,6 +32,7 @@ mockIntradayData.js
 analyzeCandles.js
 createChartOptions.js
 createCourseDotsDataset.js
+createGapFadeDataset.js
 createSignalDataset.js
 createSmaCrossDebugDataset.js
 createStopLossDataset.js
