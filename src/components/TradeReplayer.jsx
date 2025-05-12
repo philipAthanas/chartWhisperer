@@ -6,8 +6,6 @@
 import React, { useEffect, useState } from "react";
 // import { fetchIntradayData } from "@/api/fetchIntradayData.js";
 import { mockFetchIntradayData as fetchIntradayData } from "@/api/mockFetchIntradayData.js";
-
-// aktuell verwendete Strategie:
 import { simulateGapFadeStrategy } from "@/strategies/gapFade/simulateGapFadeStrategy.js";
 
 import PerformanceDashboard from "@/components/PerformanceDashboard.jsx";
@@ -35,17 +33,17 @@ export default function TradeReplayer() {
     date: null,
     mode: "",
   });
+  const [testedDates, setTestedDates] = useState([]);
 
   const handleReset = () => {
     if (confirm("Alle geloggten Trades löschen?")) {
       tradeLogger.clearLog();
-      setCurrentChartView({ date: null, mode: "" }); // ✅ Chart zurücksetzen
-      // setOverallStats(null);
+      setCurrentChartView({ date: null, mode: "" });
       setDailySummary([]);
       setWeeklySummary([]);
       setMonthlySummary([]);
-      setDone(false); // ⬅ optional: falls du erneut "laufen lassen" willst
-      window.location.reload(); // ❗nur wenn du es wirklich brauchst
+      setDone(false);
+      window.location.reload();
     }
   };
 
@@ -58,10 +56,17 @@ export default function TradeReplayer() {
       console.log("🚀 Testlauf gestartet...");
       tradeLogger.clearLog();
 
-      const start = dayjs("2025-05-06");
-      const end = dayjs("2025-05-07");
+      // ✅ Strategie-Konfiguration holen
+      const { symbol, interval, start, end } = simulateGapFadeStrategy.config;
+      const startDate = dayjs(start);
+      const endDate = dayjs(end);
+      const tested = [];
 
-      for (let d = start; d.isBefore(end.add(1, "day")); d = d.add(1, "day")) {
+      for (
+        let d = startDate;
+        d.isBefore(endDate.add(1, "day"));
+        d = d.add(1, "day")
+      ) {
         const isWeekend = d.day() === 0 || d.day() === 6;
         const isFuture = d.isAfter(dayjs(), "day");
 
@@ -76,20 +81,8 @@ export default function TradeReplayer() {
 
         const dateStr = d.format("YYYY-MM-DD");
         console.log(`📆 Teste ${dateStr}...`);
+        tested.push(dateStr);
 
-        // nur candles für einen Tag:
-
-        // const res = await fetchIntradayData("SPY", "15min", dateStr);
-        // if (!res.success || !Array.isArray(res.data) || res.data.length === 0) {
-        //   console.warn(`⚠️ Keine oder leere Daten für ${dateStr}`, res);
-        //   continue;
-        // }
-        // simulateGapFadeStrategy(res.data, dateStr);
-
-        // für Tagübergreifende Simualtion
-
-        const symbol = "SPY";
-        const interval = "15min";
         const prevDateStr = d.subtract(1, "day").format("YYYY-MM-DD");
 
         const prevRes = await fetchIntradayData(symbol, interval, prevDateStr);
@@ -109,8 +102,10 @@ export default function TradeReplayer() {
           ...currRes.data,
         ];
 
-        simulateGapFadeStrategy(combinedCandles, dateStr);
+        simulateGapFadeStrategy.run(combinedCandles, dateStr);
       }
+
+      setTestedDates(tested);
 
       const allTrades = tradeLogger.getLoggedTrades();
       const stats = calculatePerformance(allTrades);
@@ -123,8 +118,8 @@ export default function TradeReplayer() {
       setWeeklySummary(weekly);
       setMonthlySummary(monthly);
 
-      // ❌ Kein automatischer Chart-Start
       setDone(true);
+      setCurrentChartView({ date: tested[tested.length - 1], mode: "day" }); // letzte getestete anzeigen
     };
 
     runTest();
@@ -139,14 +134,14 @@ export default function TradeReplayer() {
         <p>⏳ Läuft...</p>
       )}
 
-      {/* 📈 Chartanzeige – nur bei expliziter Auswahl */}
-      {done && currentChartView.date && currentChartView.mode === "day" && (
+      {done && currentChartView.date && (
         <BasicChart
           date={currentChartView.date}
-          includePreviousDay={true} // 🆕
+          includePreviousDay={true}
           viewMode={currentChartView.mode}
         />
       )}
+
       <PerformanceDashboard
         overallStats={overallStats}
         dailySummary={dailySummary}
@@ -157,6 +152,7 @@ export default function TradeReplayer() {
         }}
         onResetView={handleViewReset}
         onResetLog={handleReset}
+        testedDates={testedDates}
       />
     </div>
   );

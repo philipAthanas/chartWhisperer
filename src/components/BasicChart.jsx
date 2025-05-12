@@ -164,6 +164,7 @@ export default function BasicChart({
       }
 
       setCandles(allData); // ⬅ wichtig für den späteren Strategy-Effekt
+      console.log("📊 Chart erhält Candles:", allData);
       const analyzed = analyzeCandles(allData, [activeVisualStrategy]);
       setCandles(allData);
       setAnalyzedCandles(analyzed);

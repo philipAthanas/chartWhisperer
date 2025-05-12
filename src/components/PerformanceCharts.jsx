@@ -35,6 +35,7 @@ export default function PerformanceCharts({
   currency,
   setCurrency,
   onSelectDate,
+  testedDates = [],
 }) {
   const allTrades = tradeLogger.getLoggedTrades();
 
@@ -138,7 +139,7 @@ export default function PerformanceCharts({
 
   const summaryMap = {
     day: {
-      summary: dailySummary,
+      summary: testedDates.map((d) => ({ date: d })), // 🆕 override nur für Tage
       key: selectedDay,
       label: (val) => val,
       setKey: setSelectedDay,
@@ -177,14 +178,20 @@ export default function PerformanceCharts({
             }
           }}>
           <option value="">Alle anzeigen</option>
-          {current.summary.map((item) => {
-            const value = item.date ?? item.week ?? item.month;
-            return (
-              <option key={value} value={value}>
-                {current.label(value)}
-              </option>
-            );
-          })}
+          {timeframe === "day"
+            ? testedDates.map((date) => (
+                <option key={date} value={date}>
+                  {date}
+                </option>
+              ))
+            : current.summary.map((item) => {
+                const value = item.date ?? item.week ?? item.month;
+                return (
+                  <option key={value} value={value}>
+                    {current.label(value)}
+                  </option>
+                );
+              })}
         </select>
       </div>
 

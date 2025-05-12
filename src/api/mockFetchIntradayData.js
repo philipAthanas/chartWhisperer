@@ -19,6 +19,7 @@ export async function mockFetchIntradayData(symbol, interval, date) {
   const filtered = mockIntradayData.filter(
     (entry) => dayjs(entry.time).format("YYYY-MM-DD") === date
   );
+  console.log(`🧪 Mock-Daten gefiltert für ${date}:`, filtered);
   if (filtered.length === 0 || filtered.every((e) => e.open === 0)) {
     // 👉 Entweder keine Daten oder nur "Dummy"-Null-Daten
     return {

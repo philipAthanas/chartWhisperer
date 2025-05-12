@@ -10,6 +10,7 @@ export default function PerformanceSummary({
   onSelectDate,
   onResetView,
   onResetLog,
+  testedDates = [],
 }) {
   const [currency, setCurrency] = useState("EUR");
   const [timeframe, setTimeframe] = useState("");
@@ -123,6 +124,7 @@ export default function PerformanceSummary({
         currency={currency}
         setCurrency={setCurrency}
         onSelectDate={onSelectDate}
+        testedDates={testedDates}
       />
     </div>
   );
