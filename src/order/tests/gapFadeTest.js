@@ -5,19 +5,30 @@
 import { test } from "./testUtils.js";
 import { orderManager } from "../orderManager.js";
 import { tradeLogger } from "../tradeLogger.js";
-import { detectGapFadeSignal } from "../../strategies/gapFadeStrategy.js";
-// import { calculateRSI } from "../../utils/indicators/rsiCalculator.js";
+import { detectGapFadeSignal } from "../../strategies/gapFade/detectGapFadeSignal.js";
+import { calculateRSI } from "../../utils/indicators/rsiCalculator.js";
 import { mockIntradayData } from "../../data/mockIntradayData.js";
+import { checkRequiredSignalFiles } from "./checkRequiredSignals.js";
+
+// 🔧 Konfiguration – wechsel zwischen echtem RSI oder Dummy-Werten
+const useRealRSI = true;
 
 test("Gap-Fade: Strategie erkennt gültiges Setup und erzeugt Trade", () => {
   console.log("🚀 Starte Gap-Fade-Testlauf...");
+
+  // ✅ Signal-Module prüfen
+  checkRequiredSignalFiles(["hammer", "doji"]);
+
   orderManager.reset();
   tradeLogger.clearLog();
 
-  // ✅ RSI vorbereiten (echte Berechnung)
-  // const closePrices = mockIntradayData.map((c) => c.close);
-  // const rsi = calculateRSI(closePrices, 2);
-  const rsi = [50, 90, 75]; // Candle 1 = 90 (overbought), Candle 2 = 75 (still high)
+  // 🔢 RSI vorbereiten
+  const rsi = useRealRSI
+    ? calculateRSI(
+        mockIntradayData.map((c) => c.close),
+        2
+      )
+    : [50, 90, 75]; // Dummy-Werte, z.B. für Isolations-Test
 
   const signals = detectGapFadeSignal(mockIntradayData, rsi);
 
@@ -27,6 +38,7 @@ test("Gap-Fade: Strategie erkennt gültiges Setup und erzeugt Trade", () => {
   }
 
   const signal = signals[0];
+
   const trade = orderManager.openTrade({
     symbol: "TEST",
     type: signal.type,
@@ -34,16 +46,20 @@ test("Gap-Fade: Strategie erkennt gültiges Setup und erzeugt Trade", () => {
     quantity: 1,
     time: signal.time,
     stopLossPrice: signal.stopLoss,
-    source: "GapFadeV1",
+    source: signal.strategyId,
   });
 
   orderManager.closeTrade(trade, signal.target, "2025-05-07T10:00:00");
+
+  trade.reason = signal.reason;
+  tradeLogger.logTrade(trade);
 
   console.log("✅ Gap-Fade Trade abgeschlossen:", {
     entry: signal.entryPrice,
     stop: signal.stopLoss,
     target: signal.target,
     result: trade.pnl,
+    ...signal.reason,
   });
 
   console.log("📦 Geloggte Trades:", tradeLogger.getLoggedTrades());

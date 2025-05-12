@@ -20,7 +20,8 @@ strategySetups.js
 technicalAnalysisConfig.js
 tradeCosts.js
 tradingCosts.js
-/config/visualConfig.js
+
+    /config/visualConfig.js
 
 /constants
 signalIcons.js
@@ -83,6 +84,7 @@ preloadIcons.js
       rsiCalculator.js
 
     /signals
+      detectDoji.js
       detectHammer.js
       detectHammerPlusRSI.js
       detectShootingStar.js
