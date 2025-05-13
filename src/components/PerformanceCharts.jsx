@@ -8,8 +8,8 @@ import {
   calculateDailySummary,
   groupTradesByWeek,
   calculateMonthlyAverages,
-} from "@/order/performanceReport";
-import { tradeLogger } from "@/order/tradeLogger";
+} from "@/core/performanceReport";
+import { tradeLogger } from "@/core/tradeLogger";
 import { Pie, Bar } from "react-chartjs-2";
 import {
   Chart as ChartJS,

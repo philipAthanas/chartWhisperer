@@ -1,7 +1,7 @@
 // createSignalDataset.js
 // Erstellt ein ChartJS-Dataset für Signalpunkte inkl. Icons & Farben – verwendet in BasicChart.jsx für visuelle Strategiemarker.
 
-import { signalIcons } from "@/config/visualConfig/signalIcons.js";
+import { signalIcons } from "../../constants/signalIcons.js";
 
 /**
  * Erstellt das Dataset für ChartJS Signale mit Icons und Farb-Logik.

@@ -7,7 +7,7 @@ import weekday from "dayjs/plugin/weekday";
 
 import { fetchIntradayData } from "@/api/fetchIntradayData.js";
 import { simulateHammerStrategy } from "./simulateHammerStrategy.js";
-import { tradeLogger } from "@/order/tradeLogger.js";
+import { tradeLogger } from "@/core/tradeLogger.js";
 
 dayjs.extend(isBetween);
 dayjs.extend(weekday);

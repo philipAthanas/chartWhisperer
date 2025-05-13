@@ -1,4 +1,3 @@
-// /features/createGapFadeDataset.js
 // Visualisiert Gap-Fade-Strategie: Entry, Stop, Target, Gap-Zone
 
 /**

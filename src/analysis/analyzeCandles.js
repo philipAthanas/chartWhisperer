@@ -3,13 +3,13 @@
 // Kernmodul zur Signalerkennung: wertet Candles basierend auf aktiven Strategien (z. B. Hammer, SMA-Cross) aus.
 // Liefert ein Array mit Signal-Etiketten pro Candle, inkl. RSI- und SMA-Werten.
 
-import { calculateRSI } from "@/utils/indicators/rsiCalculator.js";
-import { calculateSMA } from "@/utils/indicators/movingAverageCalculator.js";
+import { calculateRSI } from "./indicators/rsiCalculator.js";
+import { calculateSMA } from "./indicators/movingAverageCalculator.js";
 
-import { detectHammer } from "@/utils/signals/detectHammer.js";
-import { detectHammerPlusRSI } from "@/utils/signals/detectHammerPlusRSI.js";
-import { detectShootingStar } from "@/utils/signals/detectShootingStar.js";
-import { detectSmaCrossWithRsi } from "@/utils/signals/detectSmaCrossWithRsi.js";
+import { detectHammer } from "./signals/detectHammer.js";
+import { detectHammerPlusRSI } from "./signals/detectHammerPlusRSI.js";
+import { detectShootingStar } from "./signals/detectShootingStar.js";
+import { detectSmaCrossWithRsi } from "./signals/detectSmaCrossWithRsi";
 import { detectGapFadeSignal } from "@/strategies/gapFade/detectGapFadeSignal.js";
 
 import { activeConfig } from "@/config/technicalAnalysisConfig.js";

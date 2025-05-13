@@ -3,7 +3,7 @@
 // Bietet JSON/CSV-Export und Reset-Optionen für das Trade-Log.
 
 import React, { useState } from "react";
-import { tradeLogger } from "@/order/tradeLogger";
+import { tradeLogger } from "@/core/tradeLogger";
 import PerformanceCharts from "./PerformanceCharts";
 
 export default function PerformanceSummary({

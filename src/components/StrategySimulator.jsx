@@ -6,11 +6,11 @@
 import React, { useState } from "react";
 import { fetchIntradayData } from "@/api/fetchIntradayData.js";
 // import { mockFetchIntradayData } from "@/api/mockFetchIntradayData.js";
-import { analyzeCandles } from "@/features/analyzeCandles.js";
-import { OrderManager } from "@/order/orderManager.js";
-import { riskManager } from "@/order/riskManager.js";
-import { tradeLogger } from "@/order/tradeLogger.js";
-import { calculatePerformance } from "@/order/performanceReport.js";
+import { analyzeCandles } from "@/analysis/analyzeCandles.js";
+import { OrderManager } from "@/core/orderManager.js";
+import { riskManager } from "@/core/riskManager.js";
+import { tradeLogger } from "@/core/tradeLogger.js";
+import { calculatePerformance } from "@/core/performanceReport.js";
 
 const orderManager = new OrderManager();
 

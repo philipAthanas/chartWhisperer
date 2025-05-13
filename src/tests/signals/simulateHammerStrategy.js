@@ -2,9 +2,9 @@
 // Simuliert die Anwendung der Hammer-Strategie auf Candle-Daten
 // Erkennt Hammer-Signale, berechnet Entry, SL und loggt Ergebnisse
 
-import { analyzeCandles } from "@/features/analyzeCandles.js";
-import { orderManager } from "../../order/orderManager.js";
-import { tradeLogger } from "../../order/tradeLogger.js";
+import { analyzeCandles } from "@/analysis/analyzeCandles.js";
+import { orderManager } from "../../core/orderManager.js";
+import { tradeLogger } from "../../core/tradeLogger.js";
 
 const STRATEGY_SETTINGS = {
   stopLossPercent: 0.02, // 2% SL

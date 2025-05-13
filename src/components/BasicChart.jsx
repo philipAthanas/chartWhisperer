@@ -11,18 +11,32 @@ import {
 } from "chart.js";
 import "chartjs-adapter-date-fns";
 
-import { mockFetchIntradayData as fetchIntradayData } from "@/api/mockFetchIntradayData";
-import { analyzeCandles } from "@/features/analyzeCandles.js";
-import { createCourseDotsDataset } from "@/features/createCourseDotsDataset.js";
-import { createSignalDataset } from "@/features/createSignalDataset.js";
-import { createMovingAverageDataset } from "@/utils/indicators/movingAverageCalculator.js";
-import { createChartOptions } from "@/features/createChartOptions.js";
-import { activeConfig } from "@/config/technicalAnalysisConfig.js";
-import { createGapFadeDataset } from "@/features/createGapFadeDataset.js";
+// Analyse & Daten
+import { mockFetchIntradayData as fetchIntradayData } from "../api/mockFetchIntradayData.js";
+import { analyzeCandles } from "../analysis/analyzeCandles.js";
+
+// Chart-Datasets
+import { createCourseDotsDataset } from "../features/chart/createCourseDotsDataset.js";
+import { createSignalDataset } from "../features/signals/createSignalDataset.js";
+import { createMovingAverageDataset } from "../analysis/indicators/movingAverageCalculator.js";
+import { createChartOptions } from "../features/chart/createChartOptions.js";
+
+import { createSmaCrossDebugDataset } from "../features/signals/createSmaCrossDebugDataset.js";
+import { createStopLossDataset } from "../features/stops/createStopLossDataset.js";
+
+// Strategie-spezifisches Visualisierungshilfsmittel
+import { getGapFadeAnnotations } from "../strategies/gapFade/visuals/getGapFadeAnnotations.js";
+import { createGapFadeDataset } from "../strategies/gapFade/visuals/createGapFadeDataset.js";
+// UI-Komponente
 import LoadingOrError from "./LoadingOrError.jsx";
-import { createSmaCrossDebugDataset } from "@/features/createSmaCrossDebugDataset.js";
-import { createStopLossDataset } from "@/features/createStopLossDataset.js";
-import { getGapFadeAnnotations } from "@/strategies/gapFade/getGapFadeAnnotations.js";
+import { activeConfig } from "@/config/technicalAnalysisConfig.js";
+
+// Zeitformatierung
+import dayjs from "dayjs";
+import isoWeek from "dayjs/plugin/isoWeek";
+import weekday from "dayjs/plugin/weekday";
+import localizedFormat from "dayjs/plugin/localizedFormat";
+import "dayjs/locale/de";
 
 ChartJS.register(
   LineElement,
@@ -32,12 +46,6 @@ ChartJS.register(
   Tooltip,
   TimeScale
 );
-
-import dayjs from "dayjs";
-import isoWeek from "dayjs/plugin/isoWeek";
-import weekday from "dayjs/plugin/weekday";
-import localizedFormat from "dayjs/plugin/localizedFormat";
-import "dayjs/locale/de";
 
 dayjs.extend(isoWeek);
 dayjs.extend(weekday);

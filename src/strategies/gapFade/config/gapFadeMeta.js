@@ -2,7 +2,7 @@
 // optionnal für Strategie-Dropdown im UI, Auto-Import im Testsystem, Generisches Strategie-Setup (statt manuelle Imports)
 
 export const gapFadeMeta = {
-  id: "gapFadeV1",
+  id: "gapFade",
   name: "Gap-Fade Strategie",
   description: "Reversals nach Eröffnungsgap + RSI + Candle-Muster",
   requiredSignals: ["hammer", "doji"],

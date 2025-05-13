@@ -38,9 +38,6 @@ createSmaCrossDebugDataset.js
 createStopLossDataset.js
 VisualSignals.js
 
-/hooks
-...empty
-
 /order
 orderManager.js
 performanceReport.js

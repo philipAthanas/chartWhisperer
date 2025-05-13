@@ -2,10 +2,10 @@
 // Führt eine simulierte Ausführung der Gap-Fade-Strategie durch
 // Basierend auf Entry/Exit-Logik von detectGapFadeSignal.js
 
-import { orderManager } from "@/order/orderManager.js";
-import { tradeLogger } from "@/order/tradeLogger.js";
-import { detectGapFadeSignal } from "../gapFade/detectGapFadeSignal.js";
-import { calculateRSI } from "@/utils/indicators/rsiCalculator.js";
+import { orderManager } from "@/core/orderManager.js";
+import { tradeLogger } from "@/core/tradeLogger.js";
+import { detectGapFadeSignal } from "./detectGapFadeSignal.js";
+import { calculateRSI } from "@/analysis/indicators/rsiCalculator.js";
 
 import dayjs from "dayjs";
 

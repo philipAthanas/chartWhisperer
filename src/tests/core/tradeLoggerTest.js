@@ -2,7 +2,7 @@
 // Manuelle Tests für den tradeLogger: Prüft Logging, Leeren, Fehlerhandling und Backend-Sync-Optionen
 // Wird direkt ausführbar gehalten, um unabhängig vom TestRunner lauffähig zu sein
 
-import { tradeLogger } from "../tradeLogger.js";
+import { tradeLogger } from "../../core/tradeLogger.js";
 
 function runTradeLoggerTest() {
   console.log("▶️ Starte tradeLogger Tests...\n");

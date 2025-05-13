@@ -1,7 +1,7 @@
-import { calculateRSI } from "@/utils/indicators/rsiCalculator.js";
-import { detectHammer } from "@/utils/signals/detectHammer.js";
-import { detectDoji } from "@/utils/signals/detectDoji.js";
-import { gapFadeConfig } from "@/strategies/gapFade/gapFadeConfig.js";
+import { calculateRSI } from "@/analysis/indicators/rsiCalculator.js";
+import { detectHammer } from "@/analysis/signals/detectHammer.js";
+import { detectDoji } from "@/analysis/signals/detectDoji.js";
+import { gapFadeConfig } from "@/strategies/gapFade/config/gapFadeConfig.js";
 
 export const mockIntradayData = [
   // Montag – neutral

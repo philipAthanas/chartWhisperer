@@ -1,16 +1,16 @@
 // 📂 src/order/tests/gapFadeTest.js
 // Testet die Gap-Fade-Strategie gegen Mockdaten (z.B. für Regressionstests).
 // Simuliert einen vollständigen Trade-Flow: Signal → Entry → Exit → Logging → PnL.
-import { test } from "@/order/tests/testUtils.js";
-import { orderManager } from "@/order/orderManager.js";
-import { tradeLogger } from "@/order/tradeLogger.js";
+import { test } from "@/tests/core/testUtils.js";
+import { orderManager } from "@/core/orderManager.js";
+import { tradeLogger } from "@/core/tradeLogger.js";
 import { detectGapFadeSignal } from "@/strategies/gapFade/detectGapFadeSignal.js";
-import { calculateRSI } from "@/utils/indicators/rsiCalculator.js";
-import { detectHammer } from "@/utils/signals/detectHammer.js";
-import { detectDoji } from "@/utils/signals/detectDoji.js";
+import { calculateRSI } from "@/analysis/indicators/rsiCalculator.js";
+import { detectHammer } from "@/analysis/signals/detectHammer.js";
+import { detectDoji } from "@/analysis/signals/detectDoji.js";
 import { mockIntradayData } from "@/data/mockIntradayData.js";
-import { gapFadeConfig } from "@/strategies/gapFade/gapFadeConfig.js";
-import { checkRequiredSignalFiles } from "@/order/tests/checkRequiredSignals.js";
+import { gapFadeConfig } from "@/strategies/gapFade/config/gapFadeConfig.js";
+import { checkRequiredSignalFiles } from "@/tests/signals/checkRequiredSignals.js";
 
 // 🔧 Konfiguration – wechsel zwischen echtem RSI oder Dummy-Werten
 const useRealRSI = true;

@@ -2,11 +2,11 @@
 // Führt eine Batch-Simulation der Gap-Fade-Strategie gegen Mock-Daten durch – inklusive Kapital- und Risikomanagement.
 // Nutzt: detectGapFadeSignal() + riskManager + orderManager + tradeLogger
 
-import { orderManager } from "../../order/orderManager.js";
-import { tradeLogger } from "../../order/tradeLogger.js";
-import { detectGapFadeSignal } from "../../strategies/gapFadeStrategy.js";
+import { orderManager } from "../../core/orderManager.js";
+import { tradeLogger } from "../../core/tradeLogger.js";
+import { detectGapFadeSignal } from "../gapFade/detectGapFadeSignal";
 import { mockIntradayData } from "../../data/mockIntradayData.js";
-import { riskManager } from "../../order/riskManager.js";
+import { riskManager } from "../../core/riskManager.js";
 
 // 📦 Init
 orderManager.reset();

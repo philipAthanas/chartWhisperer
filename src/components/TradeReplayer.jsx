@@ -11,13 +11,13 @@ import { simulateGapFadeStrategy } from "@/strategies/gapFade/simulateGapFadeStr
 import PerformanceDashboard from "@/components/PerformanceDashboard.jsx";
 import BasicChart from "@/components/BasicChart.jsx";
 
-import { tradeLogger } from "@/order/tradeLogger.js";
+import { tradeLogger } from "@/core/tradeLogger.js";
 import {
   calculatePerformance,
   calculateMonthlyAverages,
   groupTradesByWeek,
   calculateDailySummary,
-} from "@/order/performanceReport.js";
+} from "@/core/performanceReport.js";
 
 import dayjs from "dayjs";
 import weekday from "dayjs/plugin/weekday";
