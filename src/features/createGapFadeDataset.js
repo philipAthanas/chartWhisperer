@@ -13,7 +13,7 @@ export function createGapFadeDataset(candles) {
 
   candles.forEach((candle) => {
     if (candle.signal !== "Buy" && candle.signal !== "Sell") return;
-    if (!candle.sources?.includes("gapfadev1")) return; // nur gapfade-Signale
+    if (!candle.sources?.includes("gapfade")) return; // nur gapfade-Signale
     const { time } = candle;
     const reason = candle.reason ?? {};
 

@@ -1,7 +1,7 @@
 Gesamtüberblick – Was macht die App?
 Eine simulierte Trading-Umgebung zur Analyse, Visualisierung und Bewertung von Intraday-Strategien (z. B. Hammer, SMA-Cross, Gap-Fade).
 
-Fokus: Strategie-Testen, Signal-Erkennung, Backtest-Auswertung (kein Live-Trading).
+Fokus: Strategie-Testen, Signal-Erkennung, Backtest-Auswertung (noch kein Live-Trading).
 
 Visualisierung über Chart.js, strukturierte Auswertung über Tabellen und Filter.
 
@@ -102,69 +102,6 @@ Volumenanalyse & weitere Indikatoren integrieren (MACD, Bollinger etc.).
 Machine Learning-Modul (z. B. Klassifikation von Candles).
 
 Live-Datenstreaming mit WebSocket oder Live API für Realtime-Tests.
-
--- TODO: Komplexität reduzieren & Projekt Umstrukturieren
-
-Ziele der Umstrukturierung
-Trennung von Fachlogik, Visualisierung, Daten und Strategie
-
-Klare Dateinamen nach Zweck & Kontext (nicht nach technischer Implementierung)
-
-Erweiterbarkeit für neue Strategien, Backtests, Datenquellen
-
-Wartbarkeit für neue Entwickler:innen
-
-NEUE STRUKTUR – Vorschlag
-plaintext
-Kopieren
-Bearbeiten
-/src
-├── core/ → Low-Level Kernlogik & Rechenmodelle
-│ ├── Trade.js → zentrales Datenmodell
-│ ├── orderManager.js
-│ ├── riskManager.js
-│ ├── tradeLogger.js
-│ ├── profitCalculator.js
-│ ├── config/ → Gebühren, Steuern, Debug
-│ └── tests/ → Nur Core-Tests (Trade, OrderManager etc.)
-│
-├── data/ → Datenquellen & Adapter
-│ ├── fetchIntradayData.js
-│ ├── mockFetchIntradayData.js
-│ ├── api/
-│ └── extractors/ → FeatureExtractor etc.
-│
-├── strategies/ → Strategie-Definition & Test-Runner
-│ ├── hammerStrategy.js
-│ ├── gapFadeStrategy.js
-│ ├── simulateHammer.js
-│ ├── simulateGapFade.js
-│ └── backtests/
-│ ├── runGapFadeBatch.js
-│ ├── strategySimulator.jsx
-│ └── testHelpers/
-│
-├── analysis/ → Signal-Erkennung + TA-Indikatoren
-│ ├── analyzeCandles.js
-│ ├── signals/
-│ │ ├── detectHammer.js
-│ │ ├── detectShootingStar.js
-│ ├── indicators/
-│ │ ├── rsi.js
-│ │ └── sma.js
-│ └── config/
-│
-├── ui/ → React-Komponenten & Visualisierung
-│ ├── components/
-│ │ ├── Chart/
-│ │ │ ├── BasicChart.jsx
-│ │ │ ├── Datasets/
-│ │ ├── Performance/
-│ │ │ ├── PerformanceSummary.jsx
-│ │ │ ├── PerformanceCharts.jsx
-│ ├── constants/ → signalIcons etc.
-│ ├── utils/ → formatCurrency, dateHelpers
-│ └── themes/ → Farben, Styles etc.
 
 Strategien & Analyse
 strategies/ enthält nur die Signal-Strategien, also deren Setup + Entry/Exit-Logik.

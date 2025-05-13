@@ -5,18 +5,20 @@
 
 import { calculateRSI } from "@/utils/indicators/rsiCalculator.js";
 import { calculateSMA } from "@/utils/indicators/movingAverageCalculator.js";
+
 import { detectHammer } from "@/utils/signals/detectHammer.js";
 import { detectHammerPlusRSI } from "@/utils/signals/detectHammerPlusRSI.js";
 import { detectShootingStar } from "@/utils/signals/detectShootingStar.js";
 import { detectSmaCrossWithRsi } from "@/utils/signals/detectSmaCrossWithRsi.js";
+import { detectGapFadeSignal } from "@/strategies/gapFade/detectGapFadeSignal.js";
 
 import { activeConfig } from "@/config/technicalAnalysisConfig.js";
 
 /**
  * Analysiert eine Liste von Candles mit den aktiven Strategien.
  * @param {Array} candles - Liste von Candles.
- * @param {Array} activeStrategies - Aktive Analyse-Strategien (z.B. hammer, shootingStar).
- * @returns {Array} - Analysierte Candles mit Signalen.
+ * @param {Array} activeStrategies - Aktive Analyse-Strategien (z.B. "hammer", "gapfade").
+ * @returns {Array} - Analysierte Candles mit RSI, SMA und Signalinformationen.
  */
 export function analyzeCandles(candles, activeStrategies) {
   const closes = candles.map((c) => c.close);
@@ -24,10 +26,15 @@ export function analyzeCandles(candles, activeStrategies) {
 
   const smaPeriods = activeConfig.movingAverages.map((ma) => ma.value);
   const smaResults = {};
-
   for (const period of smaPeriods) {
     smaResults[`sma${period}`] = calculateSMA(closes, period);
   }
+
+  // Falls gapfade aktiv ist, berechne Signale separat
+  const gapfadeSignals = activeStrategies.includes("gapfade")
+    ? detectGapFadeSignal(candles, rsiValues)
+    : [];
+
   return candles.map((candle, idx) => {
     const base = {
       ...candle,
@@ -43,16 +50,22 @@ export function analyzeCandles(candles, activeStrategies) {
     let signal = "Hold";
     const sources = [];
 
-    // ⭐ Shooting Star hat Priorität!
+    // Gapfade-Zuweisung (⚠️ wichtig: time vergleichen!)
+    const matchingGapSignal = gapfadeSignals.find((s) => s.time === base.time);
+    if (matchingGapSignal) {
+      signal = matchingGapSignal.type === "buy" ? "Buy" : "Sell";
+      sources.push("gapfade");
+      base.reason = matchingGapSignal.reason;
+    }
+
     if (activeStrategies.includes("shootingStar")) {
       const result = detectShootingStar(base);
       if (result !== "Hold") {
         signal = result;
-        sources.push("shootingstar"); // <<< lowercase ohne Leerzeichen
+        sources.push("shootingstar");
       }
     }
 
-    // Hammer wird nur geprüft, wenn nicht schon Shooting Star vorhanden
     if (
       activeStrategies.includes("hammer") &&
       !sources.includes("shootingstar")
@@ -60,25 +73,23 @@ export function analyzeCandles(candles, activeStrategies) {
       const result = detectHammer(base);
       if (result !== "Hold") {
         signal = result;
-        sources.push("hammer"); // <<< lowercase
+        sources.push("hammer");
       }
     }
 
-    // Hammer + RSI unabhängig
     if (activeStrategies.includes("hammerPlusRSI")) {
       const result = detectHammerPlusRSI(base);
       if (result !== "Hold") {
         signal = result;
-        sources.push("hammerplusrsi"); // <<< lowercase zusammen
+        sources.push("hammerplusrsi");
       }
     }
 
-    // SMA Cross unabhängig
     if (activeStrategies.includes("smaCrossWithRsi")) {
       const result = detectSmaCrossWithRsi(base);
       if (result !== "Hold") {
         signal = result;
-        sources.push("smacrosswithrsi"); // <<< lowercase zusammen
+        sources.push("smacrosswithrsi");
       }
     }
 

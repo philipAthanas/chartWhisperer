@@ -26,6 +26,7 @@ export const simulateGapFadeStrategy = {
   run: (candles, dateStr) => {
     console.log("🚀 Starte Gap-Fade-Strategie-Simulation...");
     console.log(`📅 Analysezeitraum: ${dateStr}`);
+    // Logging der Signal-Erkennung erfolgt innerhalb von detectGapFadeSignal.js
     orderManager.reset();
 
     const closes = candles.map((c) => c.close);
@@ -71,6 +72,7 @@ export const simulateGapFadeStrategy = {
 
     trade.reason = signal.reason;
     trade.date = dateStr;
+    trade.sources = ["gapfade"];
 
     tradeLogger.logTrade(trade);
 

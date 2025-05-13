@@ -78,7 +78,7 @@ export function detectGapFadeSignal(candles, rsiArray = []) {
       entryPrice,
       stopLoss,
       target,
-      strategyId: "gapFadeV1",
+      strategyId: "gapfade",
       reason: {
         gapPercent: +(gapPct * 100).toFixed(2),
         rsi2: +rsi.toFixed(2),

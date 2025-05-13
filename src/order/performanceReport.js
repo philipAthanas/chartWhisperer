@@ -16,6 +16,7 @@ export function calculatePerformance(trades) {
     return {
       analyzedDays: 0,
       signalDays: 0,
+      signalDates: [],
       totalTrades: 0,
       closedTrades: 0,
       winRate: 0,
@@ -34,9 +35,12 @@ export function calculatePerformance(trades) {
   const allDates = trades.map((t) => t.date).filter(Boolean);
   const uniqueDates = [...new Set(allDates)];
 
-  const signalDays = new Set(
-    trades.filter((t) => t.type !== "none").map((t) => t.date)
-  );
+  const signalDateArray = trades
+    .filter((t) => t.type !== "none")
+    .map((t) => t.date)
+    .filter(Boolean);
+
+  const uniqueSignalDates = [...new Set(signalDateArray)];
 
   const total = trades.length;
   const closed = trades.filter((t) => t.status === "closed");
@@ -69,7 +73,8 @@ export function calculatePerformance(trades) {
 
   return {
     analyzedDays: uniqueDates.length,
-    signalDays: signalDays.size,
+    signalDays: uniqueSignalDates.length,
+    signalDates: uniqueSignalDates, // 🆕 für die Anzeige in der UI
     totalTrades: total,
     closedTrades: closed.length,
     winRate: closed.length ? (wins.length / closed.length) * 100 : 0,
@@ -84,7 +89,6 @@ export function calculatePerformance(trades) {
     avgVolume,
   };
 }
-
 // 📅 Monatsübersicht
 export function calculateMonthlyAverages(trades) {
   const grouped = groupTradesByMonth(trades);

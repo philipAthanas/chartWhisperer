@@ -210,7 +210,10 @@ export default function PerformanceCharts({
           </div>
 
           <p>Tage analysiert: {stats.analyzedDays ?? "?"}</p>
-          <p>Tage mit Signal: {stats.signalDays ?? "0"}</p>
+          <p>
+            Tage mit Signal: {stats.signalDays} (
+            {stats.signalDates.map((d) => dayjs(d).format("MM-DD")).join(", ")})
+          </p>
           <p>Abgeschlossene Trades: {stats.closedTrades}</p>
           <p>Gewinnrate: {stats.winRate.toFixed(1)}%</p>
 

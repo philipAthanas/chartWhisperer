@@ -11,7 +11,6 @@ import {
 } from "chart.js";
 import "chartjs-adapter-date-fns";
 
-// import { fetchIntradayData } from "@/api/fetchIntradayData.js";
 import { mockFetchIntradayData as fetchIntradayData } from "@/api/mockFetchIntradayData";
 import { analyzeCandles } from "@/features/analyzeCandles.js";
 import { createCourseDotsDataset } from "@/features/createCourseDotsDataset.js";
@@ -20,10 +19,10 @@ import { createMovingAverageDataset } from "@/utils/indicators/movingAverageCalc
 import { createChartOptions } from "@/features/createChartOptions.js";
 import { activeConfig } from "@/config/technicalAnalysisConfig.js";
 import { createGapFadeDataset } from "@/features/createGapFadeDataset.js";
-
 import LoadingOrError from "./LoadingOrError.jsx";
 import { createSmaCrossDebugDataset } from "@/features/createSmaCrossDebugDataset.js";
 import { createStopLossDataset } from "@/features/createStopLossDataset.js";
+import { getGapFadeAnnotations } from "@/strategies/gapFade/getGapFadeAnnotations.js";
 
 ChartJS.register(
   LineElement,
@@ -54,57 +53,45 @@ export default function BasicChart({
 }) {
   const [candles, setCandles] = useState([]);
   const [analyzedCandles, setAnalyzedCandles] = useState([]);
-  // const [selectedCandle, setSelectedCandle] = useState(null); für spätere manuelle Nutzung lassen
+  console.log("[Debug] analyzedCandles:", analyzedCandles);
   const [symbol, setSymbol] = useState("SPY");
   const [interval, setInterval] = useState("15min");
   const [activeVisualStrategy, setActiveVisualStrategy] = useState("");
   const [chartData, setChartData] = useState({ labels: [], datasets: [] });
+  const [chartOptions, setChartOptions] = useState(() =>
+    createChartOptions(() => {}, [], viewMode)
+  );
   const [isLoading, setIsLoading] = useState(false);
 
-  const updateChartData = (reAnalyzedCandles) => {
+  const handleSelect = (candle) => {
+    onSelect?.(candle);
+  };
+
+  const updateChart = (candlesToUse) => {
     setChartData({
-      labels: reAnalyzedCandles.map((c) => c.time),
+      labels: candlesToUse.map((c) => c.time),
       datasets: [
-        createCourseDotsDataset(reAnalyzedCandles, symbol, interval),
-        createSignalDataset(reAnalyzedCandles, [activeVisualStrategy]),
-        createSmaCrossDebugDataset(reAnalyzedCandles),
-        createStopLossDataset(reAnalyzedCandles),
+        createCourseDotsDataset(candlesToUse, symbol, interval),
+        createSignalDataset(candlesToUse, [activeVisualStrategy]),
+        createSmaCrossDebugDataset(candlesToUse),
+        createStopLossDataset(candlesToUse),
         ...activeConfig.movingAverages.map((ma) =>
-          createMovingAverageDataset(reAnalyzedCandles, ma.value, ma.label)
+          createMovingAverageDataset(candlesToUse, ma.value, ma.label)
         ),
-        ...(activeVisualStrategy === "gapFadeV1"
-          ? createGapFadeDataset(reAnalyzedCandles)
+        ...(activeVisualStrategy === "gapFade"
+          ? createGapFadeDataset(candlesToUse)
           : []),
       ],
     });
-  };
 
-  const getChartTitle = () => {
-    const base = dayjs(date);
+    const annotations =
+      activeVisualStrategy === "gapFade"
+        ? getGapFadeAnnotations(candlesToUse)
+        : undefined;
 
-    if (viewMode === "day") {
-      return `📅 Anzeige: ${base.format("dddd, DD.MM.YYYY")} (Tagesansicht)`;
-    }
-
-    if (viewMode === "week") {
-      const monday = base.startOf("isoWeek");
-      const friday = base.startOf("isoWeek").add(4, "day");
-      return `📅 Anzeige: KW ${base.isoWeek()} – ${monday.format(
-        "DD.MM.YYYY"
-      )} bis ${friday.format("DD.MM.YYYY")} (Wochenansicht)`;
-    }
-
-    if (viewMode === "month") {
-      return `📅 Anzeige: ${base.format("MMMM YYYY")} (Monatsansicht)`;
-    }
-
-    return "";
-  };
-
-  // für spätere manuelle Nutzung lassen
-  const handleSelect = (candle) => {
-    // setSelectedCandle(candle);
-    onSelect?.(candle);
+    setChartOptions(
+      createChartOptions(handleSelect, candlesToUse, viewMode, annotations)
+    );
   };
 
   const getRangeDates = (baseDate) => {
@@ -115,15 +102,14 @@ export default function BasicChart({
       if (includePreviousDay) {
         const prev = new Date(base);
         prev.setDate(base.getDate() - 1);
-        dates.push(prev.toISOString().split("T")[0]); // Vortag
+        dates.push(prev.toISOString().split("T")[0]);
       }
-      dates.push(baseDate); // aktueller Tag
-      return dates;
+      dates.push(baseDate);
     }
 
     if (viewMode === "week") {
       const start = new Date(base);
-      start.setDate(start.getDate() - start.getDay() + 1); // Montag
+      start.setDate(start.getDate() - start.getDay() + 1);
       for (let i = 0; i < 5; i++) {
         const d = new Date(start);
         d.setDate(start.getDate() + i);
@@ -144,11 +130,27 @@ export default function BasicChart({
     return dates;
   };
 
+  const getChartTitle = () => {
+    const base = dayjs(date);
+    if (viewMode === "day") {
+      return `📅 Anzeige: ${base.format("dddd, DD.MM.YYYY")} (Tagesansicht)`;
+    }
+    if (viewMode === "week") {
+      const monday = base.startOf("isoWeek");
+      const friday = base.startOf("isoWeek").add(4, "day");
+      return `📅 Anzeige: KW ${base.isoWeek()} – ${monday.format(
+        "DD.MM.YYYY"
+      )} bis ${friday.format("DD.MM.YYYY")} (Wochenansicht)`;
+    }
+    if (viewMode === "month") {
+      return `📅 Anzeige: ${base.format("MMMM YYYY")} (Monatsansicht)`;
+    }
+    return "";
+  };
+
   useEffect(() => {
     const loadData = async () => {
       if (!date) return;
-      console.log("🔁 Lade Daten für:", date, viewMode);
-      // console.log(`🧪 [Mock] Verwende ${filtered.length} Kerzen für ${symbol} am ${date}`);
       setIsLoading(true);
 
       const dates = getRangeDates(date);
@@ -163,12 +165,12 @@ export default function BasicChart({
         }
       }
 
-      setCandles(allData); // ⬅ wichtig für den späteren Strategy-Effekt
-      console.log("📊 Chart erhält Candles:", allData);
-      const analyzed = analyzeCandles(allData, [activeVisualStrategy]);
+      const strategies = activeVisualStrategy ? [activeVisualStrategy] : [];
+      const analyzed = analyzeCandles(allData, strategies);
+
       setCandles(allData);
       setAnalyzedCandles(analyzed);
-      updateChartData(analyzed);
+      updateChart(analyzed);
       onLoad?.(analyzed);
       setIsLoading(false);
     };
@@ -178,22 +180,19 @@ export default function BasicChart({
 
   useEffect(() => {
     if (candles.length > 0) {
-      const reAnalyzed = analyzeCandles(
-        candles,
-        activeVisualStrategy ? [activeVisualStrategy] : []
+      const strategies = activeVisualStrategy ? [activeVisualStrategy] : [];
+      const reAnalyzed = analyzeCandles(candles, strategies);
+
+      console.log(
+        "[Debug] GapFade Candles:",
+        reAnalyzed.filter((c) => c.sources?.includes("gapfade"))
       );
+      console.log("[Debug] GapFade Dataset:", createGapFadeDataset(reAnalyzed));
+
       setAnalyzedCandles(reAnalyzed);
-      updateChartData(reAnalyzed);
+      updateChart(reAnalyzed);
     }
-  }, [activeVisualStrategy, candles]);
-
-  useEffect(() => {
-    console.log("🔁 Lade Daten für:", date, viewMode);
-  }, [date, viewMode]);
-
-  useEffect(() => {
-    console.log("📊 [BasicChart] TRIGGER: ", { date, viewMode });
-  }, [date, viewMode]);
+  }, [activeVisualStrategy]);
 
   return (
     <div className="container">
@@ -204,7 +203,6 @@ export default function BasicChart({
           <label>Symbol:</label>
           <select value={symbol} onChange={(e) => setSymbol(e.target.value)}>
             <option value="SPY">S&P 500 (SPY)</option>
-            {/* Weitere Symbole nach Bedarf */}
           </select>
         </div>
 
@@ -225,14 +223,15 @@ export default function BasicChart({
             value={activeVisualStrategy}
             onChange={(e) => setActiveVisualStrategy(e.target.value)}>
             <option value="">– keine –</option>
-            <option value="gapFadeV1">Gap Fade</option>
+            <option value="gapFade">Gap Fade</option>
             <option value="hammer">Hammer</option>
-            <option value="hammer+rsi">Hammer + RSI</option>
+            <option value="hammerPlusRSI">Hammer + RSI</option>
             <option value="shootingStar">Shooting Star</option>
-            <option value="smaCross+rsi">SMA Cross + RSI</option>
+            <option value="smaCrossWithRsi">SMA Cross + RSI</option>
           </select>
         </div>
       </div>
+
       <h4 style={{ color: "#facc15", marginBottom: "0.5rem" }}>
         {getChartTitle()}
       </h4>
@@ -241,14 +240,7 @@ export default function BasicChart({
 
       {!isLoading && chartData?.datasets?.length > 0 && (
         <div className="chart-container">
-          <Line
-            data={chartData}
-            options={createChartOptions(
-              handleSelect,
-              analyzedCandles,
-              viewMode
-            )}
-          />
+          <Line data={chartData} options={chartOptions} />
         </div>
       )}
     </div>
