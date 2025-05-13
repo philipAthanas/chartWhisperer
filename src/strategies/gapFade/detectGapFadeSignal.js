@@ -58,22 +58,22 @@ export function detectGapFadeSignal(candles, rsiArray = []) {
     });
     if (!isValidGap) continue;
 
-    const direction = isUpGap ? "sell" : "buy";
+    const direction = isUpGap ? "Sell" : "Buy";
     const entryPrice = confirm.close;
     const stopLoss =
-      direction === "sell"
+      direction === "Sell"
         ? Math.max(confirm.high, confirm.open)
         : Math.min(confirm.low, confirm.open);
     const risk = Math.abs(entryPrice - stopLoss);
     const target =
-      direction === "sell"
+      direction === "Sell"
         ? entryPrice - config.riskMultiple * risk
         : entryPrice + config.riskMultiple * risk;
 
     const pattern = hammer ? "hammer" : "doji";
 
     signals.push({
-      time: confirm.time,
+      time: new Date(confirm.time).toISOString(),
       type: direction,
       entryPrice,
       stopLoss,
@@ -83,7 +83,7 @@ export function detectGapFadeSignal(candles, rsiArray = []) {
         gapPercent: +(gapPct * 100).toFixed(2),
         rsi2: +rsi.toFixed(2),
         pattern,
-        entryCandle: confirm,
+        entryCandle: { ...confirm, time: new Date(confirm.time).toISOString() },
       },
     });
   }

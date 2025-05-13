@@ -22,7 +22,7 @@ import { activeConfig } from "@/config/technicalAnalysisConfig.js";
  */
 export function analyzeCandles(candles, activeStrategies) {
   const closes = candles.map((c) => c.close);
-  const rsiValues = calculateRSI(closes);
+  const rsiValues = calculateRSI(closes, activeConfig.rsi?.period ?? 7);
 
   const smaPeriods = activeConfig.movingAverages.map((ma) => ma.value);
   const smaResults = {};
@@ -38,6 +38,7 @@ export function analyzeCandles(candles, activeStrategies) {
   return candles.map((candle, idx) => {
     const base = {
       ...candle,
+      time: new Date(candle.time).toISOString(),
       rsi: rsiValues[idx] ?? null,
       ...Object.fromEntries(
         smaPeriods.map((period) => [

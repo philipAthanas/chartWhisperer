@@ -10,51 +10,52 @@ import { signalIcons } from "../../constants/signalIcons.js";
  * @returns {Object} ChartJS Dataset
  */
 export function createSignalDataset(candles, activeStrategies) {
+  const filteredCandles = candles.filter((candle) => {
+    if (candle.signal === "Hold") return false;
+    if (!Array.isArray(candle.sources)) return false;
+
+    const normalizedSources = candle.sources.map((s) =>
+      s.toLowerCase().replace(/\s+/g, "")
+    );
+    const normalizedStrategies = activeStrategies.map((s) =>
+      s.toLowerCase().replace(/\s+/g, "")
+    );
+
+    return normalizedSources.some((source) =>
+      normalizedStrategies.includes(source)
+    );
+  });
+
+  console.log("[SignalDataset] Filtered Candles:", filteredCandles);
+
   return {
     label: "Signale",
-    data: candles
-      .filter((candle) => {
-        if (candle.signal === "Hold") return false;
-        if (!Array.isArray(candle.sources)) return false;
+    data: filteredCandles.map((candle) => {
+      let yAdjusted = candle.close;
 
-        const normalizedSources = candle.sources.map((s) =>
-          s.toLowerCase().replace(/\s+/g, "")
-        );
-        const normalizedStrategies = activeStrategies.map((s) =>
-          s.toLowerCase().replace(/\s+/g, "")
-        );
+      if (candle.signal === "Buy") {
+        yAdjusted += candle.close * 0.0002;
+      } else if (candle.signal === "Sell") {
+        yAdjusted -= candle.close * 0.0002;
+      }
 
-        return normalizedSources.some((source) =>
-          normalizedStrategies.includes(source)
-        );
-      })
-      .map((candle) => {
-        let yAdjusted = candle.close;
-
-        if (candle.signal === "Buy") {
-          yAdjusted += candle.close * 0.0002; // +0.2% nach oben
-        } else if (candle.signal === "Sell") {
-          yAdjusted -= candle.close * 0.0002; // -0.2% nach unten
-        }
-
-        return {
-          x: candle.time,
-          y: yAdjusted, // 👈 Versetzter Wert
-          signal: candle.signal,
-          sources: candle.sources,
-          open: candle.open,
-          close: candle.close,
-          high: candle.high,
-          low: candle.low,
-          rsi: candle.rsi,
-        };
-      }),
+      return {
+        x: candle.time,
+        y: yAdjusted,
+        signal: candle.signal,
+        sources: candle.sources,
+        open: candle.open,
+        close: candle.close,
+        high: candle.high,
+        low: candle.low,
+        rsi: candle.rsi,
+      };
+    }),
     parsing: false,
     type: "scatter",
     showLine: false,
-    backgroundColor: "transparent", // ✅ wichtig für SVG!
-    borderColor: "transparent", // ✅ wichtig für SVG!
-
+    backgroundColor: "transparent",
+    borderColor: "transparent",
     pointStyle: (ctx) => {
       const point = ctx.raw;
       if (!point) return "circle";
@@ -64,6 +65,8 @@ export function createSignalDataset(candles, activeStrategies) {
       );
 
       if (point.signal === "Buy") {
+        if (normalizedSources.some((s) => s.includes("gapfade")))
+          return "triangle";
         if (normalizedSources.some((s) => s.includes("smacross")))
           return signalIcons.smaCrossBuy;
         if (normalizedSources.some((s) => s.includes("hammer")))
@@ -72,6 +75,8 @@ export function createSignalDataset(candles, activeStrategies) {
       }
 
       if (point.signal === "Sell") {
+        if (normalizedSources.some((s) => s.includes("gapfade")))
+          return "rectRotated";
         if (normalizedSources.some((s) => s.includes("shootingstar")))
           return signalIcons.shootingStar;
         if (normalizedSources.some((s) => s.includes("smacross")))
@@ -101,6 +106,9 @@ export function createSignalDataset(candles, activeStrategies) {
           return "#38bdf8"; // Hellblau SMA Buy
         if (normalizedSources.some((s) => s.includes("hammer")))
           return "#22c55e"; // Grün Hammer Buy
+        if (normalizedSources.includes("gapfade")) {
+          return point.signal === "Buy" ? "#0ea5e9" : "#f43f5e"; // Hellblau / Rot
+        }
         return "#22c55e"; // Standard Buy
       }
 

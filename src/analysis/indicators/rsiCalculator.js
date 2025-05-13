@@ -8,7 +8,7 @@
  * @param {number} period - Standard: 14
  * @returns {Array} RSI-Werte in Prozent (0–100), gleiche Länge wie candles (erste Einträge können null sein)
  */
-export function calculateRSI(closes, period = 14) {
+export function calculateRSI(closes, period = 7) {
   if (closes.length < period) {
     return closes.map(() => null); // Zuwenig Daten ➔ Nur Nulls
   }

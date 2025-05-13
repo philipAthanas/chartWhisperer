@@ -18,7 +18,7 @@ export const realConfig = {
     wickToBodyRatio: 2.0,
   },
   rsi: {
-    period: 14,
+    period: 5,
   },
   smaCross: {
     overbought: 70,
@@ -48,7 +48,7 @@ export const testConfig = {
     wickToBodyRatio: 0.8,
   },
   rsi: {
-    period: 7,
+    period: 5,
   },
   smaCross: {
     overbought: 55,

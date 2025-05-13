@@ -86,14 +86,14 @@ export default function BasicChart({
         ...activeConfig.movingAverages.map((ma) =>
           createMovingAverageDataset(candlesToUse, ma.value, ma.label)
         ),
-        ...(activeVisualStrategy === "gapFade"
+        ...(activeVisualStrategy === "gapfade"
           ? createGapFadeDataset(candlesToUse)
           : []),
       ],
     });
 
     const annotations =
-      activeVisualStrategy === "gapFade"
+      activeVisualStrategy === "gapfade"
         ? getGapFadeAnnotations(candlesToUse)
         : undefined;
 
@@ -192,10 +192,10 @@ export default function BasicChart({
       const reAnalyzed = analyzeCandles(candles, strategies);
 
       console.log(
-        "[Debug] GapFade Candles:",
+        "[Debug] gapfade Candles:",
         reAnalyzed.filter((c) => c.sources?.includes("gapfade"))
       );
-      console.log("[Debug] GapFade Dataset:", createGapFadeDataset(reAnalyzed));
+      console.log("[Debug] gapfade Dataset:", createGapFadeDataset(reAnalyzed));
 
       setAnalyzedCandles(reAnalyzed);
       updateChart(reAnalyzed);
@@ -231,7 +231,7 @@ export default function BasicChart({
             value={activeVisualStrategy}
             onChange={(e) => setActiveVisualStrategy(e.target.value)}>
             <option value="">– keine –</option>
-            <option value="gapFade">Gap Fade</option>
+            <option value="gapfade">Gap Fade</option>
             <option value="hammer">Hammer</option>
             <option value="hammerPlusRSI">Hammer + RSI</option>
             <option value="shootingStar">Shooting Star</option>

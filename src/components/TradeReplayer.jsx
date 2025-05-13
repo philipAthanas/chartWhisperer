@@ -119,7 +119,8 @@ export default function TradeReplayer() {
       setMonthlySummary(monthly);
 
       setDone(true);
-      setCurrentChartView({ date: tested[tested.length - 1], mode: "day" }); // letzte getestete anzeigen
+      setCurrentChartView({ date: "2025-05-06", mode: "day" });
+      // setCurrentChartView({ date: tested[tested.length - 1], mode: "day" }); // letzte getestete anzeigen
     };
 
     runTest();

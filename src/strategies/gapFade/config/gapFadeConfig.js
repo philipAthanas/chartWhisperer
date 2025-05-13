@@ -4,7 +4,7 @@
 // Parameter für Gap-Fade-Strategie v1 nach John F. Carter
 
 export const gapFadeConfig = {
-  gapFadeV1: {
+  gapFade: {
     gapThreshold: 0.005, // 0.5 %
     rsi: {
       overbought: 85,
