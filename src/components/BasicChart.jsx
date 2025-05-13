@@ -27,9 +27,14 @@ import { createStopLossDataset } from "../features/stops/createStopLossDataset.j
 // Strategie-spezifisches Visualisierungshilfsmittel
 import { getGapFadeAnnotations } from "../strategies/gapFade/visuals/getGapFadeAnnotations.js";
 import { createGapFadeDataset } from "../strategies/gapFade/visuals/createGapFadeDataset.js";
+import { createSyntheticPreviousClose } from "../strategies/gapFade/utils/generateSyntheticCandle.js";
+
 // UI-Komponente
 import LoadingOrError from "./LoadingOrError.jsx";
 import { activeConfig } from "@/config/technicalAnalysisConfig.js";
+
+// Utils
+import { groupCandlesByDate } from "@/utils/groupByDate.js";
 
 // Zeitformatierung
 import dayjs from "dayjs";
@@ -165,7 +170,13 @@ export default function BasicChart({
       const allData = [];
 
       for (const d of dates) {
-        const response = await fetchIntradayData(symbol, interval, d);
+        const response = await fetchIntradayData(symbol, interval, d, {
+          includePreviousDay:
+            includePreviousDay &&
+            activeVisualStrategy === "gapfade" &&
+            d === date,
+        });
+
         if (response.success && Array.isArray(response.data)) {
           allData.push(...response.data);
         } else {
@@ -173,10 +184,55 @@ export default function BasicChart({
         }
       }
 
+      // Gruppieren nach YYYY-MM-DD
+      const grouped = groupCandlesByDate(allData);
+      const todayCandles = grouped[date] ?? [];
+
+      // ➕ Synthetische Candle für Gap-Fade
+      if (
+        includePreviousDay &&
+        grouped &&
+        Object.keys(grouped).length > 1 &&
+        activeVisualStrategy === "gapfade"
+      ) {
+        const previousDay = Object.keys(grouped)
+          .filter((d) => d < date)
+          .sort()
+          .pop();
+
+        const prevDayCandles = grouped[previousDay];
+        const lastPrevCandle = prevDayCandles?.[prevDayCandles.length - 1];
+
+        if (lastPrevCandle) {
+          const synthetic = createSyntheticPreviousClose(lastPrevCandle);
+          todayCandles.unshift(synthetic);
+        }
+      }
+
       const strategies = activeVisualStrategy ? [activeVisualStrategy] : [];
       const analyzed = analyzeCandles(allData, strategies);
 
-      setCandles(allData);
+      if (
+        includePreviousDay &&
+        grouped &&
+        Object.keys(grouped).length > 1 &&
+        activeVisualStrategy === "gapfade"
+      ) {
+        const previousDay = Object.keys(grouped)
+          .filter((d) => d < date)
+          .sort()
+          .pop();
+
+        const prevDayCandles = grouped[previousDay];
+        const lastPrevCandle = prevDayCandles?.[prevDayCandles.length - 1];
+
+        if (lastPrevCandle) {
+          const synthetic = createSyntheticPreviousClose(lastPrevCandle);
+          todayCandles.unshift(synthetic); // virtuelle Kerze voranstellen
+        }
+      }
+
+      setCandles(todayCandles);
       setAnalyzedCandles(analyzed);
       updateChart(analyzed);
       onLoad?.(analyzed);

@@ -55,7 +55,14 @@ export const mockIntradayData = [
     close: 106.2,
     volume: 1000,
   },
-
+  {
+    time: "2025-05-05T13:30:00",
+    open: 100,
+    high: 101,
+    low: 99.5,
+    close: 100,
+    volume: 800,
+  },
   {
     time: "2025-05-06T09:35:00", // Hammer
     open: 106.2,
@@ -86,16 +93,27 @@ export const mockIntradayData = [
 
 // Validierung direkt im DEV-Modus
 if (import.meta.env?.DEV) {
-  const config = gapFadeConfig.gapFadeV1;
+  const config = gapFadeConfig.gapFade;
   const closes = mockIntradayData.map((c) => c.close);
   const rsiArr = calculateRSI(closes, 2);
 
-  const prev = mockIntradayData[0];
-  const open = mockIntradayData[1];
-  const confirm = mockIntradayData[2];
+  // 🔍 Finde den letzten Candle vom Vortag
+  const prevDay = "2025-05-05";
+  const currentDay = "2025-05-06";
+
+  const prevDayCandles = mockIntradayData.filter((c) =>
+    c.time.startsWith(prevDay)
+  );
+  const currentDayCandles = mockIntradayData.filter((c) =>
+    c.time.startsWith(currentDay)
+  );
+
+  const prev = prevDayCandles.at(-1); // letzter vom Vortag
+  const open = currentDayCandles[0]; // erster vom aktuellen Tag
+  const confirm = currentDayCandles[1]; // Bestätigungskerze danach
 
   const gap = (open.open - prev.close) / prev.close;
-  const rsi = rsiArr[1];
+  const rsi = rsiArr[mockIntradayData.indexOf(open)];
   const hammer = detectHammer(confirm) !== "Hold";
   const doji = detectDoji(confirm) !== "Hold";
 

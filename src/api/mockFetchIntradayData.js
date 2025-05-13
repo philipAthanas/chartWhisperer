@@ -12,24 +12,49 @@ import dayjs from "dayjs";
  * @param {string} date - Angefragtes Datum (YYYY-MM-DD)
  * @returns {Promise<{success: boolean, data?: Array, message?: string}>}
  */
-export async function mockFetchIntradayData(symbol, interval, date) {
+export async function mockFetchIntradayData(
+  symbol,
+  interval,
+  date,
+  options = {}
+) {
+  const { includePreviousDay = false } = options;
   console.log(`🔵 [MockFetch] Loading data for ${symbol} on ${date}`);
 
-  // Filtern nach dem Datum
-  const filtered = mockIntradayData.filter(
+  // Alle Mockdaten durchsuchen
+  const allData = mockIntradayData;
+
+  // Haupt-Tag-Daten
+  const dayData = allData.filter(
     (entry) => dayjs(entry.time).format("YYYY-MM-DD") === date
   );
-  console.log(`🧪 Mock-Daten gefiltert für ${date}:`, filtered);
-  if (filtered.length === 0 || filtered.every((e) => e.open === 0)) {
-    // 👉 Entweder keine Daten oder nur "Dummy"-Null-Daten
+
+  // Optional: letzte Candle vom Vortag laden
+  let combined = [...dayData];
+  if (includePreviousDay) {
+    const prevDay = dayjs(date).subtract(1, "day").format("YYYY-MM-DD");
+    const prevDayCandles = allData.filter(
+      (entry) => dayjs(entry.time).format("YYYY-MM-DD") === prevDay
+    );
+    const lastPrevCandle = prevDayCandles
+      .sort((a, b) => new Date(a.time) - new Date(b.time))
+      .pop();
+
+    if (lastPrevCandle) {
+      combined.unshift({ ...lastPrevCandle, synthetic: true });
+    }
+  }
+
+  console.log(`🧪 Mock-Daten gefiltert für ${date}:`, combined);
+  if (combined.length === 0 || combined.every((e) => e.open === 0)) {
     return {
       success: false,
       message: "Keine Börsendaten für dieses Datum verfügbar (Wochenende?)",
     };
   }
 
-  // Normaler Erfolg
-  const candles = filtered.map((entry) => {
+  // Formatierung
+  const candles = combined.map((entry) => {
     const parsedTime = new Date(entry.time);
     const isValid = !isNaN(parsedTime.getTime());
 
@@ -44,6 +69,7 @@ export async function mockFetchIntradayData(symbol, interval, date) {
       low: parseFloat(entry.low),
       close: parseFloat(entry.close),
       volume: parseFloat(entry.volume),
+      ...(entry.synthetic ? { synthetic: true } : {}), // Markiere ggf.
     };
   });
 

@@ -1,19 +1,13 @@
 // /strategies/test-strategies/simulateGapFadeStrategy.js
 // Führt eine simulierte Ausführung der Gap-Fade-Strategie durch
 // Basierend auf Entry/Exit-Logik von detectGapFadeSignal.js
-
 import { orderManager } from "@/core/orderManager.js";
 import { tradeLogger } from "@/core/tradeLogger.js";
-import { detectGapFadeSignal } from "./detectGapFadeSignal.js";
+import { detectGapFadeSignal } from "@/strategies/gapFade/detectGapFadeSignal.js";
 import { calculateRSI } from "@/analysis/indicators/rsiCalculator.js";
-
+import { createSyntheticPreviousClose } from "@/strategies/gapFade/utils/generateSyntheticCandle.js";
+import { activeConfig } from "@/config/technicalAnalysisConfig.js";
 import dayjs from "dayjs";
-
-/**
- * Simuliert eine Gap-Fade-Strategie für einen gegebenen Candle-Satz
- * @param {Array} candles - Intraday-Candles
- * @param {string} dateStr - z.B. "2025-05-07"
- */
 
 export const simulateGapFadeStrategy = {
   config: {
@@ -23,27 +17,51 @@ export const simulateGapFadeStrategy = {
     end: "2025-05-10",
   },
 
-  run: (candles, dateStr) => {
+  run: (allCandles, dateStr) => {
     console.log("🚀 Starte Gap-Fade-Strategie-Simulation...");
     console.log(`📅 Analysezeitraum: ${dateStr}`);
-    // Logging der Signal-Erkennung erfolgt innerhalb von detectGapFadeSignal.js
     orderManager.reset();
 
-    const closes = candles.map((c) => c.close);
-    console.log("📉 Closes:", closes);
+    const targetDate = dayjs(dateStr).format("YYYY-MM-DD");
+    const previousDate = dayjs(dateStr).subtract(1, "day").format("YYYY-MM-DD");
 
-    const useDummyRSI = true;
-    const rsi = useDummyRSI ? [null, 90, 88] : calculateRSI(closes, 2);
+    const todayCandles = allCandles.filter(
+      (c) => dayjs(c.time).format("YYYY-MM-DD") === targetDate
+    );
 
-    console.log("📈 Verwendeter RSI: ", rsi);
+    const prevDayCandles = allCandles.filter(
+      (c) => dayjs(c.time).format("YYYY-MM-DD") === previousDate
+    );
 
-    if (!useDummyRSI && closes.length < 3) {
-      console.warn("⚠️ Zu wenige Candles für RSI-Berechnung:", closes);
+    let enrichedCandles = [...todayCandles];
+
+    if (prevDayCandles.length > 0) {
+      const lastPrevCandle = prevDayCandles.at(-1);
+      const synthetic = createSyntheticPreviousClose(lastPrevCandle);
+
+      if (synthetic) {
+        const exists = todayCandles.some((c) => c.time === synthetic.time);
+        if (!exists) {
+          enrichedCandles = [synthetic, ...todayCandles];
+        }
+      }
+    }
+
+    if (enrichedCandles.length < 3) {
+      console.warn("⚠️ Nicht genug Candles für Gap-Fade-Erkennung");
       return;
     }
 
-    const signals = detectGapFadeSignal(candles, rsi);
-    console.log("🧪 Candles:", candles.slice(0, 3));
+    const closes = enrichedCandles.map((c) => c.close);
+    console.log("📉 Closes:", closes);
+
+    const rsiPeriod = activeConfig.rsi?.period ?? 5;
+    const rsi = calculateRSI(closes, rsiPeriod);
+    console.log("📈 Verwendeter RSI: ", rsi);
+
+    const signals = detectGapFadeSignal(enrichedCandles, rsi);
+
+    console.log("🧪 Candles:", enrichedCandles.slice(0, 3));
     console.log("🧪 RSI-Werte:", rsi.slice(0, 3));
 
     if (signals.length === 0) {
@@ -52,10 +70,10 @@ export const simulateGapFadeStrategy = {
     }
 
     const signal = signals[0];
-    console.log("📦 Eingehende Candles:", candles);
+    console.log("📦 Eingehende Candles:", enrichedCandles);
 
     const trade = orderManager.openTrade({
-      symbol: "SPY",
+      symbol: simulateGapFadeStrategy.config.symbol,
       type: signal.type,
       entryPrice: signal.entryPrice,
       stopLossPrice: signal.stopLoss,
@@ -73,7 +91,6 @@ export const simulateGapFadeStrategy = {
     trade.reason = signal.reason;
     trade.date = dateStr;
     trade.sources = ["gapfade"];
-
     tradeLogger.logTrade(trade);
 
     console.log("✅ Gap-Fade Trade abgeschlossen:");

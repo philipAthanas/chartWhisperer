@@ -6,7 +6,7 @@ import { detectHammer } from "@/analysis/signals/detectHammer.js";
 import { detectDoji } from "@/analysis/signals/detectDoji.js";
 import { gapFadeConfig } from "./config/gapFadeConfig.js";
 
-const config = gapFadeConfig.gapFadeV1;
+const config = gapFadeConfig.gapFade;
 
 function calculateGapPercent(open, prevClose) {
   return (open - prevClose) / prevClose;
