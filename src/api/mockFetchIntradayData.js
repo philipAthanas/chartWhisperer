@@ -3,8 +3,11 @@
 // Wird von BasicChart.jsx & anderen Komponenten genutzt, um historische Candles zu laden.
 // Wichtig für Tests & UI-Darstellung ohne echte API.
 
-import { mockIntradayData } from "@/data/mockIntradayData";
+import { mockIntradayData } from "@/data/mockIntradayData.js";
+import { mockSignalTestData } from "../data/mockSignalTestData.js";
+
 import dayjs from "dayjs";
+
 /**
  * Simuliert einen API-Call, der Intraday-Daten zurückgibt oder Fehler bei Wochenenden.
  * @param {string} symbol - Börsensymbol (z.B. SPY)
@@ -22,12 +25,16 @@ export async function mockFetchIntradayData(
   console.log(`🔵 [MockFetch] Loading data for ${symbol} on ${date}`);
 
   // Alle Mockdaten durchsuchen
-  const allData = mockIntradayData;
+  // const allData = mockIntradayData;
+  const allData =
+    symbol === "SIGNALTEST" ? mockSignalTestData : mockIntradayData;
 
   // Haupt-Tag-Daten
   const dayData = allData.filter(
     (entry) => dayjs(entry.time).format("YYYY-MM-DD") === date
   );
+
+  // console.log(allData.map((e) => e.time));
 
   // Optional: letzte Candle vom Vortag laden
   let combined = [...dayData];

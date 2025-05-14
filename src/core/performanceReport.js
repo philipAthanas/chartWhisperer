@@ -10,9 +10,9 @@ dayjs.extend(isoWeek);
 
 // 📈 Hauptauswertung
 export function calculatePerformance(trades) {
-  console.log("📥 calculatePerformance() input trades:", trades);
+  // console.log("📥 calculatePerformance() input trades:", trades);
   if (!Array.isArray(trades) || trades.length === 0) {
-    console.warn("⚠️ Keine gültigen Trades zur Auswertung");
+    // console.warn("⚠️ Keine gültigen Trades zur Auswertung");
     return {
       analyzedDays: 0,
       signalDays: 0,
@@ -167,7 +167,7 @@ export function calculateDailySummary(trades) {
 export function groupTradesByWeek(trades) {
   if (!Array.isArray(trades)) return [];
 
-  console.log("🧪 groupTradesByWeek INPUT:", trades);
+  // console.log("🧪 groupTradesByWeek INPUT:", trades);
 
   const weeklyMap = {};
 
@@ -194,7 +194,7 @@ export function groupTradesByWeek(trades) {
     };
   });
 
-  console.log("✅ groupTradesByWeek RESULT:", result);
+  // console.log("✅ groupTradesByWeek RESULT:", result);
   return result.sort((a, b) => Number(a.week) - Number(b.week));
 }
 

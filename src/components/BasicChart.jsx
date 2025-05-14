@@ -66,6 +66,8 @@ const ALWAYS_ON_SIGNALS = [
 
 export default function BasicChart({
   date,
+  symbol = "SPY",
+  onSymbolChange,
   viewMode = "day",
   onSelect,
   onLoad,
@@ -74,7 +76,7 @@ export default function BasicChart({
   const [candles, setCandles] = useState([]);
   const [analyzedCandles, setAnalyzedCandles] = useState([]);
   console.log("[Debug] analyzedCandles:", analyzedCandles);
-  const [symbol, setSymbol] = useState("SPY");
+
   const [interval, setInterval] = useState("15min");
   const [activeVisualStrategy, setActiveVisualStrategy] = useState("gapfade");
   const [chartData, setChartData] = useState({ labels: [], datasets: [] });
@@ -272,11 +274,13 @@ export default function BasicChart({
       <div className="chart-params">
         <div className="param-group">
           <label>Symbol:</label>
-          <select value={symbol} onChange={(e) => setSymbol(e.target.value)}>
+          <select
+            value={symbol}
+            onChange={(e) => onSymbolChange?.(e.target.value)}>
             <option value="SPY">S&P 500 (SPY)</option>
+            <option value="SIGNALTEST">🧪 Signal-Testdaten</option>
           </select>
         </div>
-
         <div className="param-group">
           <label>Intervall:</label>
           <select

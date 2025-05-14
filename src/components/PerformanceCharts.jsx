@@ -99,7 +99,7 @@ export default function PerformanceCharts({
       );
     }
 
-    console.log("📊 [Performance] Gefilterte Trades:", filtered);
+    // console.log("📊 [Performance] Gefilterte Trades:", filtered);
     return calculatePerformance(filtered);
   }, [allTrades, timeframe, selectedDay, selectedWeek, selectedMonth]);
 
