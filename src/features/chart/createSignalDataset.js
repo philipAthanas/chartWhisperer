@@ -4,6 +4,7 @@
 // – Moving Averages (SMA10, SMA50, etc.)
 
 import { Chart as ChartJS, PointElement } from "chart.js";
+import { getPointStyle, getSignalColor } from "./signalStyles.js";
 
 ChartJS.register(PointElement);
 
@@ -33,69 +34,23 @@ export const createSignalDataset = (candles) => ({
   parsing: false,
   type: "scatter",
   showLine: false,
-  pointStyle: (ctx) => {
+
+  pointStyle: (ctx) => getPointStyle(ctx.raw),
+  pointBackgroundColor: (ctx) => getSignalColor(ctx.raw),
+  pointBorderColor: (ctx) => getSignalColor(ctx.raw),
+
+  pointRadius: (ctx) => {
     const point = ctx.raw;
-    if (!point) return false;
-
-    // Buy-Signale
-    if (point.signal === "Buy") {
-      if (point.sources?.includes("smaCross")) {
-        return "cross"; // ➕ Kreuz für SMA Buy
-      }
-      return "triangle"; // ▲ normales grünes Dreieck
-    }
-
-    // Sell-Signale
-    if (point.signal === "Sell") {
-      if (point.sources?.includes("smaCross")) {
-        return "crossRotated"; // ➕ rotes Kreuz für SMA Sell
-      }
-      if (point.sources?.includes("shootingStar")) {
-        return "star"; // ✶ Stern für Shooting Star
-      }
-      if (point.sources?.includes("hammer")) {
-        return (ctx2) => {
-          const {
-            ctx: canvasCtx,
-            x,
-            y,
-          } = ctx2.chart.getDatasetMeta(ctx2.datasetIndex).data[ctx2.dataIndex];
-          canvasCtx.save();
-          canvasCtx.translate(x, y);
-          canvasCtx.rotate(Math.PI); // 180°
-          canvasCtx.beginPath();
-          canvasCtx.moveTo(0, -5);
-          canvasCtx.lineTo(5, 5);
-          canvasCtx.lineTo(-5, 5);
-          canvasCtx.closePath();
-          canvasCtx.fillStyle = "red";
-          canvasCtx.fill();
-          canvasCtx.restore();
-          return false; // Zeichnung übernehmen
-        };
-      }
-    }
-
-    return false;
+    if (!point) return 0;
+    if (point.sources?.includes("gapfade")) return 10;
+    return 8;
   },
-  pointBackgroundColor: (ctx) => {
+  pointHoverRadius: (ctx) => {
     const point = ctx.raw;
-    if (!point) return "transparent";
-
-    if (point.signal === "Buy") return "green";
-    if (point.signal === "Sell") return "red";
-    return "transparent";
+    if (!point) return 0;
+    if (point.sources?.includes("gapfade")) return 12;
+    return 10;
   },
-  pointBorderColor: (ctx) => {
-    const point = ctx.raw;
-    if (!point) return "transparent";
-
-    if (point.signal === "Buy") return "green";
-    if (point.signal === "Sell") return "red";
-    return "transparent";
-  },
-  pointRadius: 8,
-  pointHoverRadius: 10,
 });
 
 // 📈 Kurslinie + kleine Punkte

@@ -16,5 +16,11 @@ export function createCourseDotsDataset(candles, symbol, interval) {
     tension: 0.4,
     pointStyle: "circle",
     fill: false,
+
+    pointBackgroundColor: (ctx) => {
+      const point = ctx.raw;
+      if (!point) return "#facc15";
+      return point.isSynthetic ? "gray" : "#facc15";
+    },
   };
 }

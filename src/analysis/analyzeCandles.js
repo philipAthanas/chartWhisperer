@@ -51,8 +51,14 @@ export function analyzeCandles(candles, activeStrategies) {
     let signal = "Hold";
     const sources = [];
 
+    console.log("🔍 Vergleiche GapFade", {
+      baseTime: base.time,
+      allGapTimes: gapfadeSignals.map((s) => s.time),
+    });
     // Gapfade-Zuweisung (⚠️ wichtig: time vergleichen!)
-    const matchingGapSignal = gapfadeSignals.find((s) => s.time === base.time);
+    const matchingGapSignal = gapfadeSignals.find(
+      (s) => new Date(s.time).getTime() === new Date(base.time).getTime()
+    );
     if (matchingGapSignal) {
       signal = matchingGapSignal.type === "buy" ? "Buy" : "Sell";
       sources.push("gapfade");

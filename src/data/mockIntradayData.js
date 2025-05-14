@@ -89,6 +89,43 @@ export const mockIntradayData = [
     close: 106,
     volume: 950,
   },
+  // 🧪 2025-05-07: Hammer Buy Candle
+  {
+    time: "2025-05-07T09:30:00",
+    open: 100,
+    high: 101,
+    low: 98.5,
+    close: 100.8, // Close nahe High ⇒ Hammer
+    volume: 1200,
+  },
+
+  // 🧪 2025-05-07: Shooting Star Sell Candle
+  {
+    time: "2025-05-07T09:45:00",
+    open: 101.2,
+    high: 102.5,
+    low: 101,
+    close: 101.3, // Close nahe Low ⇒ Shooting Star
+    volume: 1100,
+  },
+
+  // 🧪 2025-05-07: Neutrale Candle (kein Signal)
+  {
+    time: "2025-05-07T10:00:00",
+    open: 101.3,
+    high: 101.6,
+    low: 101.1,
+    close: 101.4,
+    volume: 900,
+  },
+  {
+    time: "2025-05-07T10:15:00",
+    open: 101.5,
+    high: 102,
+    low: 100.3,
+    close: 100.9, // Close nicht ganz am Hoch ⇒ schwacher Hammer
+    volume: 1000,
+  },
 ];
 
 // Validierung direkt im DEV-Modus
