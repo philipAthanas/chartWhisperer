@@ -54,7 +54,6 @@ export function createSignalDataset(candles, activeStrategies) {
     parsing: false,
     type: "scatter",
     showLine: false,
-    backgroundColor: "transparent",
     borderColor: "transparent",
     pointStyle: (ctx) => {
       const point = ctx.raw;
@@ -101,6 +100,7 @@ export function createSignalDataset(candles, activeStrategies) {
         return "transparent"; // ⭐ Keine Überlagerung bei SVG
       }
 
+      // 🟢 BUY-Signale
       if (point.signal === "Buy") {
         if (normalizedSources.some((s) => s.includes("smacross")))
           return "#38bdf8"; // Hellblau SMA Buy
@@ -112,6 +112,7 @@ export function createSignalDataset(candles, activeStrategies) {
         return "#22c55e"; // Standard Buy
       }
 
+      // 🔴 SELL-Signale
       if (point.signal === "Sell") {
         if (normalizedSources.some((s) => s.includes("smacross")))
           return "#fb923c"; // Orange SMA Sell
@@ -138,7 +139,10 @@ export function createSignalDataset(candles, activeStrategies) {
       return "transparent"; // Alle anderen ebenfalls
     },
 
-    pointRadius: 12,
+    pointRadius: (ctx) => {
+      const sources = ctx.raw?.sources ?? [];
+      return sources.includes("gapfade") ? 14 : 12;
+    },
     pointHoverRadius: 14,
   };
 }

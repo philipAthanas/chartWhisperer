@@ -57,6 +57,13 @@ dayjs.extend(weekday);
 dayjs.extend(localizedFormat);
 dayjs.locale("de");
 
+const ALWAYS_ON_SIGNALS = [
+  "hammer",
+  "hammerplusrsi",
+  "shootingstar",
+  "smacrosswithrsi",
+];
+
 export default function BasicChart({
   date,
   viewMode = "day",
@@ -69,7 +76,7 @@ export default function BasicChart({
   console.log("[Debug] analyzedCandles:", analyzedCandles);
   const [symbol, setSymbol] = useState("SPY");
   const [interval, setInterval] = useState("15min");
-  const [activeVisualStrategy, setActiveVisualStrategy] = useState("");
+  const [activeVisualStrategy, setActiveVisualStrategy] = useState("gapfade");
   const [chartData, setChartData] = useState({ labels: [], datasets: [] });
   const [chartOptions, setChartOptions] = useState(() =>
     createChartOptions(() => {}, [], viewMode)
@@ -85,7 +92,7 @@ export default function BasicChart({
       labels: candlesToUse.map((c) => c.time),
       datasets: [
         createCourseDotsDataset(candlesToUse, symbol, interval),
-        createSignalDataset(candlesToUse, [activeVisualStrategy]),
+        createSignalDataset(candlesToUse, ["gapfade", ...ALWAYS_ON_SIGNALS]),
         createSmaCrossDebugDataset(candlesToUse),
         createStopLossDataset(candlesToUse),
         ...activeConfig.movingAverages.map((ma) =>
@@ -209,7 +216,7 @@ export default function BasicChart({
         }
       }
 
-      const strategies = activeVisualStrategy ? [activeVisualStrategy] : [];
+      const strategies = ["gapfade", ...ALWAYS_ON_SIGNALS];
       const analyzed = analyzeCandles(allData, strategies);
 
       if (
@@ -282,16 +289,12 @@ export default function BasicChart({
         </div>
 
         <div className="param-group">
-          <label>📌 Signal-Muster anzeigen:</label>
+          <label>📌 Strategie-Modus:</label>
           <select
             value={activeVisualStrategy}
             onChange={(e) => setActiveVisualStrategy(e.target.value)}>
-            <option value="">– keine –</option>
             <option value="gapfade">Gap Fade</option>
-            <option value="hammer">Hammer</option>
-            <option value="hammerPlusRSI">Hammer + RSI</option>
-            <option value="shootingStar">Shooting Star</option>
-            <option value="smaCrossWithRsi">SMA Cross + RSI</option>
+            <option value="">Keine Strategie gewählt</option>
           </select>
         </div>
       </div>

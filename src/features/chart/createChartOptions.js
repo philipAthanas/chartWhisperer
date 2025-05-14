@@ -64,7 +64,12 @@ export function createChartOptions(
             return getSignalTooltipLabel(point, value);
           },
           title: function (context) {
-            return getSignalTooltipTitle(context[0].parsed.x);
+            const raw = context?.[0]?.raw;
+            const x = context?.[0]?.parsed?.x;
+            if (context?.[0]?.dataset?.label === "Signale" && raw && x) {
+              return getSignalTooltipTitle(x);
+            }
+            return null;
           },
         },
         bodyColor: "#facc15",

@@ -65,39 +65,29 @@ export function analyzeCandles(candles, activeStrategies) {
       base.reason = matchingGapSignal.reason;
     }
 
-    if (activeStrategies.includes("shootingStar")) {
-      const result = detectShootingStar(base);
-      if (result !== "Hold") {
-        signal = result;
-        sources.push("shootingstar");
-      }
+    const hammerResult = detectHammer(base);
+    if (hammerResult !== "Hold") {
+      signal = hammerResult;
+      sources.push("hammer");
     }
 
-    if (
-      activeStrategies.includes("hammer") &&
-      !sources.includes("shootingstar")
-    ) {
-      const result = detectHammer(base);
-      if (result !== "Hold") {
-        signal = result;
-        sources.push("hammer");
-      }
+    const shootingResult = detectShootingStar(base);
+    if (shootingResult !== "Hold") {
+      signal = shootingResult;
+      sources.push("shootingStar");
     }
 
-    if (activeStrategies.includes("hammerPlusRSI")) {
-      const result = detectHammerPlusRSI(base);
-      if (result !== "Hold") {
-        signal = result;
-        sources.push("hammerplusrsi");
-      }
+    const smaCrossResult = detectSmaCrossWithRsi(base);
+    if (smaCrossResult !== "Hold") {
+      signal = smaCrossResult;
+      sources.push("smaCross");
     }
 
-    if (activeStrategies.includes("smaCrossWithRsi")) {
-      const result = detectSmaCrossWithRsi(base);
-      if (result !== "Hold") {
-        signal = result;
-        sources.push("smacrosswithrsi");
-      }
+    // Optional: hammerPlusRsi kannst du kombinieren oder extra behandeln
+    const hammerPlusRsiResult = detectHammerPlusRSI(base);
+    if (hammerPlusRsiResult !== "Hold") {
+      signal = hammerPlusRsiResult;
+      sources.push("hammerplusrsi");
     }
 
     return { ...base, signal, sources };

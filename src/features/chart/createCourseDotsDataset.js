@@ -18,9 +18,8 @@ export function createCourseDotsDataset(candles, symbol, interval) {
     fill: false,
 
     pointBackgroundColor: (ctx) => {
-      const point = ctx.raw;
-      if (!point) return "#facc15";
-      return point.isSynthetic ? "gray" : "#facc15";
+      const point = ctx?.raw;
+      return point?.isSynthetic ? "gray" : "#facc15";
     },
   };
 }

@@ -28,7 +28,7 @@ export function createSmaCrossDebugDataset(candles) {
     backgroundColor: (ctx) => {
       const point = ctx.raw;
       if (!point) return "transparent";
-      return point.type === "Buy" ? "#38bdf8" : "#fb923c"; // Blau für Buy, Orange für Sell
+      return point.signal === "Buy" ? "#38bdf8" : "#fb923c"; // Blau für Buy, Orange für Sell
     },
     borderColor: "transparent",
     pointRadius: 8,

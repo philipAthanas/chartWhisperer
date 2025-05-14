@@ -12,7 +12,7 @@ export function createStopLossDataset(analyzedCandles) {
     label: "StopLoss",
     data: stopPoints,
     pointRadius: 4,
-    pointStyle: "triangle",
+    pointStyle: "rectRotated",
     backgroundColor: "#f87171", // rot
     borderWidth: 0,
     showLine: false,
