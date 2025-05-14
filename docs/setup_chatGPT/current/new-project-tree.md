@@ -71,7 +71,10 @@
 │ ├── chart/
 │ │ ├── createChartOptions.js
 │ │ ├── createCourseDotsDataset.js
-│ │ └── VisualSignals.js
+│ │ └── createSignalDatasetgnals.js
+| │ └── signalStyles.js
+| │ └── signalTooltips.js
+| |
 │ ├── signals/
 │ │ ├── createSignalDataset.js
 │ │ └── createSmaCrossDebugDataset.js
@@ -83,13 +86,14 @@
 │ ├── gapFadeStrategy.js
 │ ├── detectGapFadeSignal.js
 │ ├── simulateGapFadeStrategy.js
-│ ├── getGapFadeAnnotations.js
+
 │ ├── runGapFadeBatch.js
 │ ├── config/
 │ │ ├── gapFadeConfig.js
 │ │ └── gapFadeMeta.js
 │ ├── visuals/
 │ │ └── createGapFadeDataset.js
+│ │ └── getGapFadeAnnotations.js
 │ └── tests/
 │ └── gapFadeTest.js
 │
