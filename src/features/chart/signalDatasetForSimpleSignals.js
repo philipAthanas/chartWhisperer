@@ -1,5 +1,5 @@
-import { getPointStyle, getSignalColor } from "../chart/signalStyles.js";
-
+import { getSignalColor } from "../chart/signalStyles.js";
+import { signalIcons } from "@/constants/signalIcons.js";
 /**
  * Erstellt ein ChartJS-Dataset für einfache technische Signale (z.B. hammer, doji).
  * Diese sind vom Typ "Hold", zeigen aber strategierelevante Muster.
@@ -12,12 +12,13 @@ const SIMPLE_SIGNALS = [
   "doji",
   "morningstar",
   "eveningstar",
-  // ...füge weitere hinzu, falls du sie später ergänzt
+  // ...weitere später
 ];
 
 export function signalDatasetForSimpleSignals(candles) {
-  console.log("[BuySell] Alle Candles:", candles);
-  const strategySet = new Set(SIMPLE_SIGNALS);
+  const strategySet = new Set(
+    SIMPLE_SIGNALS.map((s) => s.toLowerCase().replace(/\s+/g, ""))
+  );
 
   const filtered = candles.filter((candle) => {
     if (candle.signal !== "Hold") return false;
@@ -43,7 +44,17 @@ export function signalDatasetForSimpleSignals(candles) {
     showLine: false,
     pointRadius: 6,
     pointHoverRadius: 8,
-    pointStyle: (ctx) => getPointStyle(ctx.raw),
+    pointStyle: (ctx) => {
+      const sources = (ctx.raw?.sources ?? [])
+        .map((x) => x.toLowerCase().replace(/\s+/g, ""))
+        .join(",");
+
+      if (sources.includes("hammerplusrsi") || sources.includes("hammer"))
+        return signalIcons.hammerBuy;
+      if (sources.includes("shootingstar")) return signalIcons.shootingStar;
+
+      return "circle";
+    },
     pointBackgroundColor: (ctx) => getSignalColor(ctx.raw),
     pointBorderColor: "#333",
   };

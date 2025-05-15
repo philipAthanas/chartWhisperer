@@ -18,7 +18,7 @@ export function createAllChartDatasets(
   return [
     createCourseDotsDataset(candles, symbol, interval),
     signalDatasetForBuySell(candles, activeStrategies),
-    signalDatasetForSimpleSignals(candles, activeStrategies),
+    signalDatasetForSimpleSignals(candles), // ✅ nur candles
     createSmaCrossDebugDataset(candles),
     createStopLossDataset(candles),
     ...config.movingAverages.map((ma) =>

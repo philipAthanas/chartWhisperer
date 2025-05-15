@@ -15,9 +15,11 @@ export function signalDatasetForBuySell(candles, activeStrategies = []) {
     if (!Array.isArray(c.sources)) return false;
 
     const sources = c.sources.map((s) => s.toLowerCase().replace(/\s+/g, ""));
+
     return sources.some((s) => strategySet.has(s));
   });
 
+  console.log("[BuySell] Visualisiere:", filtered);
   return {
     label: "Signale",
     data: filtered.map((c) => ({
@@ -32,17 +34,23 @@ export function signalDatasetForBuySell(candles, activeStrategies = []) {
     showLine: false,
     pointStyle: (ctx) => {
       const s = ctx.raw?.sources?.join(",") ?? "";
-      if (ctx.raw.signal === "Buy") {
-        if (s.includes("gapfade")) return "triangle";
+      const { signal } = ctx.raw;
+
+      if (signal === "Buy") {
+        if (s.includes("gapfade")) return signalIcons.buy;
         if (s.includes("hammer")) return signalIcons.hammerBuy;
         if (s.includes("smacross")) return signalIcons.smaCrossBuy;
         return signalIcons.buy;
       }
-      if (ctx.raw.signal === "Sell") {
-        if (s.includes("gapfade")) return "rectRotated";
+
+      if (signal === "Sell") {
+        if (s.includes("gapfade")) return signalIcons.sell;
         if (s.includes("shootingstar")) return signalIcons.shootingStar;
+        if (s.includes("hammer")) return signalIcons.hammerSell;
+        if (s.includes("smacross")) return signalIcons.smaCrossSell;
         return signalIcons.sell;
       }
+
       return "circle";
     },
     pointBackgroundColor: (ctx) =>
