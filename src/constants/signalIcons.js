@@ -15,9 +15,9 @@ import smaCrossSellUrl from "@/assets/sma-cross-sell.svg?url";
 export const signalIcons = {
   buy: createImage(buyTriangleUrl),
   sell: createImage(sellTriangleUrl),
-  hammerBuy: createImage(hammerBuyUrl),
-  hammerSell: createImage(hammerSellUrl),
-  shootingStar: createImage(shootingStarUrl),
-  smaCrossBuy: createImage(smaCrossBuyUrl),
-  smaCrossSell: createImage(smaCrossSellUrl),
+  "hammer-buy": createImage(hammerBuyUrl),
+  "hammer-sell": createImage(hammerSellUrl),
+  "shootingstar-sell": createImage(shootingStarUrl),
+  "smacross-buy": createImage(smaCrossBuyUrl),
+  "smacross-sell": createImage(smaCrossSellUrl),
 };

@@ -72,6 +72,7 @@ export default function BasicChart({
 
   const [interval, setInterval] = useState("15min");
   const [activeVisualStrategy, setActiveVisualStrategy] = useState("");
+  console.log(activeVisualStrategy);
   const [chartData, setChartData] = useState({ labels: [], datasets: [] });
   const [chartOptions, setChartOptions] = useState(() =>
     createChartOptions(() => {}, [], viewMode)
@@ -203,7 +204,7 @@ export default function BasicChart({
         : [...ALWAYS_ON_SIGNALS];
 
       const analyzed = analyzeCandles(allData, strategies);
-
+      console.log(strategies);
       setAnalyzedCandles(analyzed);
       updateChart(analyzed);
       onLoad?.(analyzed);

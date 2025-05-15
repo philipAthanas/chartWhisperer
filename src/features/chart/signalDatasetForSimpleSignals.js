@@ -1,10 +1,9 @@
 import { getSignalColor } from "../chart/signalStyles.js";
 import { signalIcons } from "@/constants/signalIcons.js";
-/**
- * Erstellt ein ChartJS-Dataset für einfache technische Signale (z.B. hammer, doji).
- * Diese sind vom Typ "Hold", zeigen aber strategierelevante Muster.
- */
 
+/**
+ * Erstellt ein ChartJS-Dataset für einfache technische Signale (z.B. hammer, doji, shooting star).
+ */
 const SIMPLE_SIGNALS = [
   "hammer",
   "hammerplusrsi",
@@ -12,7 +11,6 @@ const SIMPLE_SIGNALS = [
   "doji",
   "morningstar",
   "eveningstar",
-  // ...weitere später
 ];
 
 export function signalDatasetForSimpleSignals(candles) {
@@ -21,39 +19,44 @@ export function signalDatasetForSimpleSignals(candles) {
   );
 
   const filtered = candles.filter((candle) => {
-    if (candle.signal !== "Hold") return false;
     if (!Array.isArray(candle.sources)) return false;
-
-    const sources = candle.sources.map((s) =>
-      s.toLowerCase().replace(/\s+/g, "")
-    );
-
-    return sources.some((s) => strategySet.has(s));
+    return candle.sources.some((s) => strategySet.has(s.toLowerCase()));
   });
 
   console.log("[SimpleSignals] Visualisiere folgende Kerzen:", filtered);
 
   return {
     label: "Signalmarker",
-    data: filtered.map((c) => ({
-      x: c.time,
-      y: c.close,
-      sources: c.sources,
-    })),
+    data: filtered.map((c) => {
+      const price = c.close;
+      const offset = price * 0.015; // 0.5 % über dem Close
+
+      return {
+        x: c.time,
+        y: c.signal === "Sell" ? price - offset : price + offset, // oben für Buy, unten für Sell
+        signal: c.signal,
+        sources: c.sources,
+        reason: c.reason,
+        originalY: price, // optional für Tooltip
+      };
+    }),
     type: "scatter",
     showLine: false,
-    pointRadius: 6,
-    pointHoverRadius: 8,
+    pointRadius: 8,
+    pointHoverRadius: 12,
     pointStyle: (ctx) => {
-      const sources = (ctx.raw?.sources ?? [])
-        .map((x) => x.toLowerCase().replace(/\s+/g, ""))
-        .join(",");
+      const raw = ctx.raw;
+      const sources = (raw?.sources ?? []).map((x) =>
+        x.toLowerCase().replace(/\s+/g, "")
+      );
+      const signalType = raw?.signal?.toLowerCase(); // buy / sell / hold
 
-      if (sources.includes("hammerplusrsi") || sources.includes("hammer"))
-        return signalIcons.hammerBuy;
-      if (sources.includes("shootingstar")) return signalIcons.shootingStar;
+      // Wähle ersten gültigen einfachen Signalnamen
+      const matchedSignal = sources.find((s) => strategySet.has(s));
+      if (!matchedSignal || !signalType) return "circle";
 
-      return "circle";
+      const iconKey = `${matchedSignal}-${signalType}`;
+      return signalIcons[iconKey] || signalIcons[matchedSignal] || "circle";
     },
     pointBackgroundColor: (ctx) => getSignalColor(ctx.raw),
     pointBorderColor: "#333",
