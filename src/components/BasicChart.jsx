@@ -26,9 +26,6 @@ import { createStopLossDataset } from "../features/stops/createStopLossDataset.j
 
 // Strategie-spezifisches
 
-import { createGapFadeDataset } from "../strategies/gapFade/chart/createGapFadeDataset.js";
-import { createSyntheticPreviousClose } from "../strategies/gapFade/utils/generateSyntheticCandle.js";
-
 // UI-Komponente
 import LoadingOrError from "./LoadingOrError.jsx";
 import { activeConfig } from "@/config/technicalAnalysisConfig.js";
@@ -74,7 +71,7 @@ export default function BasicChart({
   onLoad,
   includePreviousDay = false,
 }) {
-  const [candles, setCandles] = useState([]);
+  // const [candles, setCandles] = useState([]);
   const [analyzedCandles, setAnalyzedCandles] = useState([]);
   console.log("[Debug] analyzedCandles:", analyzedCandles);
 
@@ -185,12 +182,13 @@ export default function BasicChart({
       const dates = getRangeDates(date);
       const allData = [];
 
+      const requiresPreviousDay =
+        visualStrategyManager[activeVisualStrategy]?.requiresPreviousDay;
+
       for (const d of dates) {
         const response = await fetchIntradayData(symbol, interval, d, {
           includePreviousDay:
-            includePreviousDay &&
-            activeVisualStrategy === "gapfade" &&
-            d === date,
+            includePreviousDay && requiresPreviousDay && d === date,
         });
 
         if (response.success && Array.isArray(response.data)) {
@@ -200,57 +198,21 @@ export default function BasicChart({
         }
       }
 
-      // Gruppieren nach YYYY-MM-DD
       const grouped = groupCandlesByDate(allData);
-      const todayCandles = grouped[date] ?? [];
+      let _todayCandles = grouped[date] ?? [];
 
-      // ➕ Synthetische Candle für Gap-Fade
-      if (
-        includePreviousDay &&
-        grouped &&
-        Object.keys(grouped).length > 1 &&
-        activeVisualStrategy === "gapfade"
-      ) {
-        const previousDay = Object.keys(grouped)
-          .filter((d) => d < date)
-          .sort()
-          .pop();
+      const injectVisualPreprocessing =
+        visualStrategyManager[activeVisualStrategy]?.injectSyntheticCandles;
 
-        const prevDayCandles = grouped[previousDay];
-        const lastPrevCandle = prevDayCandles?.[prevDayCandles.length - 1];
-
-        if (lastPrevCandle) {
-          const synthetic = createSyntheticPreviousClose(lastPrevCandle);
-          todayCandles.unshift(synthetic);
-        }
+      if (injectVisualPreprocessing) {
+        _todayCandles = injectVisualPreprocessing(_todayCandles, grouped, date);
       }
-
       const strategies = activeVisualStrategy
         ? [activeVisualStrategy, ...ALWAYS_ON_SIGNALS]
         : [...ALWAYS_ON_SIGNALS];
+
       const analyzed = analyzeCandles(allData, strategies);
 
-      if (
-        includePreviousDay &&
-        grouped &&
-        Object.keys(grouped).length > 1 &&
-        activeVisualStrategy === "gapfade"
-      ) {
-        const previousDay = Object.keys(grouped)
-          .filter((d) => d < date)
-          .sort()
-          .pop();
-
-        const prevDayCandles = grouped[previousDay];
-        const lastPrevCandle = prevDayCandles?.[prevDayCandles.length - 1];
-
-        if (lastPrevCandle) {
-          const synthetic = createSyntheticPreviousClose(lastPrevCandle);
-          todayCandles.unshift(synthetic); // virtuelle Kerze voranstellen
-        }
-      }
-
-      setCandles(todayCandles);
       setAnalyzedCandles(analyzed);
       updateChart(analyzed);
       onLoad?.(analyzed);
@@ -258,23 +220,7 @@ export default function BasicChart({
     };
 
     loadData();
-  }, [date, symbol, interval, viewMode]);
-
-  useEffect(() => {
-    if (candles.length > 0) {
-      const strategies = activeVisualStrategy ? [activeVisualStrategy] : [];
-      const reAnalyzed = analyzeCandles(candles, strategies);
-
-      console.log(
-        "[Debug] gapfade Candles:",
-        reAnalyzed.filter((c) => c.sources?.includes("gapfade"))
-      );
-      console.log("[Debug] gapfade Dataset:", createGapFadeDataset(reAnalyzed));
-
-      setAnalyzedCandles(reAnalyzed);
-      updateChart(reAnalyzed);
-    }
-  }, [activeVisualStrategy]);
+  }, [date, symbol, interval, viewMode, activeVisualStrategy]);
 
   return (
     <div className="container">

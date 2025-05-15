@@ -1,13 +1,12 @@
-import { createGapFadeDataset } from "@/strategies/gapfade/chart/createGapFadeDataset.js";
-import { getGapFadeAnnotations } from "@/strategies/gapfade/chart/getGapFadeAnnotations.js";
+import {
+  getGapFadeVisuals,
+  injectSyntheticCandles,
+} from "../../strategies/gapfade/chart/getGapFadeVisuals.js";
 
 export const visualStrategyManager = {
   gapfade: {
-    getChartVisuals: (candles) => ({
-      datasets: createGapFadeDataset(candles),
-      annotations: getGapFadeAnnotations(candles),
-    }),
     requiresPreviousDay: true,
+    getChartVisuals: getGapFadeVisuals,
+    injectSyntheticCandles,
   },
-  // Weitere Strategien folgen hier mit gleicher Struktur
 };

@@ -98,6 +98,7 @@
 │ │ └── createGapFadeDataset.js
 │ │ └── getGapFadeAnnotations.js
 │ │ └── generateSyntheticCandle.js
+│ │ └── getGapFadeVisuals.js
 │ └── tests/
 │ └── gapFadeTest.js
 │
