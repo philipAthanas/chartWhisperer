@@ -21,6 +21,13 @@ export const tradeLogger = {
       return;
     }
 
+    // 🛡 Zeitfelder absichern (verhindert spätere dayjs-Fehler)
+    const nowIso = new Date().toISOString();
+    trade.time = trade.time ?? trade.timestamp ?? nowIso;
+    trade.timestamp = trade.timestamp ?? trade.time;
+    trade.exitTime =
+      trade.exitTime ?? (trade.status === "closed" ? trade.timestamp : null);
+
     // 👉 Spezialfall: Kein Trade erkannt – nur "neutrale" Felder zulassen
     if (trade.type === "none") {
       const logEntry = {

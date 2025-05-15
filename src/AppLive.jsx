@@ -9,7 +9,8 @@ import { mockSignalTestData } from "./data/mockSignalTestData.js";
 import { getLastAvailableDate } from "./utils/getLastAvailableDate.js";
 import { tradeLogger } from "./core/tradeLogger.js";
 import { calculatePerformance } from "./core/performanceReport.js";
-import { analyzeCandles } from "./analysis/analyzeCandles.js";
+// import { analyzeCandles } from "./analysis/analyzeCandles.js";
+import { simulateHammerStrategy } from "./tests/signals/simulateHammerStrategy.js";
 
 export default function AppLive() {
   const [date, setDate] = useState(null);
@@ -31,6 +32,7 @@ export default function AppLive() {
         "15min",
         fallbackDate
       );
+
       if (!finalRes.success || !finalRes.data?.length) {
         console.warn("⚠️ Keine Candles gefunden.");
         return;
@@ -45,36 +47,45 @@ export default function AppLive() {
         "smacrosswithrsi",
       ];
 
-      const analyzed = analyzeCandles(finalRes.data, activeStrategies);
       tradeLogger.clearLog();
 
-      analyzed.forEach((c) => {
-        const type = c.signal ?? "none";
-        if (type !== "Hold" && type !== "none") {
-          tradeLogger.logTrade({
-            time: c.time,
-            symbol: "SIGNALTEST",
-            type,
-            entryPrice: c.close,
-            quantity: 1,
-            source: c.sources,
-          });
-        } else {
-          tradeLogger.logTrade({
-            timestamp: c.time,
-            symbol: "SIGNALTEST",
-            type: "none",
-            date: fallbackDate,
-            reason: "Kein gültiges Signal",
-            source: c.sources,
-          });
-        }
-      });
+      // const { analyzed } = simulateHammerStrategy(
+      //   finalRes.data,
+      //   activeStrategies
+      // );
+      const { trades } = simulateHammerStrategy(
+        finalRes.data,
+        activeStrategies
+      );
+      setAnalyzedCandles(trades);
+
+      // analyzed.forEach((c) => {
+      //   const type = c.signal ?? "none";
+      //   if (type !== "Hold" && type !== "none") {
+      //     tradeLogger.logTrade({
+      //       time: c.time,
+      //       symbol: "SIGNALTEST",
+      //       type,
+      //       entryPrice: c.close,
+      //       quantity: 1,
+      //       source: c.sources,
+      //     });
+      //   } else {
+      //     tradeLogger.logTrade({
+      //       timestamp: c.time,
+      //       symbol: "SIGNALTEST",
+      //       type: "none",
+      //       date: fallbackDate,
+      //       reason: "Kein gültiges Signal",
+      //       source: c.sources,
+      //     });
+      //   }
+      // });
 
       setDate(fallbackDate);
       setTestedDates([fallbackDate]);
-      const updatedStats = calculatePerformance(tradeLogger.getLoggedTrades());
-      setStats(updatedStats);
+      calculatePerformance(tradeLogger.getLoggedTrades());
+      setStats(calculatePerformance(trades));
     };
 
     init();

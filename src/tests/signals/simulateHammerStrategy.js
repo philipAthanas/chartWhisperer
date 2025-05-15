@@ -5,6 +5,7 @@
 import { analyzeCandles } from "@/analysis/analyzeCandles.js";
 import { orderManager } from "../../core/orderManager.js";
 import { tradeLogger } from "../../core/tradeLogger.js";
+import { forceCloseOpenTrades } from "@/utils/forceCloseOpenTrades";
 
 const STRATEGY_SETTINGS = {
   stopLossPercent: 0.02, // 2% SL
@@ -15,6 +16,15 @@ const STRATEGY_SETTINGS = {
 
 export function simulateHammerStrategy(rawCandles, dateStr) {
   const analyzed = analyzeCandles(rawCandles, STRATEGY_SETTINGS.activeSignals);
+
+  if (!Array.isArray(analyzed)) {
+    console.error(
+      "❌ FEHLER: analyzeCandles hat kein Array geliefert!",
+      analyzed
+    );
+    return { analyzed: [] }; // Fallback, um App nicht crashen zu lassen
+  }
+
   orderManager.reset();
 
   let tradeOpened = false;
@@ -84,30 +94,8 @@ export function simulateHammerStrategy(rawCandles, dateStr) {
   }
 
   // 🚪 Am Tagesende: alle offenen Trades schließen
-  for (const trade of orderManager.getOpenTrades()) {
-    const lastCandle = analyzed[analyzed.length - 1];
-    const pnl = orderManager.closeTrade(
-      trade,
-      lastCandle.close,
-      lastCandle.time
-    );
-    trade.pnl = pnl;
-    tradeLogger.logTrade(trade);
-  }
+  forceCloseOpenTrades(orderManager.getOpenTrades(), analyzed);
 
-  // function logDetectedSignals(candles) {
-  //   candles.forEach((c) => {
-  //     if (c.signal !== "Hold") {
-  //       console.log("🔍 Signal:", {
-  //         time: c.time,
-  //         signal: c.signal,
-  //         sources: c.sources,
-  //       });
-  //     }
-  //   });
-  // }
-
-  // logDetectedSignals(analyzed);
-
-  return { analyzed };
+  const closedTrades = tradeLogger.getLoggedTrades();
+  return { analyzed, trades: closedTrades };
 }

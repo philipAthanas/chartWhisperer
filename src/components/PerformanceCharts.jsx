@@ -30,7 +30,7 @@ export default function PerformanceCharts({
   selectedDay = { selectedDay },
   selectedWeek,
   selectedMonth,
-  setSelectedDay = { setSelectedDay },
+  setSelectedDay,
   setSelectedWeek,
   setSelectedMonth,
   currency,
@@ -46,6 +46,7 @@ export default function PerformanceCharts({
   }, [timeframe, selectedDay, testedDates]);
 
   const tradeObjects = useMemo(() => {
+    console.log("🔍 Alle analysierten Trades:", analyzedCandles);
     return analyzedCandles.filter((t) => {
       const valid = isRealTrade(t) && dayjs(t.exitTime).isValid();
       if (!valid) {
@@ -133,7 +134,7 @@ export default function PerformanceCharts({
       );
     } else if (timeframe === "month" && selectedMonth) {
       trades = tradeObjects.filter(
-        (t) => dayjs(getTradeTime(t)).format("YYYY-MM-DD") === selectedMonth
+        (t) => dayjs(getTradeTime(t)).format("YYYY-MM") === selectedMonth
       );
     }
 
