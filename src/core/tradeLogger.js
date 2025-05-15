@@ -24,11 +24,12 @@ export const tradeLogger = {
     // 👉 Spezialfall: Kein Trade erkannt – nur "neutrale" Felder zulassen
     if (trade.type === "none") {
       const logEntry = {
-        timestamp: trade.timestamp ?? new Date().toISOString(),
+        time: trade.time ?? new Date().toISOString(),
+        timestamp: trade.time ?? new Date().toISOString(), // optional, legacy
+        date: new Date(trade.time ?? new Date()).toISOString().split("T")[0],
         symbol: trade.symbol ?? "UNKNOWN",
         type: "none",
         status: "no-trade",
-        date: trade.date,
         reason: trade.reason ?? "Kein Signal erkannt",
         source: trade.source ?? "Unbekannt",
         pnl: 0,

@@ -2,18 +2,19 @@
 // Wird für Monatsauswertungen wie durchschnittlicher Gewinn verwendet.
 
 import dayjs from "dayjs";
+import { getTradeTime } from "@/utils/getTradeTime";
 
 export function groupTradesByMonth(trades) {
   const groups = {};
 
   trades.forEach((t) => {
-    const time = t.timestamp || t.time;
+    const time = getTradeTime(t);
     if (!time || !dayjs(time).isValid()) {
       console.warn("⚠️ Ungültiger Timestamp übersprungen:", t);
       return;
     }
 
-    const key = dayjs(t.timestamp).format("YYYY-MM");
+    const key = dayjs(time).format("YYYY-MM");
 
     if (!groups[key]) {
       groups[key] = [];

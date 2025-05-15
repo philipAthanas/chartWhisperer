@@ -13,9 +13,12 @@ export default function PerformanceSummary({
   testedDates = [],
   analyzedCandles = [],
 }) {
+  const defaultDay =
+    testedDates.length > 0 ? testedDates[testedDates.length - 1] : "";
+
   const [currency, setCurrency] = useState("EUR");
-  const [timeframe, setTimeframe] = useState("");
-  const [selectedDay, setSelectedDay] = useState("");
+  const [timeframe, setTimeframe] = useState("day");
+  const [selectedDay, setSelectedDay] = useState(defaultDay);
   const [selectedWeek, setSelectedWeek] = useState("");
   const [selectedMonth, setSelectedMonth] = useState("");
 

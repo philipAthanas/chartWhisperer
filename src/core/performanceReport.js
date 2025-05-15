@@ -119,8 +119,7 @@ export function calculateDailySummary(trades) {
 
   for (const trade of trades) {
     const date =
-      trade.date ??
-      dayjs(trade.exitTime || trade.timestamp).format("YYYY-MM-DD");
+      trade.date ?? dayjs(trade.exitTime || trade.time).format("YYYY-MM-DD");
 
     if (!grouped.has(date)) {
       grouped.set(date, {
@@ -242,5 +241,5 @@ function calculateAverageEntryVolume(trades) {
 export function filterTradesSince(trades, days = 1) {
   const cutoff = new Date();
   cutoff.setDate(cutoff.getDate() - days);
-  return trades.filter((t) => new Date(t.exitTime ?? t.timestamp) >= cutoff);
+  return trades.filter((t) => new Date(t.exitTime ?? t.time) >= cutoff);
 }

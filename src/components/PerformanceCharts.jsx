@@ -20,15 +20,17 @@ import {
 } from "chart.js";
 import dayjs from "dayjs";
 import { formatCurrency } from "@/utils/formatCurrency";
+import { isRealTrade } from "@/utils/isRealTrade";
+import { getTradeTime } from "../utils/getTradeTime.js";
 
 ChartJS.register(ArcElement, BarElement, CategoryScale, LinearScale, Tooltip);
 
 export default function PerformanceCharts({
-  timeframe,
-  selectedDay,
+  timeframe = "day",
+  selectedDay = { selectedDay },
   selectedWeek,
   selectedMonth,
-  setSelectedDay,
+  setSelectedDay = { setSelectedDay },
   setSelectedWeek,
   setSelectedMonth,
   currency,
@@ -37,27 +39,35 @@ export default function PerformanceCharts({
   testedDates = [],
   analyzedCandles = [],
 }) {
-  const allTrades = useMemo(() => {
-    return analyzedCandles.filter(
-      (t) =>
-        t.timestamp &&
-        typeof t.timestamp === "string" &&
-        dayjs(t.timestamp).isValid()
-    );
+  useEffect(() => {
+    if (timeframe === "day" && !selectedDay && testedDates.length > 0) {
+      setSelectedDay(testedDates.at(-1)); // oder testedDates[testedDates.length - 1]
+    }
+  }, [timeframe, selectedDay, testedDates]);
+
+  const tradeObjects = useMemo(() => {
+    return analyzedCandles.filter((t) => {
+      const valid = isRealTrade(t) && dayjs(t.exitTime).isValid();
+      if (!valid) {
+        console.warn("⚠️ Ungültiger oder unvollständiger Trade:", t);
+      }
+      return valid;
+    });
   }, [analyzedCandles]);
-  console.log("✅ Verwendete Trades für Performance:", allTrades);
+
+  console.log("✅ Verwendete echte Trades für Performance:", tradeObjects);
 
   const dailySummary = useMemo(
-    () => calculateDailySummary(allTrades),
-    [allTrades]
+    () => calculateDailySummary(tradeObjects),
+    [tradeObjects]
   );
   const weeklySummary = useMemo(
-    () => groupTradesByWeek(allTrades),
-    [allTrades]
+    () => groupTradesByWeek(tradeObjects),
+    [tradeObjects]
   );
   const monthlySummary = useMemo(
-    () => calculateMonthlyAverages(allTrades),
-    [allTrades]
+    () => calculateMonthlyAverages(tradeObjects),
+    [tradeObjects]
   );
 
   useEffect(() => {
@@ -91,43 +101,39 @@ export default function PerformanceCharts({
     let filtered = [];
 
     if (timeframe === "day" && selectedDay) {
-      filtered = allTrades.filter(
-        (t) =>
-          dayjs(t.exitTime ?? t.timestamp).format("YYYY-MM-DD") === selectedDay
+      filtered = tradeObjects.filter(
+        (t) => dayjs(getTradeTime(t)).format("YYYY-MM-DD") === selectedDay
       );
     } else if (timeframe === "week" && selectedWeek) {
-      filtered = allTrades.filter(
+      filtered = tradeObjects.filter(
         (t) =>
           t.exitTime && dayjs(t.exitTime).isoWeek() === Number(selectedWeek)
       );
     } else if (timeframe === "month" && selectedMonth) {
-      filtered = allTrades.filter(
-        (t) =>
-          dayjs(t.exitTime ?? t.timestamp).format("YYYY-MM") === selectedMonth
+      filtered = tradeObjects.filter(
+        (t) => dayjs(getTradeTime(t)).format("YYYY-MM") === selectedMonth
       );
     }
 
     // console.log("📊 [Performance] Gefilterte Trades:", filtered);
     return calculatePerformance(filtered);
-  }, [allTrades, timeframe, selectedDay, selectedWeek, selectedMonth]);
+  }, [tradeObjects, timeframe, selectedDay, selectedWeek, selectedMonth]);
 
   const getPieData = () => {
     let trades = [];
 
     if (timeframe === "day" && selectedDay) {
-      trades = allTrades.filter(
-        (t) =>
-          dayjs(t.exitTime ?? t.timestamp).format("YYYY-MM-DD") === selectedDay
+      trades = tradeObjects.filter(
+        (t) => dayjs(getTradeTime(t)).format("YYYY-MM-DD") === selectedDay
       );
     } else if (timeframe === "week" && selectedWeek) {
-      trades = allTrades.filter(
+      trades = tradeObjects.filter(
         (t) =>
           t.exitTime && dayjs(t.exitTime).isoWeek() === Number(selectedWeek)
       );
     } else if (timeframe === "month" && selectedMonth) {
-      trades = allTrades.filter(
-        (t) =>
-          dayjs(t.exitTime ?? t.timestamp).format("YYYY-MM") === selectedMonth
+      trades = tradeObjects.filter(
+        (t) => dayjs(getTradeTime(t)).format("YYYY-MM-DD") === selectedMonth
       );
     }
 
@@ -185,7 +191,6 @@ export default function PerformanceCharts({
               onSelectDate({ date: selected, viewMode: "day" });
             }
           }}>
-          <option value="">Alle anzeigen</option>
           {timeframe === "day"
             ? testedDates.map((date) => (
                 <option key={date} value={date}>

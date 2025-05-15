@@ -232,9 +232,11 @@ export default function BasicChart({
           <select
             value={interval}
             onChange={(e) => setInterval(e.target.value)}>
-            <option value="15min">15min</option>
-            <option value="5min">5min</option>
             <option value="1min">1min</option>
+            <option value="5min">5min</option>
+            <option value="15min">15min</option>
+            <option value="30min">30min</option>
+            <option value="60min">60min</option>
           </select>
         </div>
 
