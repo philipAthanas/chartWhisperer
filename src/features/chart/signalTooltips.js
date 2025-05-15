@@ -1,8 +1,10 @@
+import { getHighestPrioritySource } from "./signalStyles.js";
+
 export function getSignalTooltipLabel(point, value) {
   if (!point || !point.signal) return "";
 
   const label = point.signal === "Buy" ? "🟢 Kaufsignal" : "🔴 Verkaufssignal";
-  const source = point.sources?.[0];
+  const source = getHighestPrioritySource(point.sources)?.toLowerCase();
 
   const strategyLabelMap = {
     gapfade: "Gap Fade",

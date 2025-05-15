@@ -39,3 +39,20 @@ export function getSignalColor(point) {
 
   return point.signal === "Buy" ? "green" : "red";
 }
+
+export const SIGNAL_PRIORITY = [
+  "shootingstar",
+  "hammerplusrsi",
+  "hammer",
+  "doji",
+  "morningstar",
+  "eveningstar",
+];
+
+export function getHighestPrioritySource(sources = []) {
+  const normalized = sources.map((s) => s.toLowerCase().replace(/\s+/g, ""));
+  for (const key of SIGNAL_PRIORITY) {
+    if (normalized.includes(key)) return key;
+  }
+  return normalized[0]; // fallback
+}

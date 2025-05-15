@@ -1,6 +1,6 @@
 import { getSignalColor } from "../chart/signalStyles.js";
 import { signalIcons } from "@/constants/signalIcons.js";
-
+import { getHighestPrioritySource, SIGNAL_PRIORITY } from "./signalStyles.js";
 /**
  * Erstellt ein ChartJS-Dataset für einfache technische Signale (z.B. hammer, doji, shooting star).
  */
@@ -52,7 +52,7 @@ export function signalDatasetForSimpleSignals(candles) {
       const signalType = raw?.signal?.toLowerCase(); // buy / sell / hold
 
       // Wähle ersten gültigen einfachen Signalnamen
-      const matchedSignal = sources.find((s) => strategySet.has(s));
+      const matchedSignal = getHighestPrioritySource(sources);
       if (!matchedSignal || !signalType) return "circle";
 
       const iconKey = `${matchedSignal}-${signalType}`;

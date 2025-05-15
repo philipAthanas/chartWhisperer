@@ -1,6 +1,9 @@
 import { signalIcons } from "@/constants/signalIcons.js";
-import { getSignalTooltipLabel } from "./signalTooltips.js";
-import { getSignalTooltipTitle } from "./signalTooltips.js";
+import {
+  getSignalTooltipLabel,
+  getSignalTooltipTitle,
+} from "./signalTooltips.js";
+import { getHighestPrioritySource } from "./signalStyles.js";
 /**
  * Erstellt ein ChartJS-Dataset für Buy/Sell Signale mit Icons und Farben.
  */
@@ -33,25 +36,18 @@ export function signalDatasetForBuySell(candles, activeStrategies = []) {
     type: "scatter",
     showLine: false,
     pointStyle: (ctx) => {
-      const s = ctx.raw?.sources?.join(",") ?? "";
-      const { signal } = ctx.raw;
+      const raw = ctx.raw;
+      const direction = raw?.signal?.toLowerCase(); // "buy" | "sell"
 
-      if (signal === "Buy") {
-        if (s.includes("gapfade")) return signalIcons.buy;
-        if (s.includes("hammer")) return signalIcons.hammerBuy;
-        if (s.includes("smacross")) return signalIcons.smaCrossBuy;
-        return signalIcons.buy;
-      }
+      const selectedSource = getHighestPrioritySource(raw.sources);
+      const iconKey = `${selectedSource}-${direction}`;
 
-      if (signal === "Sell") {
-        if (s.includes("gapfade")) return signalIcons.sell;
-        if (s.includes("shootingstar")) return signalIcons.shootingStar;
-        if (s.includes("hammer")) return signalIcons.hammerSell;
-        if (s.includes("smacross")) return signalIcons.smaCrossSell;
-        return signalIcons.sell;
-      }
-
-      return "circle";
+      return (
+        signalIcons[iconKey] ||
+        signalIcons[selectedSource] ||
+        signalIcons[direction] ||
+        "circle"
+      );
     },
     pointBackgroundColor: (ctx) =>
       ctx.raw.signal === "Buy" ? "#22c55e" : "#ef4444",
