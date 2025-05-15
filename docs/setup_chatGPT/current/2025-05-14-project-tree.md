@@ -8,7 +8,8 @@
 ├── docs/ # Entwickler-Dokumentation (z. B. Dev-Guidelines)
 │
 └── src/ # Hauptcode der Anwendung
-├── App.jsx # Root-Komponente
+├── App.jsx
+├── AppLive.jsx # Root-Komponente
 ├── App.css
 ├── main.jsx # Einstiegspunkt für React
 ├── styles.css # Globale Styles
@@ -66,14 +67,16 @@
 │
 ├── data/ # Beispiel- und Mockdaten
 │ └── mockIntradayData.js
+│ └── mockSignalTestData.js
 │
 ├── features/ # Visualisierungs-Datasets (für Chart.js)
 │ ├── chart/
 │ │ ├── createChartOptions.js
 │ │ ├── createCourseDotsDataset.js
-│ │ └── createSignalDatasetgnals.js
+│ │ └── createSignalDataset.js
 | │ └── signalStyles.js
 | │ └── signalTooltips.js
+| │ └── visualStrategyManager.js
 | |
 │ ├── signals/
 │ │ ├── createSignalDataset.js
@@ -91,9 +94,10 @@
 │ ├── config/
 │ │ ├── gapFadeConfig.js
 │ │ └── gapFadeMeta.js
-│ ├── visuals/
+│ ├── chart/
 │ │ └── createGapFadeDataset.js
 │ │ └── getGapFadeAnnotations.js
+│ │ └── generateSyntheticCandle.js
 │ └── tests/
 │ └── gapFadeTest.js
 │
