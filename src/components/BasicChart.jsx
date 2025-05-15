@@ -204,7 +204,6 @@ export default function BasicChart({
         : [...ALWAYS_ON_SIGNALS];
 
       const analyzed = analyzeCandles(allData, strategies);
-      console.log(strategies);
       setAnalyzedCandles(analyzed);
       updateChart(analyzed);
       onLoad?.(analyzed);
