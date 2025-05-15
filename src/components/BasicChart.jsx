@@ -24,14 +24,15 @@ import { createChartOptions } from "../features/chart/createChartOptions.js";
 import { createSmaCrossDebugDataset } from "../features/signals/createSmaCrossDebugDataset.js";
 import { createStopLossDataset } from "../features/stops/createStopLossDataset.js";
 
-// Strategie-spezifisches Visualisierungshilfsmittel
-import { getGapFadeAnnotations } from "../strategies/gapFade/visuals/getGapFadeAnnotations.js";
-import { createGapFadeDataset } from "../strategies/gapFade/visuals/createGapFadeDataset.js";
+// Strategie-spezifisches
+
+import { createGapFadeDataset } from "../strategies/gapFade/chart/createGapFadeDataset.js";
 import { createSyntheticPreviousClose } from "../strategies/gapFade/utils/generateSyntheticCandle.js";
 
 // UI-Komponente
 import LoadingOrError from "./LoadingOrError.jsx";
 import { activeConfig } from "@/config/technicalAnalysisConfig.js";
+import { visualStrategyManager } from "../features/chart/visualStrategyManager.js";
 
 // Utils
 import { groupCandlesByDate } from "@/utils/groupByDate.js";
@@ -78,7 +79,7 @@ export default function BasicChart({
   console.log("[Debug] analyzedCandles:", analyzedCandles);
 
   const [interval, setInterval] = useState("15min");
-  const [activeVisualStrategy, setActiveVisualStrategy] = useState("gapfade");
+  const [activeVisualStrategy, setActiveVisualStrategy] = useState("");
   const [chartData, setChartData] = useState({ labels: [], datasets: [] });
   const [chartOptions, setChartOptions] = useState(() =>
     createChartOptions(() => {}, [], viewMode)
@@ -90,29 +91,35 @@ export default function BasicChart({
   };
 
   const updateChart = (candlesToUse) => {
+    const strategyVisuals =
+      visualStrategyManager[activeVisualStrategy]?.getChartVisuals?.(
+        candlesToUse
+      ) || {};
+
     setChartData({
       labels: candlesToUse.map((c) => c.time),
       datasets: [
         createCourseDotsDataset(candlesToUse, symbol, interval),
-        createSignalDataset(candlesToUse, ["gapfade", ...ALWAYS_ON_SIGNALS]),
+        createSignalDataset(candlesToUse, [
+          activeVisualStrategy,
+          ...ALWAYS_ON_SIGNALS,
+        ]),
         createSmaCrossDebugDataset(candlesToUse),
         createStopLossDataset(candlesToUse),
         ...activeConfig.movingAverages.map((ma) =>
           createMovingAverageDataset(candlesToUse, ma.value, ma.label)
         ),
-        ...(activeVisualStrategy === "gapfade"
-          ? createGapFadeDataset(candlesToUse)
-          : []),
+        ...(strategyVisuals.datasets || []),
       ],
     });
 
-    const annotations =
-      activeVisualStrategy === "gapfade"
-        ? getGapFadeAnnotations(candlesToUse)
-        : undefined;
-
     setChartOptions(
-      createChartOptions(handleSelect, candlesToUse, viewMode, annotations)
+      createChartOptions(
+        handleSelect,
+        candlesToUse,
+        viewMode,
+        strategyVisuals.annotations
+      )
     );
   };
 
@@ -218,7 +225,9 @@ export default function BasicChart({
         }
       }
 
-      const strategies = ["gapfade", ...ALWAYS_ON_SIGNALS];
+      const strategies = activeVisualStrategy
+        ? [activeVisualStrategy, ...ALWAYS_ON_SIGNALS]
+        : [...ALWAYS_ON_SIGNALS];
       const analyzed = analyzeCandles(allData, strategies);
 
       if (
@@ -297,8 +306,8 @@ export default function BasicChart({
           <select
             value={activeVisualStrategy}
             onChange={(e) => setActiveVisualStrategy(e.target.value)}>
-            <option value="gapfade">Gap Fade</option>
             <option value="">Keine Strategie gewählt</option>
+            <option value="gapfade">Gap Fade</option>
           </select>
         </div>
       </div>
