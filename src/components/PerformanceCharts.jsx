@@ -37,7 +37,15 @@ export default function PerformanceCharts({
   testedDates = [],
   analyzedCandles = [],
 }) {
-  const allTrades = analyzedCandles;
+  const allTrades = useMemo(() => {
+    return analyzedCandles.filter(
+      (t) =>
+        t.timestamp &&
+        typeof t.timestamp === "string" &&
+        dayjs(t.timestamp).isValid()
+    );
+  }, [analyzedCandles]);
+  console.log("✅ Verwendete Trades für Performance:", allTrades);
 
   const dailySummary = useMemo(
     () => calculateDailySummary(allTrades),

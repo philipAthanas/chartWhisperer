@@ -7,7 +7,8 @@ export function groupTradesByMonth(trades) {
   const groups = {};
 
   trades.forEach((t) => {
-    if (!t.timestamp || !dayjs(t.timestamp).isValid()) {
+    const time = t.timestamp || t.time;
+    if (!time || !dayjs(time).isValid()) {
       console.warn("⚠️ Ungültiger Timestamp übersprungen:", t);
       return;
     }
