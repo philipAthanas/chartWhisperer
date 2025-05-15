@@ -16,13 +16,8 @@ import { mockFetchIntradayData as fetchIntradayData } from "../api/mockFetchIntr
 import { analyzeCandles } from "../analysis/analyzeCandles.js";
 
 // Chart-Datasets
-import { createCourseDotsDataset } from "../features/chart/createCourseDotsDataset.js";
-import { createSignalDataset } from "../features/signals/createSignalDataset.js";
-import { createMovingAverageDataset } from "../analysis/indicators/movingAverageCalculator.js";
 import { createChartOptions } from "../features/chart/createChartOptions.js";
-
-import { createSmaCrossDebugDataset } from "../features/signals/createSmaCrossDebugDataset.js";
-import { createStopLossDataset } from "../features/stops/createStopLossDataset.js";
+import { createAllChartDatasets } from "../features/chart/createAllChartDatasets.js";
 
 // Strategie-spezifisches
 
@@ -93,21 +88,17 @@ export default function BasicChart({
         candlesToUse
       ) || {};
 
+    const datasets = createAllChartDatasets(
+      candlesToUse,
+      [activeVisualStrategy, ...ALWAYS_ON_SIGNALS],
+      symbol,
+      interval,
+      activeConfig
+    );
+
     setChartData({
       labels: candlesToUse.map((c) => c.time),
-      datasets: [
-        createCourseDotsDataset(candlesToUse, symbol, interval),
-        createSignalDataset(candlesToUse, [
-          activeVisualStrategy,
-          ...ALWAYS_ON_SIGNALS,
-        ]),
-        createSmaCrossDebugDataset(candlesToUse),
-        createStopLossDataset(candlesToUse),
-        ...activeConfig.movingAverages.map((ma) =>
-          createMovingAverageDataset(candlesToUse, ma.value, ma.label)
-        ),
-        ...(strategyVisuals.datasets || []),
-      ],
+      datasets: [...datasets, ...(strategyVisuals.datasets || [])],
     });
 
     setChartOptions(
