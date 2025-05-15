@@ -16,6 +16,7 @@ export default function AppLive() {
   const [viewMode, setViewMode] = useState("day");
   const [testedDates, setTestedDates] = useState([]);
   const [stats, setStats] = useState(null);
+  const [analyzedCandles, setAnalyzedCandles] = useState([]);
 
   useEffect(() => {
     const init = async () => {
@@ -103,6 +104,7 @@ export default function AppLive() {
             viewMode={viewMode}
             symbol="SIGNALTEST"
             includePreviousDay={false}
+            onLoad={setAnalyzedCandles}
           />
         )}
       </div>
@@ -114,6 +116,7 @@ export default function AppLive() {
           onResetView={() => setViewMode("day")}
           onResetLog={handleResetLog}
           testedDates={testedDates}
+          analyzedCandles={analyzedCandles}
         />
       </div>
     </main>

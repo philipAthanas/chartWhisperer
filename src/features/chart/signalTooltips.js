@@ -7,7 +7,7 @@ export function getSignalTooltipLabel(point, value) {
   const source = getHighestPrioritySource(point.sources)?.toLowerCase();
 
   const strategyLabelMap = {
-    gapfade: "Gap Fade",
+    // gapfade: "Gap Fade",
     hammer: "Hammer",
     shootingStar: "Shooting Star",
     smaCross: "SMA Cross",
@@ -15,18 +15,18 @@ export function getSignalTooltipLabel(point, value) {
   };
 
   const strategy = source
-    ? `Strategie: ${strategyLabelMap[source] ?? source}`
+    ? `Signal: ${strategyLabelMap[source] ?? source}`
     : "";
 
   const lines = [label, `Kurs: ${value.toFixed(2)} $`, strategy];
 
   // Spezialfall: GAP FADE
-  if (source === "gapfade") {
-    const reason = point.reason ?? {};
-    if (reason.gapPercent != null) lines.push(`Gap: ${reason.gapPercent}%`);
-    if (reason.rsi2 != null) lines.push(`RSI: ${reason.rsi2}`);
-    if (reason.pattern) lines.push(`Pattern: ${reason.pattern}`);
-  }
+  // if (source === "gapfade") {
+  //   const reason = point.reason ?? {};
+  //   if (reason.gapPercent != null) lines.push(`Gap: ${reason.gapPercent}%`);
+  //   if (reason.rsi2 != null) lines.push(`RSI: ${reason.rsi2}`);
+  //   if (reason.pattern) lines.push(`Pattern: ${reason.pattern}`);
+  // }
 
   return lines.filter(Boolean);
 }

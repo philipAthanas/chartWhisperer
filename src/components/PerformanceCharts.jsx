@@ -9,7 +9,6 @@ import {
   groupTradesByWeek,
   calculateMonthlyAverages,
 } from "@/core/performanceReport";
-import { tradeLogger } from "@/core/tradeLogger";
 import { Pie, Bar } from "react-chartjs-2";
 import {
   Chart as ChartJS,
@@ -36,8 +35,9 @@ export default function PerformanceCharts({
   setCurrency,
   onSelectDate,
   testedDates = [],
+  analyzedCandles = [],
 }) {
-  const allTrades = tradeLogger.getLoggedTrades();
+  const allTrades = analyzedCandles;
 
   const dailySummary = useMemo(
     () => calculateDailySummary(allTrades),

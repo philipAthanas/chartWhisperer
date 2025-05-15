@@ -8,9 +8,9 @@ import { getHighestPrioritySource } from "./signalStyles.js";
  * Erstellt ein ChartJS-Dataset für Buy/Sell Signale mit Icons und Farben.
  */
 
-export function signalDatasetForBuySell(candles, activeStrategies = []) {
+export function signalDatasetForBuySell(candles, activeSignalMarkers = []) {
   const strategySet = new Set(
-    activeStrategies.map((s) => s.toLowerCase().replace(/\s+/g, ""))
+    activeSignalMarkers.map((s) => s.toLowerCase().replace(/\s+/g, ""))
   );
 
   const filtered = candles.filter((c) => {

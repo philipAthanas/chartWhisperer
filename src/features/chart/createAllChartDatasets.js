@@ -1,3 +1,4 @@
+import { visualStrategyManager } from "./visualStrategyManager.js";
 import { createCourseDotsDataset } from "./createCourseDotsDataset.js";
 import { createMovingAverageDataset } from "@/analysis/indicators/movingAverageCalculator.js";
 import { signalDatasetForBuySell } from "./signalDatasetForBuySell.js";
@@ -10,14 +11,14 @@ import { createSmaCrossDebugDataset } from "./createSmaCrossDebugDataset.js";
  */
 export function createAllChartDatasets(
   candles,
-  activeStrategies,
+  activeSignalsMarkers,
   symbol,
   interval,
   config
 ) {
-  return [
+  const datasets = [
     createCourseDotsDataset(candles, symbol, interval),
-    signalDatasetForBuySell(candles, activeStrategies),
+    signalDatasetForBuySell(candles, activeSignalsMarkers),
     signalDatasetForSimpleSignals(candles), // ✅ nur candles
     createSmaCrossDebugDataset(candles),
     createStopLossDataset(candles),
@@ -25,4 +26,14 @@ export function createAllChartDatasets(
       createMovingAverageDataset(candles, ma.value, ma.label)
     ),
   ];
+  // 👇 Spezialfall: Strategie-basierte Visualisierung
+  (config?.activeStrategies ?? []).forEach((strategy) => {
+    if (visualStrategyManager[strategy]) {
+      datasets.push(
+        ...visualStrategyManager[strategy].getChartVisuals(candles)
+      );
+    }
+  });
+
+  return datasets;
 }

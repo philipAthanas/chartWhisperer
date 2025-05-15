@@ -3,72 +3,21 @@
 // Bietet JSON/CSV-Export und Reset-Optionen für das Trade-Log.
 
 import React, { useState } from "react";
-import { tradeLogger } from "@/core/tradeLogger";
 import PerformanceCharts from "./PerformanceCharts";
+import { ExportDropdown } from "./ExportDropdown.jsx";
 
 export default function PerformanceSummary({
   onSelectDate,
   onResetView,
   onResetLog,
   testedDates = [],
+  analyzedCandles = [],
 }) {
   const [currency, setCurrency] = useState("EUR");
   const [timeframe, setTimeframe] = useState("");
   const [selectedDay, setSelectedDay] = useState("");
   const [selectedWeek, setSelectedWeek] = useState("");
   const [selectedMonth, setSelectedMonth] = useState("");
-
-  const handleExportJSON = () => {
-    const data = tradeLogger.getLoggedTrades();
-    const blob = new Blob([JSON.stringify(data, null, 2)], {
-      type: "application/json",
-    });
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement("a");
-    link.href = url;
-    link.download = `trades-${new Date().toISOString()}.json`;
-    link.click();
-    URL.revokeObjectURL(url);
-  };
-
-  const handleExportCSV = () => {
-    const trades = tradeLogger.getLoggedTrades();
-    if (!trades.length) {
-      alert("Keine Trades vorhanden.");
-      return;
-    }
-
-    const headers = [
-      "timestamp",
-      "symbol",
-      "type",
-      "entryPrice",
-      "exitPrice",
-      "quantity",
-      "entryVolume",
-      "pnl",
-      "status",
-      "source",
-      "feesPaid",
-      "taxPaid",
-      "grossPnl",
-    ];
-
-    const csvContent = [
-      headers.join(","),
-      ...trades.map((t) =>
-        headers.map((h) => JSON.stringify(t[h] ?? "")).join(",")
-      ),
-    ].join("\n");
-
-    const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement("a");
-    link.href = url;
-    link.download = `trades-${new Date().toISOString()}.csv`;
-    link.click();
-    URL.revokeObjectURL(url);
-  };
 
   return (
     <div className="performance-summary">
@@ -108,9 +57,8 @@ export default function PerformanceSummary({
           Monat
         </button>
 
-        <button onClick={handleExportJSON}>📤 JSON Export</button>
-        <button onClick={handleExportCSV}>📄 CSV Export</button>
         <button onClick={onResetLog}>♻️ Reset Log</button>
+        <ExportDropdown analyzedCandles={analyzedCandles} />
       </div>
 
       <PerformanceCharts
@@ -125,6 +73,7 @@ export default function PerformanceSummary({
         setCurrency={setCurrency}
         onSelectDate={onSelectDate}
         testedDates={testedDates}
+        analyzedCandles={analyzedCandles}
       />
     </div>
   );

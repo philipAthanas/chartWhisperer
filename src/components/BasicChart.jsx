@@ -71,8 +71,8 @@ export default function BasicChart({
   console.log("[Debug] analyzedCandles:", analyzedCandles);
 
   const [interval, setInterval] = useState("15min");
-  const [activeVisualStrategy, setActiveVisualStrategy] = useState("");
-  console.log(activeVisualStrategy);
+  const [activeSignalMarkers, setActiveSignalMarkers] = useState("");
+  console.log(activeSignalMarkers);
   const [chartData, setChartData] = useState({ labels: [], datasets: [] });
   const [chartOptions, setChartOptions] = useState(() =>
     createChartOptions(() => {}, [], viewMode)
@@ -85,13 +85,13 @@ export default function BasicChart({
 
   const updateChart = (candlesToUse) => {
     const strategyVisuals =
-      visualStrategyManager[activeVisualStrategy]?.getChartVisuals?.(
+      visualStrategyManager[activeSignalMarkers]?.getChartVisuals?.(
         candlesToUse
       ) || {};
 
     const datasets = createAllChartDatasets(
       candlesToUse,
-      [activeVisualStrategy, ...ALWAYS_ON_SIGNALS],
+      [activeSignalMarkers, ...ALWAYS_ON_SIGNALS],
       symbol,
       interval,
       activeConfig
@@ -175,7 +175,7 @@ export default function BasicChart({
       const allData = [];
 
       const requiresPreviousDay =
-        visualStrategyManager[activeVisualStrategy]?.requiresPreviousDay;
+        visualStrategyManager[activeSignalMarkers]?.requiresPreviousDay;
 
       for (const d of dates) {
         const response = await fetchIntradayData(symbol, interval, d, {
@@ -194,13 +194,13 @@ export default function BasicChart({
       let _todayCandles = grouped[date] ?? [];
 
       const injectVisualPreprocessing =
-        visualStrategyManager[activeVisualStrategy]?.injectSyntheticCandles;
+        visualStrategyManager[activeSignalMarkers]?.injectSyntheticCandles;
 
       if (injectVisualPreprocessing) {
         _todayCandles = injectVisualPreprocessing(_todayCandles, grouped, date);
       }
-      const strategies = activeVisualStrategy
-        ? [activeVisualStrategy, ...ALWAYS_ON_SIGNALS]
+      const strategies = activeSignalMarkers
+        ? [activeSignalMarkers, ...ALWAYS_ON_SIGNALS]
         : [...ALWAYS_ON_SIGNALS];
 
       const analyzed = analyzeCandles(allData, strategies);
@@ -211,7 +211,7 @@ export default function BasicChart({
     };
 
     loadData();
-  }, [date, symbol, interval, viewMode, activeVisualStrategy]);
+  }, [date, symbol, interval, viewMode, activeSignalMarkers]);
 
   return (
     <div className="container">
@@ -241,8 +241,8 @@ export default function BasicChart({
         <div className="param-group">
           <label>📌 Strategie-Modus:</label>
           <select
-            value={activeVisualStrategy}
-            onChange={(e) => setActiveVisualStrategy(e.target.value)}>
+            value={activeSignalMarkers}
+            onChange={(e) => setActiveSignalMarkers(e.target.value)}>
             <option value="">Keine Strategie gewählt</option>
             <option value="gapfade">Gap Fade</option>
           </select>

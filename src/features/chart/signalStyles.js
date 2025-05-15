@@ -12,7 +12,6 @@ export function getPointStyle(point) {
   if (point.signal === "Sell") {
     if (sources.includes("smacross")) return "crossRotated";
     if (sources.includes("shootingstar")) return "star";
-    if (sources.includes("gapfade")) return "rectRounded";
     if (sources.includes("hammer")) return "rectRotated";
   }
 
@@ -25,7 +24,6 @@ export function getSignalColor(point) {
   const sources = point.sources ?? [];
 
   const colorMap = {
-    gapfade: "red",
     smacross: "blue",
     hammer: "orange",
     shootingstar: "purple",
