@@ -13,7 +13,6 @@ const STRATEGY_SETTINGS = {
   maxHoldBars: 8, // max. 8 Kerzen halten
   activeSignals: ["hammer"], // aktive Strategie(n)
 };
-
 export function simulateHammerStrategy(rawCandles, dateStr) {
   const analyzed = analyzeCandles(rawCandles, STRATEGY_SETTINGS.activeSignals);
 
@@ -22,7 +21,7 @@ export function simulateHammerStrategy(rawCandles, dateStr) {
       "❌ FEHLER: analyzeCandles hat kein Array geliefert!",
       analyzed
     );
-    return { analyzed: [] }; // Fallback, um App nicht crashen zu lassen
+    return { analyzed: [], trades: [] };
   }
 
   orderManager.reset();
@@ -32,7 +31,6 @@ export function simulateHammerStrategy(rawCandles, dateStr) {
   for (let i = 0; i < analyzed.length; i++) {
     const candle = analyzed[i];
 
-    // 📥 Einstieg bei Signal
     if (candle.signal === "Buy") {
       const entry = candle.close;
       const stop = entry * (1 - STRATEGY_SETTINGS.stopLossPercent);
@@ -53,7 +51,6 @@ export function simulateHammerStrategy(rawCandles, dateStr) {
       tradeOpened = true;
     }
 
-    // ⏱️ Trade-Verwaltung: SL, TP, Max-Haltezeit
     for (const trade of orderManager.getOpenTrades()) {
       const isBuy = trade.type === "buy";
       const sl = trade.stopLossPrice;
@@ -80,10 +77,9 @@ export function simulateHammerStrategy(rawCandles, dateStr) {
     }
   }
 
-  // ❌ Kein Trade gefunden → Dummy loggen
   if (!tradeOpened) {
     tradeLogger.logTrade({
-      timestamp: new Date(dateStr + "T00:00:00"),
+      timestamp: new Date(dateStr + "T00:00:00").toISOString(),
       symbol: "SPY",
       type: "none",
       status: "no-trade",
@@ -93,9 +89,9 @@ export function simulateHammerStrategy(rawCandles, dateStr) {
     });
   }
 
-  // 🚪 Am Tagesende: alle offenen Trades schließen
   forceCloseOpenTrades(orderManager.getOpenTrades(), analyzed);
 
-  const closedTrades = tradeLogger.getLoggedTrades();
-  return { analyzed, trades: closedTrades };
+  const trades = tradeLogger.getLoggedTrades();
+
+  return { analyzed, trades };
 }

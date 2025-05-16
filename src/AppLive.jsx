@@ -18,6 +18,7 @@ export default function AppLive() {
   const [testedDates, setTestedDates] = useState([]);
   const [stats, setStats] = useState(null);
   const [analyzedCandles, setAnalyzedCandles] = useState([]);
+  const [executedTrades, setExecutedTrades] = useState([]);
 
   useEffect(() => {
     const init = async () => {
@@ -53,12 +54,15 @@ export default function AppLive() {
       //   finalRes.data,
       //   activeStrategies
       // );
-      const { trades } = simulateHammerStrategy(
+      const { trades, analyzed } = simulateHammerStrategy(
         finalRes.data,
+        fallbackDate,
         activeStrategies
       );
-      setAnalyzedCandles(trades);
+      setAnalyzedCandles(analyzed); // Nur für Chart!
+      setExecutedTrades(trades); //
 
+      console.log("✅ analyze + trades Ergebnis", { analyzed, trades });
       // analyzed.forEach((c) => {
       //   const type = c.signal ?? "none";
       //   if (type !== "Hold" && type !== "none") {
@@ -128,6 +132,7 @@ export default function AppLive() {
           onResetLog={handleResetLog}
           testedDates={testedDates}
           analyzedCandles={analyzedCandles}
+          executedTrades={executedTrades}
         />
       </div>
     </main>

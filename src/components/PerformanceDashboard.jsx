@@ -10,11 +10,12 @@ export default function PerformanceSummary({
   onSelectDate,
   onResetView,
   onResetLog,
-  testedDates = [],
-  analyzedCandles = [],
+  executedTrades = [],
 }) {
-  const defaultDay =
-    testedDates.length > 0 ? testedDates[testedDates.length - 1] : "";
+  const allTradeDays = Array.from(
+    new Set(executedTrades.map((t) => t.timestamp?.split("T")[0]))
+  );
+  const defaultDay = allTradeDays.at(-1) || "";
 
   const [currency, setCurrency] = useState("EUR");
   const [timeframe, setTimeframe] = useState("day");
@@ -61,7 +62,8 @@ export default function PerformanceSummary({
         </button>
 
         <button onClick={onResetLog}>♻️ Reset Log</button>
-        <ExportDropdown analyzedCandles={analyzedCandles} />
+
+        <ExportDropdown trades={executedTrades} />
       </div>
 
       <PerformanceCharts
@@ -75,8 +77,8 @@ export default function PerformanceSummary({
         currency={currency}
         setCurrency={setCurrency}
         onSelectDate={onSelectDate}
-        testedDates={testedDates}
-        analyzedCandles={analyzedCandles}
+        tradeDays={allTradeDays}
+        trades={executedTrades}
       />
     </div>
   );
