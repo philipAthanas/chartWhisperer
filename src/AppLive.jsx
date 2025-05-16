@@ -63,31 +63,14 @@ export default function AppLive() {
       setExecutedTrades(trades); //
 
       console.log("✅ analyze + trades Ergebnis", { analyzed, trades });
-      // analyzed.forEach((c) => {
-      //   const type = c.signal ?? "none";
-      //   if (type !== "Hold" && type !== "none") {
-      //     tradeLogger.logTrade({
-      //       time: c.time,
-      //       symbol: "SIGNALTEST",
-      //       type,
-      //       entryPrice: c.close,
-      //       quantity: 1,
-      //       source: c.sources,
-      //     });
-      //   } else {
-      //     tradeLogger.logTrade({
-      //       timestamp: c.time,
-      //       symbol: "SIGNALTEST",
-      //       type: "none",
-      //       date: fallbackDate,
-      //       reason: "Kein gültiges Signal",
-      //       source: c.sources,
-      //     });
-      //   }
-      // });
+
+      const allTradeDates = Array.from(
+        new Set(trades.map((t) => t.timestamp?.split("T")[0]))
+      );
+      setTestedDates(allTradeDates.sort());
 
       setDate(fallbackDate);
-      setTestedDates([fallbackDate]);
+
       calculatePerformance(tradeLogger.getLoggedTrades());
       setStats(calculatePerformance(trades));
     };

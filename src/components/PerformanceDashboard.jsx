@@ -13,7 +13,12 @@ export default function PerformanceSummary({
   executedTrades = [],
 }) {
   const allTradeDays = Array.from(
-    new Set(executedTrades.map((t) => t.timestamp?.split("T")[0]))
+    new Set(
+      executedTrades
+        .map((t) => t.timestamp)
+        .filter(Boolean)
+        .map((ts) => ts.split("T")[0])
+    )
   );
   const defaultDay = allTradeDays.at(-1) || "";
 

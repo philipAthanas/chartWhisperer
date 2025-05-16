@@ -36,27 +36,8 @@ export default function PerformanceCharts({
   currency,
   setCurrency,
   onSelectDate,
-  // testedDates = [],
   trades = [],
 }) {
-  const tradeDays = Array.from(
-    new Set(trades.map((t) => dayjs(getTradeTime(t)).format("YYYY-MM-DD")))
-  );
-
-  const resolvedSelectedDay = selectedDay || tradeDays.at(-1);
-
-  useEffect(() => {
-    console.log("🕒 selectedDay:", selectedDay);
-    console.log(
-      "📅 vorhandene Trade-Daten:",
-      trades.map((t) => getTradeTime(t)).join(", ")
-    );
-
-    if (timeframe === "day" && !selectedDay && tradeDays.length > 0) {
-      setSelectedDay(tradeDays.at(-1));
-    }
-  }, [timeframe, selectedDay, tradeDays]);
-
   const tradeObjects = useMemo(() => {
     const validTrades = trades.filter((t) => {
       const isValid = isRealTrade(t) && dayjs(t.exitTime).isValid();
@@ -70,7 +51,34 @@ export default function PerformanceCharts({
     return validTrades;
   }, [trades]);
 
-  console.log("✅ Verwendete echte Trades für Performance:", tradeObjects);
+  const tradeDays = useMemo(() => {
+    return Array.from(
+      new Set(
+        tradeObjects.map((t) => dayjs(getTradeTime(t)).format("YYYY-MM-DD"))
+      )
+    );
+  }, [tradeObjects]);
+
+  const resolvedSelectedDay =
+    selectedDay && tradeDays.includes(selectedDay)
+      ? selectedDay
+      : tradeDays.at(-1);
+
+  console.log("📅 tradeDays im Dropdown:", tradeDays);
+  console.log("📌 selectedDay:", selectedDay);
+  console.log("📌 resolvedSelectedDay:", resolvedSelectedDay);
+
+  useEffect(() => {
+    console.log("🕒 selectedDay:", selectedDay);
+    console.log(
+      "📅 vorhandene Trade-Daten:",
+      trades.map((t) => getTradeTime(t)).join(", ")
+    );
+
+    if (timeframe === "day" && !selectedDay && tradeDays.length > 0) {
+      setSelectedDay(tradeDays.at(-1));
+    }
+  }, [timeframe, selectedDay, tradeDays]);
 
   const dailySummary = useMemo(
     () => calculateDailySummary(tradeObjects),
@@ -203,7 +211,7 @@ export default function PerformanceCharts({
         <label htmlFor={`select-${timeframe}`}>📅 Auswahl:</label>
         <select
           id={`select-${timeframe}`}
-          value={current.key}
+          value={timeframe === "day" ? resolvedSelectedDay : current.key}
           onChange={(e) => {
             const selected = e.target.value;
             current.setKey(selected);
