@@ -4,7 +4,7 @@ import BasicChart from "./components/BasicChart.jsx";
 import PerformanceDashboard from "./components/PerformanceDashboard.jsx";
 
 import { useEffect, useState } from "react";
-import { mockFetchIntradayData } from "./api/mockFetchIntradayData.js";
+// import { mockFetchIntradayData } from "./api/mockFetchIntradayData.js";
 import { mockSignalTestData } from "./data/mockSignalTestData.js";
 import { getLastAvailableDate } from "./utils/getLastAvailableDate.js";
 import { tradeLogger } from "./core/tradeLogger.js";
@@ -27,11 +27,13 @@ export default function AppLive() {
         return;
       }
 
-      const finalRes = await mockFetchIntradayData(
-        "SIGNALTEST",
-        "15min",
-        fallbackDate
-      );
+      // const finalRes = await mockFetchIntradayData(
+      //   "SIGNALTEST",
+      //   "15min",
+      //   fallbackDate
+      // );
+
+      const finalRes = { success: true, data: mockSignalTestData };
 
       if (!finalRes.success || !finalRes.data?.length) {
         console.warn("⚠️ Keine Candles gefunden.");
