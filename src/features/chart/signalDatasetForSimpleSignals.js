@@ -23,7 +23,7 @@ export function signalDatasetForSimpleSignals(candles) {
     return candle.sources.some((s) => strategySet.has(s.toLowerCase()));
   });
 
-  console.log("[SimpleSignals] Visualisiere folgende Kerzen:", filtered);
+  // console.log("[SimpleSignals] Visualisiere folgende Kerzen:", filtered);
 
   return {
     label: "Signalmarker",

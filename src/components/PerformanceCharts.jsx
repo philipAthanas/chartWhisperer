@@ -47,7 +47,7 @@ export default function PerformanceCharts({
       return isValid;
     });
 
-    console.log("✅ Verwendete echte Trades für Performance:", validTrades);
+    // console.log("✅ Verwendete echte Trades für Performance:", validTrades);
     return validTrades;
   }, [trades]);
 
@@ -64,16 +64,16 @@ export default function PerformanceCharts({
       ? selectedDay
       : tradeDays.at(-1);
 
-  console.log("📅 tradeDays im Dropdown:", tradeDays);
-  console.log("📌 selectedDay:", selectedDay);
-  console.log("📌 resolvedSelectedDay:", resolvedSelectedDay);
+  // console.log("📅 tradeDays im Dropdown:", tradeDays);
+  // console.log("📌 selectedDay:", selectedDay);
+  // console.log("📌 resolvedSelectedDay:", resolvedSelectedDay);
 
   useEffect(() => {
-    console.log("🕒 selectedDay:", selectedDay);
-    console.log(
-      "📅 vorhandene Trade-Daten:",
-      trades.map((t) => getTradeTime(t)).join(", ")
-    );
+    // console.log("🕒 selectedDay:", selectedDay);
+    // console.log(
+    //   "📅 vorhandene Trade-Daten:",
+    //   trades.map((t) => getTradeTime(t)).join(", ")
+    // );
 
     if (timeframe === "day" && !selectedDay && tradeDays.length > 0) {
       setSelectedDay(tradeDays.at(-1));
@@ -181,7 +181,7 @@ export default function PerformanceCharts({
 
   const summaryMap = {
     day: {
-      summary: tradeDays.map((d) => ({ date: d })),
+      summary: dailySummary,
       key: selectedDay,
       label: (val) => val,
       setKey: setSelectedDay,

@@ -9,7 +9,6 @@ import { mockSignalTestData } from "./data/mockSignalTestData.js";
 import { getLastAvailableDate } from "./utils/getLastAvailableDate.js";
 import { tradeLogger } from "./core/tradeLogger.js";
 import { calculatePerformance } from "./core/performanceReport.js";
-// import { analyzeCandles } from "./analysis/analyzeCandles.js";
 import { simulateHammerStrategy } from "./tests/signals/simulateHammerStrategy.js";
 
 export default function AppLive() {
@@ -50,10 +49,6 @@ export default function AppLive() {
 
       tradeLogger.clearLog();
 
-      // const { analyzed } = simulateHammerStrategy(
-      //   finalRes.data,
-      //   activeStrategies
-      // );
       const { trades, analyzed } = simulateHammerStrategy(
         finalRes.data,
         fallbackDate,

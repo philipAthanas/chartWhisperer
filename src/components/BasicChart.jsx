@@ -66,13 +66,9 @@ export default function BasicChart({
   onLoad,
   includePreviousDay = false,
 }) {
-  // const [candles, setCandles] = useState([]);
-  const [analyzedCandles, setAnalyzedCandles] = useState([]);
-  console.log("[Debug] analyzedCandles:", analyzedCandles);
-
   const [interval, setInterval] = useState("15min");
   const [activeSignalMarkers, setActiveSignalMarkers] = useState("");
-  console.log(activeSignalMarkers);
+  // console.log(activeSignalMarkers);
   const [chartData, setChartData] = useState({ labels: [], datasets: [] });
   const [chartOptions, setChartOptions] = useState(() =>
     createChartOptions(() => {}, [], viewMode)
@@ -204,7 +200,6 @@ export default function BasicChart({
         : [...ALWAYS_ON_SIGNALS];
 
       const analyzed = analyzeCandles(allData, strategies);
-      setAnalyzedCandles(analyzed);
       updateChart(analyzed);
       onLoad?.(analyzed);
       setIsLoading(false);

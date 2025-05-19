@@ -22,7 +22,7 @@ export function signalDatasetForBuySell(candles, activeSignalMarkers = []) {
     return sources.some((s) => strategySet.has(s));
   });
 
-  console.log("[BuySell] Visualisiere:", filtered);
+  // console.log("[BuySell] Visualisiere:", filtered);
   return {
     label: "Signale",
     data: filtered.map((c) => ({
