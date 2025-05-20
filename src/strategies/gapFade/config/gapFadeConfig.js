@@ -5,12 +5,17 @@
 
 export const gapFadeConfig = {
   gapFade: {
-    gapThreshold: 0.005, // 0.5 %
+    gapThreshold: 0.005, // ⚠️ Weich für Testdaten
+    // gapThreshold: 0.01, // ✅ Realistisch für Live
+
     rsi: {
-      overbought: 85,
-      oversold: 15,
+      overbought: 75, // ⚠️ Testmodus
+      // overbought: 85, // ✅ Produktionsmodus
+      oversold: 25, // ⚠️ Testmodus
+      // oversold: 15,   // ✅ Produktionsmodus
     },
-    riskMultiple: 2,
-    patternPriority: ["hammer", "doji"], // wird in der Signalwahl verwendet
+
+    riskMultiple: 1.5, // ⚠️ Testmodus (mehr Signale)
+    // riskMultiple: 2.0, // ✅ Standard-Ratio für echte Trades
   },
 };

@@ -2,8 +2,8 @@
 // Erkennung valider Gap-Fade-Setups mit vollständigem Signalobjekt
 
 // import { calculateRSI } from "../../analysiss/indicators/rsiCalculator.js";
-import { detectHammer } from "@/analysis/signals/detectHammer.js";
-import { detectDoji } from "@/analysis/signals/detectDoji.js";
+import { detectHammer } from "../../analysis/signals/detectHammer.js";
+import { detectDoji } from "../../analysis/signals/detectDoji.js";
 import { gapFadeConfig } from "./config/gapFadeConfig.js";
 
 const config = gapFadeConfig.gapFade;
