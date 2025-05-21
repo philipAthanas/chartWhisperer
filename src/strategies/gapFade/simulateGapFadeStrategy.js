@@ -19,6 +19,7 @@ export const meta = {
   description: "Erkennt Eröffnungsgaps und handelt Reversion.",
 };
 
+// eslint-disable-next-line no-unused-vars
 export function getChartVisuals(analyzed = []) {
   return []; // ⏳ kommt später
 }
@@ -27,6 +28,7 @@ export async function simulateGapFadeStrategy({ symbol, candles, config }) {
   orderManager.reset();
   tradeLogger.clearLog();
 
+  // eslint-disable-next-line no-unused-vars
   const enriched = [...candles];
 
   // Erweitere mit vorheriger Candle, falls nötig
