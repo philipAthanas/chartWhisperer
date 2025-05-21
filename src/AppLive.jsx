@@ -11,6 +11,8 @@ import { tradeLogger } from "./core/tradeLogger.js";
 import { calculatePerformance } from "./core/performanceReport.js";
 import { simulateHammerStrategy } from "./tests/signals/simulateHammerStrategy.js";
 
+import { getVisualsForStrategy } from "@/strategies/visualStrategyManager";
+
 export default function AppLive() {
   const [date, setDate] = useState(null);
   const [viewMode, setViewMode] = useState("day");
@@ -18,6 +20,7 @@ export default function AppLive() {
   const [stats, setStats] = useState(null);
   const [analyzedCandles, setAnalyzedCandles] = useState([]);
   const [executedTrades, setExecutedTrades] = useState([]);
+  const [gapFadeVisuals, setGapFadeVisuals] = useState(null);
 
   useEffect(() => {
     const init = async () => {
@@ -27,18 +30,20 @@ export default function AppLive() {
         return;
       }
 
-      // const finalRes = await mockFetchIntradayData(
-      //   "SIGNALTEST",
-      //   "15min",
-      //   fallbackDate
-      // );
-
       const finalRes = { success: true, data: mockSignalTestData };
 
       if (!finalRes.success || !finalRes.data?.length) {
         console.warn("⚠️ Keine Candles gefunden.");
         return;
       }
+
+      const todayCandles = finalRes.data.filter((c) =>
+        c.time.startsWith(fallbackDate)
+      );
+
+      // Visuals für Gap-Fade generieren
+      const visuals = getVisualsForStrategy("gapfade", todayCandles);
+      setGapFadeVisuals(visuals);
 
       // Nur Strategien, die getestet werden sollen – kein gapfade!
       const activeStrategies = [
@@ -100,6 +105,7 @@ export default function AppLive() {
             symbol="SIGNALTEST"
             includePreviousDay={false}
             onLoad={setAnalyzedCandles}
+            visuals={gapFadeVisuals}
           />
         )}
       </div>

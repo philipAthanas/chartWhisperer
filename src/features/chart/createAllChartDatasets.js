@@ -16,8 +16,23 @@ export function createAllChartDatasets(
   interval,
   config
 ) {
+  const regularCandles = candles.filter((c) => !c.isSynthetic);
+  const syntheticCandles = candles.filter((c) => c.isSynthetic);
+
   const datasets = [
-    createCourseDotsDataset(candles, symbol, interval),
+    createCourseDotsDataset(regularCandles, symbol, interval),
+    // 🆕 Zusätzlicher Dataset für synthetische Candle
+    {
+      label: "📍 Vortagsschluss",
+      data: syntheticCandles.map((c) => ({ x: c.time, y: c.close })),
+      borderColor: "gray",
+      backgroundColor: "rgba(128,128,128,0.3)",
+      borderDash: [6, 4],
+      radius: 4,
+      pointStyle: "cross",
+      showLine: false,
+      parsing: false,
+    },
     signalDatasetForBuySell(candles, activeSignalsMarkers),
     signalDatasetForSimpleSignals(candles), // ✅ nur candles
     createSmaCrossDebugDataset(candles),

@@ -1,15 +1,28 @@
-import { createGapFadeDataset } from "../chart/createGapFadeDataset.js";
-import { getGapFadeAnnotations } from "../chart/getGapFadeAnnotations.js";
 import { createSyntheticPreviousClose } from "../utils/generateSyntheticCandle.js";
+import { getGapFadeAnnotations } from "./getGapFadeAnnotations.js"; // 🆕
 
 /**
- * Liefert die Chart-spezifischen Visuals für GapFade.
- * Wird vom visualStrategyManager verwendet.
+ * Wandelt analysierte Gap-Fade-Signale in Chart-kompatible Objekte um
+ * @param {Array<Object>} analyzed - Liste analysierter Candles mit GapFade-Signalen
+ * @returns {Object} datasets & annotations für Chart.js
  */
-export function getGapFadeVisuals(candles) {
+export function getGapFadeVisuals(analyzed = []) {
+  const datasets = analyzed
+    .filter((candle) => candle.signal === "GapFade")
+    .map((candle) => ({
+      type: "point",
+      time: candle.time,
+      color: "purple",
+      label: "Gap-Fade",
+      radius: 6,
+      borderWidth: 2,
+    }));
+
+  const annotations = getGapFadeAnnotations(analyzed); // 🆕
+
   return {
-    datasets: createGapFadeDataset(candles),
-    annotations: getGapFadeAnnotations(candles),
+    datasets,
+    annotations,
   };
 }
 

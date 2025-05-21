@@ -12,3 +12,12 @@ export const visualStrategyManager = {
   },
   // bald: slapBack, squeeze, momoCombo …
 };
+
+export function getVisualsForStrategy(strategyName, candles) {
+  const strategy = visualStrategyManager[strategyName.toLowerCase()];
+  if (!strategy || !strategy.getChartVisuals) {
+    console.warn(`⚠️ Keine Visuals für Strategie: ${strategyName}`);
+    return { datasets: [], annotations: [] };
+  }
+  return strategy.getChartVisuals(candles);
+}

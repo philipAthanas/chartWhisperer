@@ -19,6 +19,7 @@ import { activeConfig } from "../config/technicalAnalysisConfig.js";
  * @returns {Array} - Liste der Candle-Objekte inkl. Signalen und Indikatoren
  */
 export function analyzeCandles(candles, activeStrategies = []) {
+  console.log("🔧 Aktive Strategien:", activeStrategies);
   if (!Array.isArray(candles) || candles.length === 0) return [];
 
   const closes = candles.map((c) => c.close);

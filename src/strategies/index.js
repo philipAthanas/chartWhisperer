@@ -1,17 +1,20 @@
 // Gap-Fade Strategie-Modul
-import gapFadeMeta from "./gapFade/gapFadeMeta.js";
-import gapFadeConfig from "./gapFade/gapFadeConfig.js";
-import simulateGapFadeStrategy from "./gapFade/simulateGapFadeStrategy.js";
-import getGapFadeVisuals from "./gapFade/getGapFadeVisuals.js";
+
+import { simulateGapFadeStrategy } from "./gapFade/simulateGapFadeStrategy.js";
+import { gapFadeConfig } from "./gapFade/config/gapFadeConfig.js";
+import { gapFadeMeta } from "./gapFade/config/gapFadeMeta.js";
+import { getGapFadeVisuals } from "./gapFade/chart/getGapFadeVisuals.js";
 
 export const gapFadeStrategy = {
-  id: "gapfade",
-  meta: gapFadeMeta,
-  configDefaults: gapFadeConfig,
-  simulate: simulateGapFadeStrategy,
-  getChartVisuals: getGapFadeVisuals,
+  gapfade: {
+    id: "gapfade",
+    label: "Gap-Fade Strategie",
+    simulate: simulateGapFadeStrategy,
+    configDefaults: gapFadeConfig.gapFade,
+    meta: gapFadeMeta,
+    getChartVisuals: getGapFadeVisuals,
+  },
 };
-
 export const STRATEGY_REGISTRY = {
   gapfade: gapFadeStrategy,
 };

@@ -19,8 +19,6 @@ import { analyzeCandles } from "../analysis/analyzeCandles.js";
 import { createChartOptions } from "../features/chart/createChartOptions.js";
 import { createAllChartDatasets } from "../features/chart/createAllChartDatasets.js";
 
-// Strategie-spezifisches
-
 // UI-Komponente
 import LoadingOrError from "./LoadingOrError.jsx";
 import { activeConfig } from "@/config/technicalAnalysisConfig.js";
@@ -50,16 +48,21 @@ dayjs.extend(weekday);
 dayjs.extend(localizedFormat);
 dayjs.locale("de");
 
-const ALWAYS_ON_SIGNALS = [
-  "hammer",
-  "hammerplusrsi",
-  "shootingstar",
-  "smacrosswithrsi",
-];
+// deaktiviert für visuellen gapFade Test
+
+// const ALWAYS_ON_SIGNALS = [
+//   "hammer",
+//   "hammerplusrsi",
+//   "shootingstar",
+//   "smacrosswithrsi",
+// ];
+
+const ALWAYS_ON_SIGNALS = [];
 
 export default function BasicChart({
   date,
   symbol = "SPY",
+  visuals = {},
   onSymbolChange,
   viewMode = "day",
   onSelect,
@@ -68,7 +71,6 @@ export default function BasicChart({
 }) {
   const [interval, setInterval] = useState("15min");
   const [activeSignalMarkers, setActiveSignalMarkers] = useState("");
-  // console.log(activeSignalMarkers);
   const [chartData, setChartData] = useState({ labels: [], datasets: [] });
   const [chartOptions, setChartOptions] = useState(() =>
     createChartOptions(() => {}, [], viewMode)
@@ -96,15 +98,14 @@ export default function BasicChart({
     setChartData({
       labels: candlesToUse.map((c) => c.time),
       datasets: [...datasets, ...(strategyVisuals.datasets || [])],
+      ...(visuals.datasets || []),
     });
 
     setChartOptions(
-      createChartOptions(
-        handleSelect,
-        candlesToUse,
-        viewMode,
-        strategyVisuals.annotations
-      )
+      createChartOptions(handleSelect, candlesToUse, viewMode, [
+        ...(strategyVisuals.annotations || []),
+        ...(visuals.annotations || []), // ✅ NEU: zusätzliche Annotationen aus AppLive.jsx
+      ])
     );
   };
 
@@ -206,7 +207,7 @@ export default function BasicChart({
     };
 
     loadData();
-  }, [date, symbol, interval, viewMode, activeSignalMarkers]);
+  }, [date, symbol, interval, viewMode, activeSignalMarkers, visuals]);
 
   return (
     <div className="container">

@@ -1,29 +1,40 @@
 import fs from "fs";
 import path from "path";
 import { fileURLToPath } from "url";
-import { simulateStrategy } from "../strategies/simulateStrategy.js";
+import { STRATEGY_REGISTRY } from "./index.js";
 
-// 🔧 Dateipfade auflösen
+// 🔧 Hilfsfunktionen & Setup
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const candlePath = path.resolve(__dirname, "../data/mockGapFadeWeek.json");
 
-// 📊 Testdaten laden
+// 📥 Testdaten laden
 let candles;
 try {
   const raw = fs.readFileSync(candlePath, "utf-8");
   candles = JSON.parse(raw);
+  console.log(`📊 ${candles.length} Kerzen geladen.`);
 } catch (err) {
   console.error("❌ Fehler beim Laden der Testdaten:", err.message);
+  // eslint-disable-next-line no-undef
   process.exit(1);
 }
 
-// 🧠 Strategie-ID + Symbol definieren
-const strategyId = "gapfade";
-const symbol = "TEST";
+// 🧠 Strategie dynamisch ausführen
+async function simulateStrategy(strategyId, symbol, candles) {
+  const strategy = STRATEGY_REGISTRY[strategyId];
+  if (!strategy || typeof strategy.simulate !== "function") {
+    throw new Error(`Strategie "${strategyId}" nicht gefunden oder ungültig.`);
+  }
 
-// 🚀 Test ausführen
+  return strategy.simulate(candles, { symbol });
+}
+
+// 🚀 Simulation starten
 (async () => {
+  const strategyId = "gapfade";
+  const symbol = "TEST";
+
   try {
     const result = await simulateStrategy(strategyId, symbol, candles);
 
@@ -45,6 +56,7 @@ const symbol = "TEST";
     }
   } catch (err) {
     console.error("❌ Fehler bei der Simulation:", err.message);
+    // eslint-disable-next-line no-undef
     process.exit(1);
   }
 })();

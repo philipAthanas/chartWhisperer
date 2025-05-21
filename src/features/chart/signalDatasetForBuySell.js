@@ -25,13 +25,26 @@ export function signalDatasetForBuySell(candles, activeSignalMarkers = []) {
   // console.log("[BuySell] Visualisiere:", filtered);
   return {
     label: "Signale",
-    data: filtered.map((c) => ({
-      x: c.time,
-      y: c.signal === "Buy" ? c.close * 1.0002 : c.close * 0.9998,
-      signal: c.signal,
-      sources: c.sources,
-      reason: c.reason,
-    })),
+    data: filtered
+      .filter((c, i) => {
+        const valid = c?.time && c?.close && c?.signal;
+        if (!valid) {
+          console.warn(
+            "⚠️ Ungültiger Candle-Datensatz in filtered.map:",
+            c,
+            "Index:",
+            i
+          );
+        }
+        return valid;
+      })
+      .map((c) => ({
+        x: c.time,
+        y: c.signal === "Buy" ? c.close * 1.0002 : c.close * 0.9998,
+        signal: c.signal,
+        sources: c.sources,
+        reason: c.reason,
+      })),
     parsing: false,
     type: "scatter",
     showLine: false,
@@ -39,7 +52,12 @@ export function signalDatasetForBuySell(candles, activeSignalMarkers = []) {
       const raw = ctx.raw;
       const direction = raw?.signal?.toLowerCase(); // "buy" | "sell"
 
-      const selectedSource = getHighestPrioritySource(raw.sources);
+      if (!direction) return "circle"; // 🛡️ Fallback
+
+      const selectedSource = Array.isArray(raw.sources)
+        ? getHighestPrioritySource(raw.sources)
+        : direction;
+
       const iconKey = `${selectedSource}-${direction}`;
 
       return (
@@ -49,10 +67,20 @@ export function signalDatasetForBuySell(candles, activeSignalMarkers = []) {
         "circle"
       );
     },
-    pointBackgroundColor: (ctx) =>
-      ctx.raw.signal === "Buy" ? "#22c55e" : "#ef4444",
-    pointRadius: 12,
-    pointHoverRadius: 14,
+    pointBackgroundColor: (ctx) => {
+      if (!ctx?.raw || !ctx.raw.signal) {
+        console.warn("⚠️ Chartpunkt undefiniert:", ctx);
+        return "gray";
+      }
+      const signal = ctx.raw.signal;
+      return signal === "Buy"
+        ? "#22c55e"
+        : signal === "Sell"
+        ? "#ef4444"
+        : "gray";
+    },
+    pointRadius: (ctx) => (ctx?.raw?.signal ? 12 : 0),
+    pointHoverRadius: (ctx) => (ctx?.raw?.signal ? 14 : 0),
     tooltip: {
       callbacks: {
         label: getSignalTooltipLabel,
