@@ -64,6 +64,7 @@ export default function BasicChart({
   onSelect,
   onLoad,
   includePreviousDay = false,
+  injectedCandles = null,
 }) {
   const [interval, setInterval] = useState("15min");
   const [chartData, setChartData] = useState({ labels: [], datasets: [] });
@@ -81,6 +82,7 @@ export default function BasicChart({
 
   const updateChart = (candlesToUse) => {
     const datasets = createAllChartDatasets(
+      console.log("📈 Chart-Datasets:", datasets),
       candlesToUse,
       strategySettings.showSimpleSignalVisuals ? activeStrategyIds : [],
       symbol,
@@ -164,6 +166,13 @@ export default function BasicChart({
     const loadData = async () => {
       if (!date) return;
       setIsLoading(true);
+
+      if (injectedCandles && Array.isArray(injectedCandles)) {
+        console.log("🧪 Verwende direkt übergebene Candle-Daten");
+        updateChart(injectedCandles);
+        setIsLoading(false);
+        return;
+      }
 
       const dates = getRangeDates(date);
       const allData = [];

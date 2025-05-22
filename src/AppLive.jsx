@@ -111,7 +111,8 @@ export default function AppLive() {
             symbol="SIGNALTEST"
             includePreviousDay={false}
             onLoad={setAnalyzedCandles}
-            visuals={strategyVisuals} // ✅ angepasst
+            visuals={strategyVisuals}
+            injectedCandles={analyzedCandles} // ✅ angepasst
           />
         )}
       </div>
