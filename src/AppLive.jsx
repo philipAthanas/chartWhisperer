@@ -4,14 +4,17 @@ import BasicChart from "./components/BasicChart.jsx";
 import PerformanceDashboard from "./components/PerformanceDashboard.jsx";
 
 import { useEffect, useState } from "react";
-// import { mockFetchIntradayData } from "./api/mockFetchIntradayData.js";
-import { mockSignalTestData } from "./data/mockSignalTestData.js";
-import { getLastAvailableDate } from "./utils/getLastAvailableDate.js";
 import { tradeLogger } from "./core/tradeLogger.js";
 import { calculatePerformance } from "./core/performanceReport.js";
-import { simulateHammerStrategy } from "./tests/signals/simulateHammerStrategy.js";
+import { getLastAvailableDate } from "./utils/getLastAvailableDate.js";
 
-import { getVisualsForStrategy } from "@/strategies/visualStrategyManager";
+// ✅ Zentrale Strategie-Funktionen
+import { simulateStrategy } from "@/strategies/simulateStrategy";
+import {
+  getVisualsForStrategy,
+  getStrategyById,
+  getActiveStrategies,
+} from "@/strategies/index.js";
 
 export default function AppLive() {
   const [date, setDate] = useState(null);
@@ -20,61 +23,64 @@ export default function AppLive() {
   const [stats, setStats] = useState(null);
   const [analyzedCandles, setAnalyzedCandles] = useState([]);
   const [executedTrades, setExecutedTrades] = useState([]);
-  const [gapFadeVisuals, setGapFadeVisuals] = useState(null);
+  const [strategyVisuals, setStrategyVisuals] = useState(null); // ✅ umbenannt, nicht mehr „gapFadeVisuals“
 
   useEffect(() => {
     const init = async () => {
-      const fallbackDate = getLastAvailableDate(mockSignalTestData);
+      const strategyId = getActiveStrategies()[0]; // ✅ Vorher deklarieren
+      const strategy = getStrategyById(strategyId);
+      const testData = strategy?.testData;
+      const symbol = "TEST";
+
+      if (!testData || !Array.isArray(testData)) {
+        console.warn("⚠️ Keine gültigen Testdaten gefunden.");
+        return;
+      }
+
+      const fallbackDate = getLastAvailableDate(testData);
       if (!fallbackDate) {
         console.error("⚠️ Kein gültiges Datum im Testdatensatz.");
         return;
       }
 
-      const finalRes = { success: true, data: mockSignalTestData };
-
-      if (!finalRes.success || !finalRes.data?.length) {
-        console.warn("⚠️ Keine Candles gefunden.");
-        return;
-      }
-
-      const todayCandles = finalRes.data.filter((c) =>
+      const todayCandles = testData.filter((c) =>
         c.time.startsWith(fallbackDate)
       );
 
-      // Visuals für Gap-Fade generieren
-      const visuals = getVisualsForStrategy("gapfade", todayCandles);
-      setGapFadeVisuals(visuals);
-
-      // Nur Strategien, die getestet werden sollen – kein gapfade!
-      const activeStrategies = [
-        "hammer",
-        "hammerplusrsi",
-        "shootingstar",
-        "doji",
-        "smacrosswithrsi",
-      ];
+      // ✅ Visuals vorbereiten
+      const visuals = getVisualsForStrategy(strategyId, todayCandles);
+      setStrategyVisuals(visuals);
 
       tradeLogger.clearLog();
 
-      const { trades, analyzed } = simulateHammerStrategy(
-        finalRes.data,
-        fallbackDate,
-        activeStrategies
-      );
-      setAnalyzedCandles(analyzed); // Nur für Chart!
-      setExecutedTrades(trades); //
+      // ✅ Logging der übergebenen Parameter
+      console.log("📦 Daten an simulateStrategy:", {
+        strategyId,
+        date: fallbackDate,
+        candles: testData.length,
+      });
 
-      console.log("✅ analyze + trades Ergebnis", { analyzed, trades });
+      // ✅ Strategie ausführen
+      const { trades, analyzed } = await simulateStrategy(
+        strategyId,
+        symbol,
+        testData
+      );
+
+      console.log("📊 Simulation Ergebnis:", { analyzed, trades });
+
+      setAnalyzedCandles(analyzed);
+      setExecutedTrades(trades);
 
       const allTradeDates = Array.from(
         new Set(trades.map((t) => t.timestamp?.split("T")[0]))
       );
       setTestedDates(allTradeDates.sort());
-
       setDate(fallbackDate);
 
-      calculatePerformance(tradeLogger.getLoggedTrades());
-      setStats(calculatePerformance(trades));
+      // ✅ Performance berechnen
+      const perfStats = calculatePerformance(trades);
+      setStats(perfStats);
     };
 
     init();
@@ -105,7 +111,7 @@ export default function AppLive() {
             symbol="SIGNALTEST"
             includePreviousDay={false}
             onLoad={setAnalyzedCandles}
-            visuals={gapFadeVisuals}
+            visuals={strategyVisuals} // ✅ angepasst
           />
         )}
       </div>

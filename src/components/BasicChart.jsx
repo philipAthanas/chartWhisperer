@@ -18,11 +18,18 @@ import { analyzeCandles } from "../analysis/analyzeCandles.js";
 // Chart-Datasets
 import { createChartOptions } from "../features/chart/createChartOptions.js";
 import { createAllChartDatasets } from "../features/chart/createAllChartDatasets.js";
+import { signalDatasetForBuySell } from "@/features/chart/signalDatasetForBuySell";
 
 // UI-Komponente
 import LoadingOrError from "./LoadingOrError.jsx";
 import { activeConfig } from "@/config/technicalAnalysisConfig.js";
-import { visualStrategyManager } from "../features/chart/visualStrategyManager.js";
+
+// strategies
+import {
+  getActiveStrategies,
+  getStrategyById,
+  strategySettings,
+} from "@/strategies/index.js";
 
 // Utils
 import { groupCandlesByDate } from "@/utils/groupByDate.js";
@@ -48,21 +55,10 @@ dayjs.extend(weekday);
 dayjs.extend(localizedFormat);
 dayjs.locale("de");
 
-// deaktiviert für visuellen gapFade Test
-
-// const ALWAYS_ON_SIGNALS = [
-//   "hammer",
-//   "hammerplusrsi",
-//   "shootingstar",
-//   "smacrosswithrsi",
-// ];
-
-const ALWAYS_ON_SIGNALS = [];
-
 export default function BasicChart({
   date,
   symbol = "SPY",
-  visuals = {},
+  visuals = {}, // ✅ zentrale Visuals von außen
   onSymbolChange,
   viewMode = "day",
   onSelect,
@@ -70,41 +66,42 @@ export default function BasicChart({
   includePreviousDay = false,
 }) {
   const [interval, setInterval] = useState("15min");
-  const [activeSignalMarkers, setActiveSignalMarkers] = useState("");
   const [chartData, setChartData] = useState({ labels: [], datasets: [] });
   const [chartOptions, setChartOptions] = useState(() =>
     createChartOptions(() => {}, [], viewMode)
   );
   const [isLoading, setIsLoading] = useState(false);
 
+  const activeStrategyIds = getActiveStrategies(); // z.B. ["hammer"]
+  const strategyLabel = getStrategyById(activeStrategyIds[0])?.label || "–";
+
   const handleSelect = (candle) => {
     onSelect?.(candle);
   };
 
   const updateChart = (candlesToUse) => {
-    const strategyVisuals =
-      visualStrategyManager[activeSignalMarkers]?.getChartVisuals?.(
-        candlesToUse
-      ) || {};
-
     const datasets = createAllChartDatasets(
       candlesToUse,
-      [activeSignalMarkers, ...ALWAYS_ON_SIGNALS],
+      strategySettings.showSimpleSignalVisuals ? activeStrategyIds : [],
       symbol,
       interval,
       activeConfig
     );
 
+    const buySellSignals = signalDatasetForBuySell(candlesToUse);
+
     setChartData({
       labels: candlesToUse.map((c) => c.time),
-      datasets: [...datasets, ...(strategyVisuals.datasets || [])],
-      ...(visuals.datasets || []),
+      datasets: [
+        ...datasets, // ✅ Jetzt wird die oben erzeugte Variable verwendet
+        ...buySellSignals,
+        ...(visuals.datasets || []),
+      ],
     });
 
     setChartOptions(
       createChartOptions(handleSelect, candlesToUse, viewMode, [
-        ...(strategyVisuals.annotations || []),
-        ...(visuals.annotations || []), // ✅ NEU: zusätzliche Annotationen aus AppLive.jsx
+        ...(visuals.annotations || []),
       ])
     );
   };
@@ -171,13 +168,9 @@ export default function BasicChart({
       const dates = getRangeDates(date);
       const allData = [];
 
-      const requiresPreviousDay =
-        visualStrategyManager[activeSignalMarkers]?.requiresPreviousDay;
-
       for (const d of dates) {
         const response = await fetchIntradayData(symbol, interval, d, {
-          includePreviousDay:
-            includePreviousDay && requiresPreviousDay && d === date,
+          includePreviousDay,
         });
 
         if (response.success && Array.isArray(response.data)) {
@@ -190,24 +183,19 @@ export default function BasicChart({
       const grouped = groupCandlesByDate(allData);
       let _todayCandles = grouped[date] ?? [];
 
-      const injectVisualPreprocessing =
-        visualStrategyManager[activeSignalMarkers]?.injectSyntheticCandles;
-
-      if (injectVisualPreprocessing) {
-        _todayCandles = injectVisualPreprocessing(_todayCandles, grouped, date);
+      // Optional: externe Visual-Preprocessing Hooks
+      const inject = visuals?.injectSyntheticCandles;
+      if (typeof inject === "function") {
+        _todayCandles = inject(_todayCandles, grouped, date);
       }
-      const strategies = activeSignalMarkers
-        ? [activeSignalMarkers, ...ALWAYS_ON_SIGNALS]
-        : [...ALWAYS_ON_SIGNALS];
-
-      const analyzed = analyzeCandles(allData, strategies);
+      const analyzed = analyzeCandles(allData, activeStrategyIds);
       updateChart(analyzed);
       onLoad?.(analyzed);
       setIsLoading(false);
     };
 
     loadData();
-  }, [date, symbol, interval, viewMode, activeSignalMarkers, visuals]);
+  }, [date, symbol, interval, viewMode, visuals]);
 
   return (
     <div className="container">
@@ -223,6 +211,7 @@ export default function BasicChart({
             <option value="SIGNALTEST">🧪 Signal-Testdaten</option>
           </select>
         </div>
+
         <div className="param-group">
           <label>Intervall:</label>
           <select
@@ -235,17 +224,8 @@ export default function BasicChart({
             <option value="60min">60min</option>
           </select>
         </div>
-
-        <div className="param-group">
-          <label>📌 Strategie-Modus:</label>
-          <select
-            value={activeSignalMarkers}
-            onChange={(e) => setActiveSignalMarkers(e.target.value)}>
-            <option value="">Keine Strategie gewählt</option>
-            <option value="gapfade">Gap Fade</option>
-          </select>
-        </div>
       </div>
+      <p>Aktive Strategie: {strategyLabel}</p>
 
       <h4 style={{ color: "#facc15", marginBottom: "0.5rem" }}>
         {getChartTitle()}

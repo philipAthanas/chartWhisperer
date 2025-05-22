@@ -3,18 +3,20 @@
 // Erkennt Hammer-Signale, berechnet Entry, SL und loggt Ergebnisse
 
 import { analyzeCandles } from "@/analysis/analyzeCandles.js";
-import { orderManager } from "../../core/orderManager.js";
-import { tradeLogger } from "../../core/tradeLogger.js";
-import { forceCloseOpenTrades } from "@/utils/forceCloseOpenTrades";
+import { orderManager } from "../core/orderManager.js";
+import { tradeLogger } from "../core/tradeLogger.js";
+import { forceCloseOpenTrades } from "@/utils/forceCloseOpenTrades.js";
 
-const STRATEGY_SETTINGS = {
-  stopLossPercent: 0.02, // 2% SL
-  takeProfitPercent: 0.04, // 4% TP
-  maxHoldBars: 8, // max. 8 Kerzen halten
-  activeSignals: ["hammer"], // aktive Strategie(n)
-};
-export function simulateHammerStrategy(rawCandles, dateStr) {
-  const analyzed = analyzeCandles(rawCandles, STRATEGY_SETTINGS.activeSignals);
+export function simulateHammerStrategy({ symbol, candles, config = {}, date }) {
+  // 🔧 Konfigurierbare Parameter mit Fallback auf Default-Werte
+  const {
+    stopLossPercent = 0.02,
+    takeProfitPercent = 0.04,
+    maxHoldBars = 8,
+  } = config;
+
+  const activeSignals = ["hammer"];
+  const analyzed = analyzeCandles(candles, activeSignals);
 
   if (!Array.isArray(analyzed)) {
     console.error(
@@ -25,20 +27,26 @@ export function simulateHammerStrategy(rawCandles, dateStr) {
   }
 
   orderManager.reset();
+  tradeLogger.clearLog();
 
   let tradeOpened = false;
 
   for (let i = 0; i < analyzed.length; i++) {
     const candle = analyzed[i];
 
-    if (candle.signal === "Buy") {
+    if (["Buy", "Sell"].includes(candle.signal)) {
+      const isBuy = candle.signal === "Buy";
       const entry = candle.close;
-      const stop = entry * (1 - STRATEGY_SETTINGS.stopLossPercent);
-      const take = entry * (1 + STRATEGY_SETTINGS.takeProfitPercent);
+      const stop = isBuy
+        ? entry * (1 - stopLossPercent)
+        : entry * (1 + stopLossPercent);
+      const take = isBuy
+        ? entry * (1 + takeProfitPercent)
+        : entry * (1 - takeProfitPercent);
 
       const trade = orderManager.openTrade({
-        symbol: candle.symbol ?? "TEST",
-        type: "buy",
+        symbol: candle.symbol ?? symbol ?? "TEST",
+        type: isBuy ? "buy" : "sell",
         entryPrice: entry,
         quantity: 1,
         time: candle.time,
@@ -51,13 +59,14 @@ export function simulateHammerStrategy(rawCandles, dateStr) {
       tradeOpened = true;
     }
 
+    // Trade-Verwaltung
     for (const trade of orderManager.getOpenTrades()) {
       const isBuy = trade.type === "buy";
       const sl = trade.stopLossPrice;
       const tp = trade.takeProfitPrice;
 
-      const hitStop = isBuy && candle.low <= sl;
-      const hitTake = isBuy && candle.high >= tp;
+      const hitStop = isBuy ? candle.low <= sl : candle.high >= sl;
+      const hitTake = isBuy ? candle.high >= tp : candle.low <= tp;
 
       const barHeld = i - analyzed.findIndex((c) => c.time === trade.time);
 
@@ -69,7 +78,7 @@ export function simulateHammerStrategy(rawCandles, dateStr) {
         const pnl = orderManager.closeTrade(trade, tp, candle.time);
         trade.pnl = pnl;
         tradeLogger.logTrade(trade);
-      } else if (barHeld >= STRATEGY_SETTINGS.maxHoldBars) {
+      } else if (barHeld >= maxHoldBars) {
         const pnl = orderManager.closeTrade(trade, candle.close, candle.time);
         trade.pnl = pnl;
         tradeLogger.logTrade(trade);
@@ -77,21 +86,26 @@ export function simulateHammerStrategy(rawCandles, dateStr) {
     }
   }
 
+  // 📉 Kein Trade gefunden – loggen
   if (!tradeOpened) {
+    const validDate =
+      typeof date === "string" && date.includes("-") ? date : "1970-01-01";
     tradeLogger.logTrade({
-      timestamp: new Date(dateStr + "T00:00:00").toISOString(),
-      symbol: "SPY",
+      timestamp: new Date(validDate + "T00:00:00").toISOString(),
+      symbol: symbol || "TEST",
       type: "none",
       status: "no-trade",
-      date: dateStr,
+      date: validDate,
       reason: "Kein gültiges Muster erkannt",
       source: "Hammer",
     });
   }
 
+  // 🧹 Offene Positionen am Ende schließen
   forceCloseOpenTrades(orderManager.getOpenTrades(), analyzed);
 
-  const trades = tradeLogger.getLoggedTrades();
-
-  return { analyzed, trades };
+  return {
+    analyzed,
+    trades: tradeLogger.getLoggedTrades(),
+  };
 }

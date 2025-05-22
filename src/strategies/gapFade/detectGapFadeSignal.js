@@ -25,13 +25,13 @@ export function detectGapFadeSignal(candles, rsiArray = []) {
     const gapPct = calculateGapPercent(open.open, prev.close);
     const rsi = rsiArray[i - 1]; // RSI der Open-Kerze
 
-    console.log("🔍 Prüfung Gap/RSI", {
-      gapPct,
-      rsi,
-      candleIndex: i,
-      open,
-      confirm,
-    });
+    // console.log("🔍 Prüfung Gap/RSI", {
+    //   gapPct,
+    //   rsi,
+    //   candleIndex: i,
+    //   open,
+    //   confirm,
+    // });
 
     if (rsi == null) continue; // Überspringe, wenn kein gültiger RSI
 
@@ -47,15 +47,15 @@ export function detectGapFadeSignal(candles, rsiArray = []) {
     if (!validPattern) continue;
 
     const isValidGap = (isUpGap && isOverbought) || (isDownGap && isOversold);
-    console.log("🔍 Details:", {
-      gapPct: (gapPct * 100).toFixed(2) + "%",
-      rsi,
-      isUpGap,
-      isOverbought,
-      hammer,
-      doji,
-      valid: isValidGap && (hammer || doji),
-    });
+    // console.log("🔍 Details:", {
+    //   gapPct: (gapPct * 100).toFixed(2) + "%",
+    //   rsi,
+    //   isUpGap,
+    //   isOverbought,
+    //   hammer,
+    //   doji,
+    //   valid: isValidGap && (hammer || doji),
+    // });
     if (!isValidGap) continue;
 
     const direction = isUpGap ? "Sell" : "Buy";
