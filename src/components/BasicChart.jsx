@@ -81,14 +81,19 @@ export default function BasicChart({
   };
 
   const updateChart = (candlesToUse) => {
+    const baseSignals = strategySettings.showSimpleSignalVisuals
+      ? activeStrategyIds
+      : [];
+
     const datasets = createAllChartDatasets(
-      console.log("📈 Chart-Datasets:", datasets),
       candlesToUse,
-      strategySettings.showSimpleSignalVisuals ? activeStrategyIds : [],
+      baseSignals,
       symbol,
       interval,
       activeConfig
     );
+
+    console.log("📈 Chart-Datasets:", datasets);
 
     const buySellSignals = signalDatasetForBuySell(candlesToUse);
 
@@ -96,7 +101,7 @@ export default function BasicChart({
       labels: candlesToUse.map((c) => c.time),
       datasets: [
         ...datasets, // ✅ Jetzt wird die oben erzeugte Variable verwendet
-        ...buySellSignals,
+        ...[].concat(buySellSignals || []),
         ...(visuals.datasets || []),
       ],
     });

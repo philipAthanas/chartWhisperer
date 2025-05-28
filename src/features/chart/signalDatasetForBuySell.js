@@ -4,10 +4,10 @@ import {
   getSignalTooltipTitle,
 } from "./signalTooltips.js";
 import { getHighestPrioritySource } from "./signalStyles.js";
+
 /**
  * Erstellt ein ChartJS-Dataset für Buy/Sell Signale mit Icons und Farben.
  */
-
 export function signalDatasetForBuySell(candles, activeSignalMarkers = []) {
   const strategySet = new Set(
     activeSignalMarkers.map((s) => s.toLowerCase().replace(/\s+/g, ""))
@@ -18,11 +18,9 @@ export function signalDatasetForBuySell(candles, activeSignalMarkers = []) {
     if (!Array.isArray(c.sources)) return false;
 
     const sources = c.sources.map((s) => s.toLowerCase().replace(/\s+/g, ""));
-
     return sources.some((s) => strategySet.has(s));
   });
 
-  // console.log("[BuySell] Visualisiere:", filtered);
   return {
     label: "Signale",
     data: filtered
@@ -38,28 +36,37 @@ export function signalDatasetForBuySell(candles, activeSignalMarkers = []) {
         }
         return valid;
       })
-      .map((c) => ({
-        x: c.time,
-        y: c.signal === "Buy" ? c.close * 1.0002 : c.close * 0.9998,
-        signal: c.signal,
-        sources: c.sources,
-        reason: c.reason,
-      })),
+      .map((c) => {
+        const close = Number(c.close);
+        if (isNaN(close)) {
+          console.warn("⚠️ Ungültiger close-Wert für Candle:", c);
+          return null;
+        }
+        return {
+          x: c.time,
+          // y: c.signal === "Buy" ? close * 1.0001 : close * 0.9999,
+          y: c.signal === "Buy" ? c.high + 0.1 : c.low - 0.1,
+          signal: c.signal,
+          sources: c.sources,
+          reason: c.reason,
+        };
+      })
+      .filter(Boolean),
     parsing: false,
     type: "scatter",
     showLine: false,
     pointStyle: (ctx) => {
-      const raw = ctx.raw;
-      const direction = raw?.signal?.toLowerCase(); // "buy" | "sell"
+      const raw = ctx?.raw;
+      if (!raw || !raw.signal) {
+        return "circle"; // 🛡️ fallback
+      }
 
-      if (!direction) return "circle"; // 🛡️ Fallback
-
+      const direction = raw.signal.toLowerCase();
       const selectedSource = Array.isArray(raw.sources)
         ? getHighestPrioritySource(raw.sources)
         : direction;
 
       const iconKey = `${selectedSource}-${direction}`;
-
       return (
         signalIcons[iconKey] ||
         signalIcons[selectedSource] ||
@@ -67,17 +74,14 @@ export function signalDatasetForBuySell(candles, activeSignalMarkers = []) {
         "circle"
       );
     },
+
     pointBackgroundColor: (ctx) => {
-      if (!ctx?.raw || !ctx.raw.signal) {
-        console.warn("⚠️ Chartpunkt undefiniert:", ctx);
-        return "gray";
+      const raw = ctx?.raw;
+      if (!raw || !raw.signal) {
+        return "gray"; // 🛡️ fallback
       }
-      const signal = ctx.raw.signal;
-      return signal === "Buy"
-        ? "#22c55e"
-        : signal === "Sell"
-        ? "#ef4444"
-        : "gray";
+
+      return raw.signal === "Buy" ? "#22c55e" : "#ef4444";
     },
     pointRadius: (ctx) => (ctx?.raw?.signal ? 12 : 0),
     pointHoverRadius: (ctx) => (ctx?.raw?.signal ? 14 : 0),

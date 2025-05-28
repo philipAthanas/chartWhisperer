@@ -1,7 +1,7 @@
 import {
   getGapFadeVisuals,
   injectSyntheticCandles,
-} from "../../strategies/gapfade/chart/getGapFadeVisuals.js";
+} from "../../strategies/gapFade/chart/getGapFadeVisuals.js";
 
 export const visualStrategyManager = {
   gapfade: {
