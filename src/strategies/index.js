@@ -7,7 +7,7 @@ import mockGapFadeWeek from "../data/mockGapFadeWeek.json";
 
 // ✅ Hammer Signalstrategie
 import { simulateHammerStrategy } from "./simulateHammerStrategy.js";
-import mockHammerTwoDays from "../data/mockHammerTwoDays.json";
+import mockHammerOneDayFull from "../data/mockHammerOneDayFull.json";
 
 export const STRATEGY_REGISTRY = {
   gapfade: {
@@ -36,7 +36,7 @@ export const STRATEGY_REGISTRY = {
       description: "Einfache Candle-Reversal-Strategie",
     },
     getChartVisuals: () => [],
-    testData: mockHammerTwoDays,
+    testData: mockHammerOneDayFull,
   },
 };
 

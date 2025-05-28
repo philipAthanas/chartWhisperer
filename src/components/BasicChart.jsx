@@ -80,6 +80,8 @@ export default function BasicChart({
     onSelect?.(candle);
   };
 
+  const selectedDate = dayjs(date).format("YYYY-MM-DD");
+
   const updateChart = (candlesToUse) => {
     const baseSignals = strategySettings.showSimpleSignalVisuals
       ? activeStrategyIds
@@ -90,7 +92,8 @@ export default function BasicChart({
       baseSignals,
       symbol,
       interval,
-      activeConfig
+      activeConfig,
+      selectedDate
     );
 
     console.log("📈 Chart-Datasets:", datasets);
@@ -107,9 +110,13 @@ export default function BasicChart({
     });
 
     setChartOptions(
-      createChartOptions(handleSelect, candlesToUse, viewMode, [
-        ...(visuals.annotations || []),
-      ])
+      createChartOptions(
+        handleSelect,
+        candlesToUse,
+        viewMode,
+        visuals.annotations || [],
+        selectedDate
+      )
     );
   };
 

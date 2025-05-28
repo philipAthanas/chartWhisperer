@@ -9,19 +9,24 @@ import { createSmaCrossDebugDataset } from "./createSmaCrossDebugDataset.js";
 /**
  * Bündelt alle ChartJS-Datasets basierend auf den Candle-Daten und aktiven Strategien.
  */
+
 export function createAllChartDatasets(
   candles,
   activeSignalsMarkers,
   symbol,
   interval,
-  config
+  config,
+  selectedDate // ✅ neu: z.B. "2025-05-10"
 ) {
-  const regularCandles = candles.filter((c) => !c.isSynthetic);
-  const syntheticCandles = candles.filter((c) => c.isSynthetic);
+  const dayFilteredCandles = candles.filter((c) =>
+    c.time.startsWith(selectedDate)
+  );
+
+  const regularCandles = dayFilteredCandles.filter((c) => !c.isSynthetic);
+  const syntheticCandles = dayFilteredCandles.filter((c) => c.isSynthetic);
 
   const datasets = [
     createCourseDotsDataset(regularCandles, symbol, interval),
-    // 🆕 Zusätzlicher Dataset für synthetische Candle
     {
       label: "📍 Vortagsschluss",
       data: syntheticCandles.map((c) => ({ x: c.time, y: c.close })),
@@ -33,19 +38,19 @@ export function createAllChartDatasets(
       showLine: false,
       parsing: false,
     },
-    signalDatasetForBuySell(candles, activeSignalsMarkers),
-    signalDatasetForSimpleSignals(candles), // ✅ nur candles
-    createSmaCrossDebugDataset(candles),
-    createStopLossDataset(candles),
+    signalDatasetForBuySell(dayFilteredCandles, activeSignalsMarkers),
+    signalDatasetForSimpleSignals(dayFilteredCandles),
+    createSmaCrossDebugDataset(dayFilteredCandles),
+    createStopLossDataset(dayFilteredCandles),
     ...config.movingAverages.map((ma) =>
-      createMovingAverageDataset(candles, ma.value, ma.label)
+      createMovingAverageDataset(dayFilteredCandles, ma.value, ma.label)
     ),
   ];
-  // 👇 Spezialfall: Strategie-basierte Visualisierung
+
   (config?.activeStrategies ?? []).forEach((strategy) => {
     if (visualStrategyManager[strategy]) {
       datasets.push(
-        ...visualStrategyManager[strategy].getChartVisuals(candles)
+        ...visualStrategyManager[strategy].getChartVisuals(dayFilteredCandles)
       );
     }
   });
