@@ -1,0 +1,206 @@
+[
+  {
+    "time": "2025-05-10T09:30:00",
+    "open": 104,
+    "high": 106,
+    "low": 103,
+    "close": 105,
+    "volume": 1000,
+    "signal": "Hold",
+    "sources": []
+  },
+  {
+    "time": "2025-05-10T09:45:00",
+    "open": 104,
+    "high": 106,
+    "low": 103,
+    "close": 105,
+    "volume": 1000,
+    "signal": "Hold",
+    "sources": []
+  },
+  {
+    "time": "2025-05-10T10:00:00",
+    "open": 104,
+    "high": 106,
+    "low": 103,
+    "close": 105,
+    "volume": 1000,
+    "signal": "Hold",
+    "sources": []
+  },
+  {
+    "time": "2025-05-10T10:15:00",
+    "open": 105,
+    "high": 107,
+    "low": 100,
+    "close": 106,
+    "volume": 1000,
+    "signal": "Buy",
+    "sources": [
+      "hammer"
+    ]
+  },
+  {
+    "time": "2025-05-10T10:30:00",
+    "open": 104,
+    "high": 106,
+    "low": 103,
+    "close": 105,
+    "volume": 1000,
+    "signal": "Hold",
+    "sources": []
+  },
+  {
+    "time": "2025-05-10T10:45:00",
+    "open": 104,
+    "high": 106,
+    "low": 103,
+    "close": 105,
+    "volume": 1000,
+    "signal": "Hold",
+    "sources": []
+  },
+  {
+    "time": "2025-05-10T11:00:00",
+    "open": 104,
+    "high": 106,
+    "low": 103,
+    "close": 105,
+    "volume": 1000,
+    "signal": "Hold",
+    "sources": []
+  },
+  {
+    "time": "2025-05-10T11:15:00",
+    "open": 104,
+    "high": 106,
+    "low": 103,
+    "close": 105,
+    "volume": 1000,
+    "signal": "Hold",
+    "sources": []
+  },
+  {
+    "time": "2025-05-10T11:30:00",
+    "open": 104,
+    "high": 106,
+    "low": 103,
+    "close": 105,
+    "volume": 1000,
+    "signal": "Hold",
+    "sources": []
+  },
+  {
+    "time": "2025-05-10T11:45:00",
+    "open": 104,
+    "high": 106,
+    "low": 103,
+    "close": 105,
+    "volume": 1000,
+    "signal": "Hold",
+    "sources": []
+  },
+  {
+    "time": "2025-05-11T09:30:00",
+    "open": 105,
+    "high": 107,
+    "low": 103,
+    "close": 106,
+    "volume": 1000,
+    "signal": "Hold",
+    "sources": []
+  },
+  {
+    "time": "2025-05-11T09:45:00",
+    "open": 105,
+    "high": 107,
+    "low": 103,
+    "close": 106,
+    "volume": 1000,
+    "signal": "Hold",
+    "sources": []
+  },
+  {
+    "time": "2025-05-11T10:00:00",
+    "open": 105,
+    "high": 107,
+    "low": 103,
+    "close": 106,
+    "volume": 1000,
+    "signal": "Hold",
+    "sources": []
+  },
+  {
+    "time": "2025-05-11T10:15:00",
+    "open": 105,
+    "high": 107,
+    "low": 103,
+    "close": 106,
+    "volume": 1000,
+    "signal": "Hold",
+    "sources": []
+  },
+  {
+    "time": "2025-05-11T10:30:00",
+    "open": 105,
+    "high": 107,
+    "low": 103,
+    "close": 106,
+    "volume": 1000,
+    "signal": "Hold",
+    "sources": []
+  },
+  {
+    "time": "2025-05-11T10:45:00",
+    "open": 106,
+    "high": 108,
+    "low": 104,
+    "close": 105,
+    "volume": 1000,
+    "signal": "Sell",
+    "sources": [
+      "hammer"
+    ]
+  },
+  {
+    "time": "2025-05-11T11:00:00",
+    "open": 105,
+    "high": 107,
+    "low": 103,
+    "close": 106,
+    "volume": 1000,
+    "signal": "Hold",
+    "sources": []
+  },
+  {
+    "time": "2025-05-11T11:15:00",
+    "open": 105,
+    "high": 107,
+    "low": 103,
+    "close": 106,
+    "volume": 1000,
+    "signal": "Hold",
+    "sources": []
+  },
+  {
+    "time": "2025-05-11T11:30:00",
+    "open": 105,
+    "high": 107,
+    "low": 103,
+    "close": 106,
+    "volume": 1000,
+    "signal": "Hold",
+    "sources": []
+  },
+  {
+    "time": "2025-05-11T11:45:00",
+    "open": 105,
+    "high": 107,
+    "low": 103,
+    "close": 106,
+    "volume": 1000,
+    "signal": "Hold",
+    "sources": []
+  }
+]

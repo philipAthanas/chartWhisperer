@@ -44,8 +44,7 @@ export function signalDatasetForBuySell(candles, activeSignalMarkers = []) {
         }
         return {
           x: c.time,
-          // y: c.signal === "Buy" ? close * 1.0001 : close * 0.9999,
-          y: c.signal === "Buy" ? c.high + 0.1 : c.low - 0.1,
+          y: c.signal === "Buy" ? c.low - 0.2 : c.high + 0.2,
           signal: c.signal,
           sources: c.sources,
           reason: c.reason,
